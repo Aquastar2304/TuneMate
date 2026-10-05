@@ -1,0 +1,25 @@
+# TuneMate backend requirements (Python 3.11)
+#
+# Install CPU-only torch FIRST so sentence-transformers does not pull the
+# ~2.5 GB CUDA build:
+#   pip install torch --index-url https://download.pytorch.org/whl/cpu
+#   pip install -r requirements.txt
+#   python -m spacy download en_core_web_sm
+
+# --- Phase 1: NLP slice + data ---
+spacy==3.7.5
+sentence-transformers==2.7.0
+numpy==1.26.4
+pandas==2.2.2
+
+# --- Config ---
+python-dotenv==1.0.1
+pydantic==2.7.4
+pydantic-settings==2.3.4
+
+# --- Phase 7+: API (installed now so the stack is proven early) ---
+fastapi==0.111.0
+uvicorn[standard]==0.30.1
+
+# --- Testing ---
+pytest==8.2.2

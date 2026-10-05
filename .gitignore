@@ -1,0 +1,42 @@
+# --- Python ---
+__pycache__/
+*.py[cod]
+*.egg-info/
+.pytest_cache/
+.mypy_cache/
+
+# --- Virtual environments ---
+venv/
+.venv/
+env/
+
+# --- Secrets ---
+.env
+*.pem
+
+# --- Database ---
+*.db
+*.db-journal
+*.sqlite3
+
+# --- Data (large / licensed - do not commit) ---
+backend/data/raw/*
+!backend/data/raw/.gitkeep
+
+# --- Model caches ---
+.cache/
+models/
+
+# --- OS / editor ---
+.DS_Store
+Thumbs.db
+desktop.ini
+.vscode/
+.idea/
+
+# --- Node (phase 8) ---
+node_modules/
+dist/
+
+# --- Evaluation set: raw replies stay local (see docs/annotation-guidelines.md) ---
+backend/data/eval/responses.txt

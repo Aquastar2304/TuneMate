@@ -1,0 +1,15 @@
+track_id,artists,album_name,track_name,popularity,duration_ms,explicit,danceability,energy,key,loudness,mode,speechiness,acousticness,instrumentalness,liveness,valence,tempo,time_signature,track_genre
+t001,Alpha Runner,Pace,Morning Sprint,61,214000,False,0.78,0.91,5,-4.1,1,0.06,0.04,0.00,0.12,0.74,168.0,4,electronic
+t002,Alpha Runner,Pace,Uphill,54,198000,False,0.71,0.88,2,-4.8,1,0.05,0.07,0.00,0.10,0.66,152.5,4,electronic
+t003,Beta Quiet,Desk,Deep Work,40,305000,False,0.28,0.22,7,-14.2,0,0.03,0.62,0.93,0.08,0.31,88.0,4,ambient
+t004,Beta Quiet,Desk,Long Focus,38,412000,False,0.25,0.19,9,-15.0,0,0.03,0.70,0.95,0.07,0.28,76.4,4,ambient
+t005,Gamma Strings,Dusk,Slow Light,45,240000,False,0.33,0.26,0,-12.1,1,0.04,0.81,0.35,0.11,0.42,72.0,3,acoustic
+t006,Delta Brush,Studio,Wet Paint,33,276000,False,0.36,0.38,4,-10.5,1,0.04,0.58,0.61,0.14,0.55,95.0,4,indie
+t007,Epsilon Kitchen,Supper,Chop Chop,58,187000,False,0.74,0.72,11,-6.0,1,0.07,0.21,0.02,0.19,0.88,118.0,4,pop
+t008,Zeta Blue,Rainfall,Grey Window,29,263000,False,0.31,0.29,3,-11.8,0,0.04,0.55,0.24,0.09,0.17,84.0,4,blues
+t009,Eta Loud,Arena,Full Send,70,201000,True,0.62,0.97,8,-3.2,1,0.09,0.02,0.01,0.33,0.59,174.0,4,metal
+t010,Theta Calm,Night,Drift Off,22,330000,False,0.24,0.14,1,-18.4,0,0.03,0.92,0.88,0.06,0.21,62.0,4,sleep
+t011,Bad Row,Broken,Zero Tempo,10,200000,False,0.50,0.50,5,-9.0,1,0.05,0.50,0.50,0.10,0.50,0.0,4,pop
+t012,Bad Row,Broken,Missing Energy,10,200000,False,0.50,,5,-9.0,1,0.05,0.50,0.50,0.10,0.50,120.0,4,pop
+t013,Short Clip,Stings,Two Second Sting,5,2000,False,0.50,0.50,5,-9.0,1,0.05,0.50,0.50,0.10,0.50,110.0,4,pop
+t014,Alpha Runner,Pace,Morning Sprint,61,214000,False,0.78,0.91,5,-4.1,1,0.06,0.04,0.00,0.12,0.74,168.0,4,electronic

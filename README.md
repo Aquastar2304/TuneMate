@@ -1,0 +1,175 @@
+# TuneMate
+
+A hobby-aware music recommendation and reminder system using NLP.
+Type a paragraph about your routine; get the right playlist at the right time.
+
+Full specification: [`TuneMate-Project-Documentation.md`](TuneMate-Project-Documentation.md)
+
+## Status
+
+| Phase | Weeks | Tier | State |
+| --- | --- | --- | --- |
+| 1. Setup and data | 1–2 | T1 | **done** |
+| 2. Evaluation set | 2 | T1 | **tooling ready** — needs your 100 sentences |
+| 3. Activity extraction | 3–4 | T1 | not started |
+| 4. Temporal normalisation | 5–6 | T1 | not started |
+| 5. Mood mapping and tuning | 7 | T1 | not started |
+| 6. Recommender | 7–8 | T2 | not started |
+| 7. Backend API | 8–10 | T2 | not started |
+| 8. Web client (PWA) | 10–13 | T2 | not started |
+| 9. Scheduler, push, deployment | 13–16 | T2 | not started |
+| 10. Evaluation, study, report | 15–18 | T3 | not started |
+
+## Setup
+
+Python **3.11** (spaCy 3.7 has no wheels for 3.13 yet).
+
+```bash
+cd backend
+
+# 1. virtualenv  -- keep it OUTSIDE the OneDrive folder; torch is ~1 GB and
+#    OneDrive will sync every file of it and lock files mid-install.
+python -m venv ~/.venvs/tunemate          # Windows: py -3.11 -m venv %USERPROFILE%\.venvs\tunemate
+source ~/.venvs/tunemate/bin/activate     # Windows: %USERPROFILE%\.venvs\tunemate\Scripts\activate
+
+# 2. dependencies -- CPU torch first, or pip pulls the 2.5 GB CUDA build
+pip install torch --index-url https://download.pytorch.org/whl/cpu
+pip install -r requirements.txt
+
+# 3. spaCy model
+python -m spacy download en_core_web_sm
+#    If that fails (GitHub release assets are blocked on some networks),
+#    install the same official wheel from Hugging Face instead:
+#    pip install https://huggingface.co/spacy/en_core_web_sm/resolve/main/en_core_web_sm-any-py3-none-any.whl
+
+# 4. config
+cp .env.example .env     # fill in JAMENDO_CLIENT_ID; the rest can wait
+
+# 5. database + catalogue
+python scripts/init_db.py
+python scripts/ingest_tracks.py --limit 3000
+
+# 6. check
+python scripts/verify_phase1.py
+```
+
+The SBERT model (`all-MiniLM-L6-v2`, ~80 MB) downloads on first run and caches
+to `~/.cache/huggingface`.
+
+## The week-1 slice
+
+```bash
+python slice.py
+```
+
+The entire NLP contribution in miniature — 40 lines, text in, hobbies with
+moods and time windows out. Expected output:
+
+```
+{'activity': 'jogging',  'mood': 'energetic', 'start': '05:30', 'end': '08:00', ...}
+{'activity': 'study',    'mood': 'focus',     'start': '21:00', 'end': '23:30', ...}
+{'activity': 'painting', 'mood': 'creative',  'start': '13:00', 'end': '17:00', ...}
+```
+
+Phases 3–5 grow each piece: the keyword list becomes a spaCy `EntityRuler` plus
+a dependency fallback, `WINDOWS` gains clock-time handling, and the mood match
+gains a confidence threshold.
+
+## Layout
+
+```
+backend/
+  slice.py              week-1 NLP slice (section 2)
+  requirements.txt
+  .env.example          copy to .env; .env is gitignored
+  app/
+    config.py           environment variables, paths
+    db.py               the only module that touches storage
+    schema.sql          7 tables, mirrors section 7
+  scripts/
+    init_db.py          create the database (--reset to start over)
+    ingest_tracks.py    clean the dataset CSV into the tracks table
+    verify_phase1.py    phase 1 exit gate
+  app/
+    evalset.py          evaluation-set schema, validation, sealed splits
+  scripts/
+    make_annotation_sheet.py  responses.txt -> blank sheets for A and B
+    check_annotations.py      format validation
+    agreement.py              Cohen's kappa + disagreements.csv
+    reconcile.py              merge into the gold set
+    split_eval.py             70/30 split, seals the holdout
+  tests/                pytest; run with `pytest` from backend/
+  data/raw/             dataset CSV lives here (gitignored)
+  data/eval/            the evaluation set
+docs/
+  annotation-guidelines.md    read before annotating
+```
+
+## Data
+
+**Features from the Spotify Tracks dataset, audio from Jamendo** (section 7).
+The dataset ships all six audio features but no playable audio; Jamendo is
+Creative Commons and streams full tracks on a free key. Phase 6 bridges the two
+by nearest genre + duration match.
+
+The catalogue is a genre-stratified 3,000-track sample of the 114k dataset, not
+the full set: it loads instantly, fits a free-tier database, and makes tests
+fast. Nothing in the design changes if you scale it up later.
+
+Source: [maharshipandya/spotify-tracks-dataset](https://huggingface.co/datasets/maharshipandya/spotify-tracks-dataset)
+(BSD; the same dataset as the Kaggle listing, mirrored by its author).
+`data/raw/` is gitignored — each person downloads it once.
+
+Feature vector order, everywhere in the codebase:
+
+```
+[tempo_n, energy, valence, danceability, acousticness, instrumentalness]
+```
+
+`tempo_n` is `bpm / 250`, so all six dimensions share the 0–1 scale. Without
+that normalisation tempo dominates the Euclidean distance and every other
+feature becomes noise.
+
+## Evaluation set
+
+100 real routine descriptions, annotated by two people independently and split
+70 tuning / 30 held out. Everything downstream is measured against it, so it
+gets built before the pipeline, not after.
+
+Read [`docs/annotation-guidelines.md`](docs/annotation-guidelines.md) first —
+most disagreement between annotators comes from unwritten rules, not hard
+sentences.
+
+```bash
+cd backend
+cp data/eval/responses.example.txt data/eval/responses.txt
+#   paste the replies from your group chat into responses.txt, names stripped
+
+python scripts/make_annotation_sheet.py --target 100
+#   -> annotations_A.csv and annotations_B.csv, identical and blank
+
+#   A and B now annotate independently, without discussing rows
+
+python scripts/check_annotations.py   # format errors in both sheets
+python scripts/agreement.py           # kappa + writes disagreements.csv
+#   -> fill the reconciled_* columns together
+python scripts/reconcile.py           # -> annotations_final.csv
+python scripts/split_eval.py          # -> 70 tune / 30 holdout, sealed
+```
+
+**Write down the kappa from `agreement.py` before reconciling.** It exists
+once; reconciling destroys it.
+
+The held-out 30 are sealed after the split. `evalset.load_holdout()` raises
+`HoldoutSealed` unless `TUNEMATE_UNSEAL_HOLDOUT=1` is set, which should not
+happen before phase 10 — tuning thresholds against the set you report accuracy
+for invalidates the number, and examiners ask.
+
+`data/eval/responses.txt` is gitignored: raw replies stay on your machine, the
+annotated sheets are what gets committed.
+
+## Tests
+
+```bash
+cd backend && pytest
+```

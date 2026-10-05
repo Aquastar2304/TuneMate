@@ -1,0 +1,24 @@
+# Copy this file to responses.txt and replace the contents with the real
+# replies from your group chat.
+#
+#   cp responses.example.txt responses.txt
+#
+# Format: one person's reply per paragraph, blank line between people.
+# Lines starting with # are ignored.
+#
+# Strip every name, username and anything else identifying before saving.
+# responses.txt is gitignored by default for exactly that reason; the
+# annotated sheets, which contain only sentences, are what gets committed.
+#
+# The three paragraphs below are format examples only. Delete them -- do not
+# annotate them. Invented sentences are tidier than real ones, and the
+# messiness of real phrasing is the entire point of collecting these.
+
+I go jogging early in the morning before class. After dinner I usually code
+for a couple of hours.
+
+Painting on Sunday afternoons keeps me sane. I also read novels before
+sleeping most days.
+
+Gym at 6 every evening, then I cook dinner while listening to something
+upbeat.
