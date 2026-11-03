@@ -18,7 +18,7 @@ Full specification: [`TuneMate-Project-Documentation.md`](TuneMate-Project-Docum
 | 7. Backend API | 8–10 | T2 | ✅ done |
 | 8. Web client (PWA) | 10–13 | T2 | ✅ done |
 | 9. Scheduler, push, deployment | 13–16 | T2 | ✅ done — **T2 complete** |
-| 10. Evaluation, study, report | 15–18 | T3 | not started |
+| 10. Evaluation, study, report | 15–18 | T3 | ✅ evaluation done — study instruments ready |
 
 ## Tier 1 is complete
 
@@ -242,6 +242,33 @@ curl -X POST http://localhost:8000/api/v1/internal/tick      -H "X-Tick-Secret: 
 Generate the Web Push keys once with `python scripts/make_vapid_keys.py`.
 Full instructions, including the pre-submission checklist:
 [docs/deployment.md](docs/deployment.md).
+
+## Evaluation
+
+The held-out split was sealed before any tuning and opened once, for the
+final run. Reportable figures, on 59 sentences the system had never seen:
+
+| Metric | Held out | Target |
+| --- | --- | --- |
+| Activity span F1, exact | **0.939** | > 0.80 |
+| Activity span F1, partial | **0.980** | > 0.90 |
+| Temporal window within ±30 min | **94.4%** | > 75% |
+| Mood accuracy | **100%** | > 70% |
+
+Full report, confusion matrix, per-row error analysis and threats to
+validity: [docs/evaluation-report.md](docs/evaluation-report.md).
+
+```bash
+cd backend
+python scripts/evaluate.py --skip-holdout        # tuning split, seal intact
+TUNEMATE_UNSEAL_HOLDOUT=1 python scripts/evaluate.py --out ../docs/evaluation-report.md
+```
+
+Precision@10 and the notification acceptance rate need human judgement.
+The protocol, consent form and SUS questionnaire are in
+[docs/user-study.md](docs/user-study.md); `scripts/score_study.py` turns
+the filled sheets into numbers. Findings worth writing up are collected in
+[docs/report-notes.md](docs/report-notes.md).
 
 ## Tests
 

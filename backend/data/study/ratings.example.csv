@@ -1,0 +1,4 @@
+participant,hobby,track_id,title,artist,suitable
+P01,jogging,3684,Example Song,Example Artist,1
+P01,jogging,3690,Another Song,Other Artist,0
+P02,studying,4012,Quiet Piece,Some Composer,1
