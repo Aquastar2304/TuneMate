@@ -26,8 +26,12 @@ from . import gazetteer
 SBERT_MODEL = "all-MiniLM-L6-v2"
 SPACY_MODEL = "en_core_web_sm"
 
-# Tuned on the tuning split only (scripts/score_extraction.py).
-SIMILARITY_THRESHOLD = 0.42
+# Tuned jointly with MOOD_THRESHOLD on the tuning split only
+# (scripts/tune_thresholds.py). The combined score plateaus from 0.55 to
+# 0.80 within 0.002 - under one sentence in 141 - so this is the midpoint
+# of that plateau rather than the grid's argmax, which would be fitting
+# noise.
+SIMILARITY_THRESHOLD = 0.60
 
 # Verbs that carry no activity of their own. The fallback must not return
 # these, or every "I tend to ..." sentence yields a bogus span.

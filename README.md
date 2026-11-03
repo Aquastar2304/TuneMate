@@ -10,15 +10,36 @@ Full specification: [`TuneMate-Project-Documentation.md`](TuneMate-Project-Docum
 | Phase | Weeks | Tier | State |
 | --- | --- | --- | --- |
 | 1. Setup and data | 1–2 | T1 | **done** |
-| 2. Evaluation set | 2 | T1 | **tooling ready** — needs your 100 sentences |
-| 3. Activity extraction | 3–4 | T1 | not started |
-| 4. Temporal normalisation | 5–6 | T1 | not started |
-| 5. Mood mapping and tuning | 7 | T1 | not started |
+| 2. Evaluation set | 2 | T1 | ✅ done — 200 annotated, 141/59 split |
+| 3. Activity extraction | 3–4 | T1 | ✅ done |
+| 4. Temporal normalisation | 5–6 | T1 | ✅ done |
+| 5. Mood mapping and tuning | 7 | T1 | ✅ done |
 | 6. Recommender | 7–8 | T2 | not started |
 | 7. Backend API | 8–10 | T2 | not started |
 | 8. Web client (PWA) | 10–13 | T2 | not started |
 | 9. Scheduler, push, deployment | 13–16 | T2 | not started |
 | 10. Evaluation, study, report | 15–18 | T3 | not started |
+
+## Tier 1 is complete
+
+Text in, structured hobbies out. Measured on the tuning split only:
+
+| Stage | Metric | Result | Target |
+| --- | --- | --- | --- |
+| Activity extraction | span F1, exact | **0.957** | > 0.80 |
+| Activity extraction | span F1, partial | **0.974** | > 0.90 |
+| Temporal normalisation | window within ±30 min | **100%** (33 rows) | > 75% |
+| Mood assignment | accuracy vs human label | **95.7%** | > 70% |
+
+```bash
+cd backend
+python -c "from app.pipeline import Pipeline; [print(h.as_dict()) for h in Pipeline().analyze('I go jogging early in the morning. Gym at 6 every evening.')]"
+```
+
+These are tuning-split figures and are optimistic by construction — the
+gazetteer, the window table and the gold annotations were built together.
+The held-out 59 sentences stay sealed until phase 10, and the gap between
+the two is itself a result worth reporting.
 
 ## Setup
 
