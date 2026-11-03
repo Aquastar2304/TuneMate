@@ -80,6 +80,20 @@ def feature_matrix() -> tuple[list[int], list[list[float]]]:
     return ids, matrix
 
 
+def catalogue() -> list[sqlite3.Row]:
+    """Every track with its metadata and the six features, ordered by id.
+
+    The recommender loads this once and keeps the features as a single
+    (N, 6) NumPy array; scoring per request against the database would be
+    far slower than one broadcast subtraction (section 5).
+    """
+    return query(
+        "SELECT id, title, artist, genre, duration_ms, audio_url, cover_url, "
+        + ", ".join(FEATURE_COLUMNS)
+        + " FROM tracks ORDER BY id"
+    )
+
+
 def mood_vector(mood: str) -> list[float] | None:
     rows = query(
         f"SELECT {', '.join(FEATURE_COLUMNS)} FROM mood_profiles WHERE mood = ?",

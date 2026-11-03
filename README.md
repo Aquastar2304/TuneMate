@@ -14,7 +14,7 @@ Full specification: [`TuneMate-Project-Documentation.md`](TuneMate-Project-Docum
 | 3. Activity extraction | 3–4 | T1 | ✅ done |
 | 4. Temporal normalisation | 5–6 | T1 | ✅ done |
 | 5. Mood mapping and tuning | 7 | T1 | ✅ done |
-| 6. Recommender | 7–8 | T2 | not started |
+| 6. Recommender | 7–8 | T2 | ✅ done |
 | 7. Backend API | 8–10 | T2 | not started |
 | 8. Web client (PWA) | 10–13 | T2 | not started |
 | 9. Scheduler, push, deployment | 13–16 | T2 | not started |
