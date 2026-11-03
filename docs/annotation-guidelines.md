@@ -104,7 +104,17 @@ Copy the time phrase verbatim into `time_expression`, then normalise it into
 | evening | 17:00–20:00 |
 | night | 21:00–23:30 |
 | after dinner | 20:00–22:00 |
-| before sleeping / before bed | 22:00–23:30 |
+| before sleeping / before bed / prior to bed | 22:00–23:30 |
+| before breakfast / prior to going to college | 06:00–08:00 |
+| after college / once back from college / following university | 16:00–18:00 |
+| lunch / during lunch | 12:00–14:00 |
+| late in the evening / the later evening | 19:00–21:00 |
+| late at night / until midnight | 22:30–00:30 |
+
+The last five were added once the collected sentences turned out to use
+phrases Appendix B does not cover. `app/temporal.py` holds the same table in
+`WINDOWS` — change one and you must change the other, or the gold data and
+the pipeline will disagree about the same phrase.
 
 **An explicit clock time always wins over a fuzzy phrase.** Centre a one-hour
 window on it: "at 6 every evening" → `17:30–18:30`.
