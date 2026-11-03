@@ -16,7 +16,7 @@ Full specification: [`TuneMate-Project-Documentation.md`](TuneMate-Project-Docum
 | 5. Mood mapping and tuning | 7 | T1 | ✅ done |
 | 6. Recommender | 7–8 | T2 | ✅ done |
 | 7. Backend API | 8–10 | T2 | ✅ done |
-| 8. Web client (PWA) | 10–13 | T2 | not started |
+| 8. Web client (PWA) | 10–13 | T2 | ✅ screens done — audio pending |
 | 9. Scheduler, push, deployment | 13–16 | T2 | not started |
 | 10. Evaluation, study, report | 15–18 | T3 | not started |
 
@@ -205,6 +205,29 @@ for invalidates the number, and examiners ask.
 
 `data/eval/responses.txt` is gitignored: raw replies stay on your machine, the
 annotated sheets are what gets committed.
+
+## Web client
+
+```bash
+cd frontend
+npm install
+npm run dev
+```
+
+Opens on <http://localhost:5173> and proxies `/api` to the backend on
+port 8000, so the browser sees one origin and CORS never comes into it
+during development.
+
+Six screens: hobby input, **extraction review**, home, playlist, a
+persistent now-playing bar, and sign-in. The review screen is the one that
+matters — it shows exactly what the model understood, lets the user correct
+it, and prints the source sentence under each card so you can see which
+part of the paragraph produced which hobby.
+
+**Playback needs the Jamendo bridge.** The catalogue carries all six audio
+features but no streaming URLs, so every track is currently greyed out in
+the player. Section 7 describes the fix: for each Jamendo track, find its
+nearest catalogue track by genre and duration and copy that feature vector.
 
 ## Tests
 

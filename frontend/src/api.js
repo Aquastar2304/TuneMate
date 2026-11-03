@@ -1,0 +1,146 @@
+// One place that talks to the backend.
+//
+// Section 9 gives every error the same shape, so there is exactly one
+// place here that unpacks it and exactly one error type to catch.
+
+const BASE = (import.meta.env.VITE_API_BASE || "") + "/api/v1";
+const TOKEN_KEY = "tunemate.token";
+
+export class ApiError extends Error {
+  constructor(code, message, status) {
+    super(message);
+    this.code = code;
+    this.status = status;
+  }
+}
+
+export const token = {
+  get: () => localStorage.getItem(TOKEN_KEY),
+  set: (value) => localStorage.setItem(TOKEN_KEY, value),
+  clear: () => localStorage.removeItem(TOKEN_KEY),
+};
+
+async function request(path, { method = "GET", body, timeout = 20000 } = {}) {
+  // Never an infinite spinner: the request aborts and screen 1 offers a
+  // retry instead (section 10, empty and error states).
+  const controller = new AbortController();
+  const timer = setTimeout(() => controller.abort(), timeout);
+
+  let response;
+  try {
+    response = await fetch(BASE + path, {
+      method,
+      signal: controller.signal,
+      headers: {
+        "Content-Type": "application/json",
+        ...(token.get() ? { Authorization: `Bearer ${token.get()}` } : {}),
+      },
+      body: body === undefined ? undefined : JSON.stringify(body),
+    });
+  } catch (error) {
+    clearTimeout(timer);
+    if (error.name === "AbortError") {
+      throw new ApiError("TIMEOUT", "That took longer than usual.", 0);
+    }
+    throw new ApiError("OFFLINE", "Cannot reach the server.", 0);
+  }
+  clearTimeout(timer);
+
+  if (response.status === 204) return null;
+
+  const payload = await response.json().catch(() => null);
+  if (!response.ok) {
+    const detail = payload && payload.error ? payload.error : {};
+    throw new ApiError(
+      detail.code || "UNKNOWN",
+      detail.message || "Something went wrong.",
+      response.status
+    );
+  }
+  return payload;
+}
+
+export const api = {
+  register: (body) => request("/auth/register", { method: "POST", body }),
+  login: (body) => request("/auth/login", { method: "POST", body }),
+  me: () => request("/auth/me"),
+
+  analyze: (text) =>
+    request("/hobbies/analyze", { method: "POST", body: { text }, timeout: 30000 }),
+  confirm: (hobbies, rawText) =>
+    request("/hobbies/confirm", {
+      method: "POST",
+      body: { hobbies, raw_text: rawText },
+      timeout: 30000,
+    }),
+  hobbies: () => request("/hobbies"),
+  patchHobby: (id, body) => request(`/hobbies/${id}`, { method: "PATCH", body }),
+  removeHobby: (id) => request(`/hobbies/${id}`, { method: "DELETE" }),
+
+  playlists: () => request("/playlists"),
+  playlist: (id) => request(`/playlists/${id}`),
+  refreshPlaylist: (id) =>
+    request(`/playlists/${id}/refresh`, { method: "POST", timeout: 30000 }),
+
+  feedback: (body) => request("/feedback/track", { method: "POST", body }),
+  streamUrl: (trackId) => `${BASE}/tracks/${trackId}/stream`,
+};
+
+export const MOODS = [
+  "energetic",
+  "focus",
+  "calm",
+  "calm-creative",
+  "uplifting",
+  "melancholic",
+  "neutral",
+];
+
+export const DAY_CODES = ["MON", "TUE", "WED", "THU", "FRI", "SAT", "SUN"];
+
+export function browserTimezone() {
+  try {
+    return Intl.DateTimeFormat().resolvedOptions().timeZone || "UTC";
+  } catch {
+    return "UTC";
+  }
+}
+
+export function minutesOfDay(clock) {
+  const [h, m] = clock.split(":").map(Number);
+  return h * 60 + m;
+}
+
+// Minutes until a hobby's window opens next, so the home screen can show
+// an Up next banner. Windows that cross midnight are handled by taking
+// the modulo rather than special-casing them.
+export function minutesUntil(hobby, now = new Date()) {
+  if (!hobby.start_time) return null;
+  const days = hobby.days || ["DAILY"];
+  const nowMinutes = now.getHours() * 60 + now.getMinutes();
+  const todayCode = DAY_CODES[(now.getDay() + 6) % 7];
+
+  let best = null;
+  for (let offset = 0; offset < 8; offset += 1) {
+    const code = DAY_CODES[(DAY_CODES.indexOf(todayCode) + offset) % 7];
+    if (!days.includes("DAILY") && !days.includes(code)) continue;
+    const delta = offset * 1440 + minutesOfDay(hobby.start_time) - nowMinutes;
+    if (delta >= 0 && (best === null || delta < best)) best = delta;
+  }
+  return best;
+}
+
+export function formatGap(minutes) {
+  if (minutes === null) return "no time set";
+  if (minutes === 0) return "now";
+  if (minutes < 60) return `in ${minutes} min`;
+  const hours = Math.round(minutes / 60);
+  if (hours < 24) return `in ${hours} h`;
+  return `in ${Math.round(hours / 24)} d`;
+}
+
+export function formatDuration(ms) {
+  if (!ms) return "--:--";
+  const total = Math.round(ms / 1000);
+  return `${Math.floor(total / 60)}:${String(total % 60).padStart(2, "0")}`;
+}
