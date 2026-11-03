@@ -137,6 +137,7 @@ class Recommender:
 
         self.ids = np.array([r["id"] for r in rows], dtype=np.int64)
         self.artists = np.array([r["artist"] for r in rows], dtype=object)
+        self.playable = np.array([bool(r["audio_url"]) for r in rows], dtype=bool)
         self.genres = np.array(
             [(r["genre"] or "").lower() for r in rows], dtype=object)
         self.matrix = np.array(
@@ -168,8 +169,15 @@ class Recommender:
                   limit: int = DEFAULT_LIMIT, pool: int = DEFAULT_POOL,
                   per_artist: int = DEFAULT_PER_ARTIST,
                   seed: int | None = None,
-                  apply_genre_filter: bool = True) -> list[Track]:
-        """`limit` tracks for a mood, diverse by artist."""
+                  apply_genre_filter: bool = True,
+                  require_audio: bool = True) -> list[Track]:
+        """`limit` tracks for a mood, diverse by artist.
+
+        `require_audio` keeps only tracks that can actually be streamed.
+        The feature catalogue carries no audio of its own - the Jamendo
+        bridge supplies that - so without this a playlist scores well and
+        plays nothing.
+        """
         if target is None:
             if mood is None:
                 raise ValueError("pass a mood or an explicit target vector")
@@ -181,7 +189,14 @@ class Recommender:
 
         mask = (self._allowed(mood) if apply_genre_filter
                 else np.ones(len(self.ids), dtype=bool))
-        if not mask.any():                 # every genre filtered out
+        if require_audio and (mask & self.playable).any():
+            mask = mask & self.playable
+        elif require_audio and self.playable.any():
+            # The genre filter and the audio filter disagree. Audio wins:
+            # a slightly off-genre track that plays beats a perfect one
+            # that is silent.
+            mask = self.playable
+        if not mask.any():                 # nothing survived either filter
             mask = np.ones(len(self.ids), dtype=bool)
 
         candidates = np.flatnonzero(mask)

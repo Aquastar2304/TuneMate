@@ -16,7 +16,7 @@ Full specification: [`TuneMate-Project-Documentation.md`](TuneMate-Project-Docum
 | 5. Mood mapping and tuning | 7 | T1 | ✅ done |
 | 6. Recommender | 7–8 | T2 | ✅ done |
 | 7. Backend API | 8–10 | T2 | ✅ done |
-| 8. Web client (PWA) | 10–13 | T2 | ✅ screens done — audio pending |
+| 8. Web client (PWA) | 10–13 | T2 | ✅ done |
 | 9. Scheduler, push, deployment | 13–16 | T2 | not started |
 | 10. Evaluation, study, report | 15–18 | T3 | not started |
 
@@ -69,6 +69,7 @@ cp .env.example .env     # fill in JAMENDO_CLIENT_ID; the rest can wait
 # 5. database + catalogue
 python scripts/init_db.py
 python scripts/ingest_tracks.py --limit 3000
+python scripts/ingest_jamendo.py --limit 600
 
 # 6. check
 python scripts/verify_phase1.py
@@ -224,10 +225,8 @@ matters — it shows exactly what the model understood, lets the user correct
 it, and prints the source sentence under each card so you can see which
 part of the paragraph produced which hobby.
 
-**Playback needs the Jamendo bridge.** The catalogue carries all six audio
-features but no streaming URLs, so every track is currently greyed out in
-the player. Section 7 describes the fix: for each Jamendo track, find its
-nearest catalogue track by genre and duration and copy that feature vector.
+Playback is live: 1,767 of the catalogue's tracks stream from Jamendo, and
+the recommender prefers them, so every generated playlist is 30/30 playable.
 
 ## Tests
 

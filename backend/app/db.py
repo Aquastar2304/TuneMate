@@ -88,8 +88,8 @@ def catalogue() -> list[sqlite3.Row]:
     far slower than one broadcast subtraction (section 5).
     """
     return query(
-        "SELECT id, title, artist, genre, duration_ms, audio_url, cover_url, "
-        + ", ".join(FEATURE_COLUMNS)
+        "SELECT id, source, title, artist, genre, duration_ms, audio_url, "
+        "cover_url, " + ", ".join(FEATURE_COLUMNS)
         + " FROM tracks ORDER BY id"
     )
 
