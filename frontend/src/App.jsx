@@ -6,6 +6,7 @@ import Review from "./screens/Review.jsx";
 import Home from "./screens/Home.jsx";
 import Playlist from "./screens/Playlist.jsx";
 import NowPlaying from "./screens/NowPlaying.jsx";
+import { enableNotifications, notificationState, registerServiceWorker } from "./push.js";
 
 // One component holds the view and the player. Section 8: plain React
 // with fetch, no state library and no component framework - the project
@@ -25,6 +26,19 @@ export default function App() {
 
   const [track, setTrack] = useState(null);
   const [queue, setQueue] = useState([]);
+  const [pushState, setPushState] = useState(notificationState());
+
+  // The service worker is what lets a notification arrive with the
+  // browser closed, so it is registered as soon as there is a session.
+  useEffect(() => {
+    if (!token.get()) return;
+    registerServiceWorker(token.get()).catch(() => {});
+    const onMessage = (event) => {
+      if (event.data?.type === "OPEN_PLAYLIST") openPlaylist(event.data.playlistId);
+    };
+    navigator.serviceWorker?.addEventListener("message", onMessage);
+    return () => navigator.serviceWorker?.removeEventListener("message", onMessage);
+  }, [view]);
 
   useEffect(() => {
     const online = () => setOffline(false);
@@ -217,6 +231,12 @@ export default function App() {
           onOpenPlaylist={openPlaylist}
           onAddMore={() => setView("input")}
           onSignOut={signOut}
+          pushState={pushState}
+          onEnableNotifications={async () => {
+            const result = await enableNotifications(token.get());
+            setPushState(result.ok ? "granted" : notificationState());
+            if (!result.ok) setError(result.reason);
+          }}
         />
       );
     }

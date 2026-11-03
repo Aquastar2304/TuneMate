@@ -31,6 +31,11 @@ JAMENDO_CLIENT_ID = os.getenv("JAMENDO_CLIENT_ID", "")
 JWT_SECRET = os.getenv("JWT_SECRET", "")
 JWT_EXPIRY_HOURS = int(os.getenv("JWT_EXPIRY_HOURS", "168"))
 INTERNAL_TICK_SECRET = os.getenv("INTERNAL_TICK_SECRET", "")
+VAPID_PUBLIC_KEY = os.getenv("VAPID_PUBLIC_KEY", "")
+VAPID_PRIVATE_KEY = os.getenv("VAPID_PRIVATE_KEY", "")
+# Web Push requires a contact the push service can reach if a sender
+# misbehaves; it is sent as the "sub" VAPID claim.
+VAPID_CONTACT = os.getenv("VAPID_CONTACT", "admin@example.com")
 ALLOWED_ORIGINS = os.getenv("ALLOWED_ORIGINS", "http://localhost:5173")
 
 

@@ -2,7 +2,8 @@ import { formatGap, minutesUntil } from "../api.js";
 
 // Screen 3. Hobby cards, plus the Up next banner for the nearest window.
 export default function Home({ hobbies, playlists, onOpenPlaylist, onAddMore,
-                               onSignOut, offline }) {
+                               onSignOut, offline, pushState,
+                               onEnableNotifications }) {
   const playlistFor = (hobbyId) => playlists.find((p) => p.hobby_id === hobbyId);
 
   const upcoming = hobbies
@@ -21,6 +22,27 @@ export default function Home({ hobbies, playlists, onOpenPlaylist, onAddMore,
       {offline && (
         <div className="notice offline">
           You are offline. Saved playlists still work; refresh is disabled.
+        </div>
+      )}
+
+      {/* Without this the scheduler has nowhere to deliver to, so the
+          whole temporal half of the project is invisible. */}
+      {pushState === "default" && hobbies.length > 0 && (
+        <div className="notice">
+          <strong>Turn on reminders</strong>
+          <div style={{ marginBottom: 10 }}>
+            We will nudge you when a hobby's window opens, even with the
+            browser closed.
+          </div>
+          <button className="btn small" onClick={onEnableNotifications}>
+            Enable notifications
+          </button>
+        </div>
+      )}
+      {pushState === "denied" && (
+        <div className="notice">
+          Reminders are blocked for this site. Allow notifications in your
+          browser settings to turn them back on.
         </div>
       )}
 

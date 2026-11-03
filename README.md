@@ -17,7 +17,7 @@ Full specification: [`TuneMate-Project-Documentation.md`](TuneMate-Project-Docum
 | 6. Recommender | 7–8 | T2 | ✅ done |
 | 7. Backend API | 8–10 | T2 | ✅ done |
 | 8. Web client (PWA) | 10–13 | T2 | ✅ done |
-| 9. Scheduler, push, deployment | 13–16 | T2 | not started |
+| 9. Scheduler, push, deployment | 13–16 | T2 | ✅ done — **T2 complete** |
 | 10. Evaluation, study, report | 15–18 | T3 | not started |
 
 ## Tier 1 is complete
@@ -227,6 +227,21 @@ part of the paragraph produced which hobby.
 
 Playback is live: 1,767 of the catalogue's tracks stream from Jamendo, and
 the recommender prefers them, so every generated playlist is 30/30 playable.
+
+## Notifications and deployment
+
+The scheduler compares each user's **local wall clock** against their stored
+window — never a UTC timestamp, so a hobby survives travel and DST. An
+external cron hits the guarded tick endpoint every 5 minutes, which both
+runs the scheduler and keeps a free-tier container awake:
+
+```bash
+curl -X POST http://localhost:8000/api/v1/internal/tick      -H "X-Tick-Secret: $INTERNAL_TICK_SECRET"
+```
+
+Generate the Web Push keys once with `python scripts/make_vapid_keys.py`.
+Full instructions, including the pre-submission checklist:
+[docs/deployment.md](docs/deployment.md).
 
 ## Tests
 

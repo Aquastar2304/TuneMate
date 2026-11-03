@@ -8,12 +8,13 @@ correction the user makes on the review screen becomes labelled data.
 
 from __future__ import annotations
 
+import secrets
 import time
 
 from fastapi import APIRouter, Depends, Header, Query, Response, status
 from fastapi.responses import RedirectResponse
 
-from . import db, schemas
+from . import config, db, schemas, scheduler
 from .pipeline import get_pipeline
 from .recommend import get_recommender, update_target_vector
 from .security import (
@@ -29,6 +30,7 @@ hobbies_router = APIRouter(prefix="/hobbies", tags=["hobbies"])
 playlists_router = APIRouter(prefix="/playlists", tags=["playlists"])
 tracks_router = APIRouter(tags=["tracks"])
 feedback_router = APIRouter(prefix="/feedback", tags=["feedback"])
+internal_router = APIRouter(tags=["internal"])
 
 
 # ------------------------------------------------------------ dependency
@@ -334,3 +336,35 @@ def notification_feedback(payload: schemas.NotificationFeedback,
                           user: dict = Depends(current_user)) -> Response:
     db.log_notification_response(user["id"], payload.hobby_id, payload.response)
     return Response(status_code=status.HTTP_204_NO_CONTENT)
+
+
+# -------------------------------------------------------------- internal
+@internal_router.get("/push/vapid-public-key")
+def vapid_public_key() -> dict:
+    """The client needs this to call pushManager.subscribe()."""
+    return {"public_key": config.VAPID_PUBLIC_KEY}
+
+
+@internal_router.post("/internal/tick")
+def internal_tick(x_tick_secret: str = Header(default="")) -> dict:
+    """The scheduler pass, called by an external cron every 5 minutes.
+
+    Guarded by a shared secret, not obscurity: an open endpoint that sends
+    push notifications is an abuse vector (section 9). A deployment with
+    no secret configured refuses rather than running unprotected.
+    """
+    expected = config.INTERNAL_TICK_SECRET
+    if not expected:
+        raise ApiError("TICK_NOT_CONFIGURED",
+                       "INTERNAL_TICK_SECRET is not set on this server", 503)
+    if not secrets.compare_digest(x_tick_secret, expected):
+        raise ApiError("FORBIDDEN", "Bad tick secret", 403)
+
+    results = scheduler.tick()
+    return {
+        "checked": len(results),
+        "sent": sum(1 for r in results if r.status == "sent"),
+        "suppressed": sum(1 for r in results if r.status == "suppressed"),
+        "failed": sum(1 for r in results if r.status == "failed"),
+        "reasons": sorted({r.reason for r in results if r.reason}),
+    }

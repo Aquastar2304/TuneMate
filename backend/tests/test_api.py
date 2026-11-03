@@ -334,3 +334,47 @@ def test_analyze_confirm_playlist_end_to_end(client):
     detail = client.get(f"{API}/playlists/{confirmed['playlists'][0]['id']}",
                         headers=headers).json()
     assert detail["tracks"], "the flow ended without any music"
+
+
+# --------------------------------------------------- internal / phase 9
+def test_the_tick_refuses_without_the_secret(client, monkeypatch):
+    from app import config
+    monkeypatch.setattr(config, "INTERNAL_TICK_SECRET", "a-shared-secret")
+    response = client.post(f"{API}/internal/tick")
+    assert response.status_code == 403
+    assert response.json()["error"]["code"] == "FORBIDDEN"
+
+
+def test_the_tick_refuses_a_wrong_secret(client, monkeypatch):
+    from app import config
+    monkeypatch.setattr(config, "INTERNAL_TICK_SECRET", "a-shared-secret")
+    response = client.post(f"{API}/internal/tick",
+                           headers={"X-Tick-Secret": "guessing"})
+    assert response.status_code == 403
+
+
+def test_the_tick_runs_with_the_right_secret(client, monkeypatch):
+    from app import config
+    monkeypatch.setattr(config, "INTERNAL_TICK_SECRET", "a-shared-secret")
+    response = client.post(f"{API}/internal/tick",
+                           headers={"X-Tick-Secret": "a-shared-secret"})
+    assert response.status_code == 200
+    assert set(response.json()) == {"checked", "sent", "suppressed",
+                                    "failed", "reasons"}
+
+
+def test_an_unconfigured_server_refuses_rather_than_running_open(client,
+                                                                monkeypatch):
+    # An open endpoint that sends push notifications is an abuse vector.
+    from app import config
+    monkeypatch.setattr(config, "INTERNAL_TICK_SECRET", "")
+    response = client.post(f"{API}/internal/tick",
+                           headers={"X-Tick-Secret": "anything"})
+    assert response.status_code == 503
+    assert response.json()["error"]["code"] == "TICK_NOT_CONFIGURED"
+
+
+def test_the_vapid_public_key_is_served_for_subscribe(client):
+    response = client.get(f"{API}/push/vapid-public-key")
+    assert response.status_code == 200
+    assert "public_key" in response.json()
