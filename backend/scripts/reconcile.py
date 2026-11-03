@@ -87,15 +87,21 @@ def main() -> int:
             taken_agreed += 1
         elif row_id in resolved:
             fields = resolved[row_id]
+            # When the reconciled verdict is NONE, every other column has to
+            # be cleared - including a time expression one annotator found.
+            # Carrying it over leaves a NONE row with a time on it, which the
+            # validator rejects and which would pollute the precision count.
+            is_none = fields["activity_span"].strip().upper() == evalset.NO_ACTIVITY
             gold.append(Row(
                 id=row_id,
                 sentence=a.sentence,
                 activity_span=fields["activity_span"],
-                time_expression=a.time_expression or b.time_expression,
+                time_expression="" if is_none
+                else (a.time_expression or b.time_expression),
                 days=fields["days"],
-                start_time=fields["start_time"],
-                end_time=fields["end_time"],
-                mood=fields["mood"],
+                start_time="" if is_none else fields["start_time"],
+                end_time="" if is_none else fields["end_time"],
+                mood="" if is_none else fields["mood"],
                 notes="reconciled",
             ))
             taken_resolved += 1

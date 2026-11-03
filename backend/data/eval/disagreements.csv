@@ -1,0 +1,29 @@
+id,sentence,A_span,B_span,A_mood,B_mood,A_days,B_days,A_start,B_start,A_end,B_end,reconciled_span,reconciled_mood,reconciled_days,reconciled_start,reconciled_end
+s002,I tend to make myself a cup of tea first thing in the morning.,NONE,make myself a cup of tea,,uplifting,DAILY,DAILY,,07:00,,11:00,NONE,,DAILY,,
+s005,"As an early bird, I like to go for a walk outside before breakfast.",walk,walk,calm,energetic,DAILY,DAILY,06:00,06:00,08:00,08:00,walk,calm,DAILY,06:00,08:00
+s013,I typically spend the first 30 minutes of the day preparing for class.,preparing for class,preparing for class,focus,focus,DAILY,DAILY,06:00,07:00,08:00,09:00,preparing for class,focus,DAILY,06:00,08:00
+s051,I sometimes prefer to go for a long walk rather than go to the gym.,long walk,long walk,calm,energetic,DAILY,DAILY,21:00,17:00,22:30,19:00,long walk,calm,DAILY,21:00,22:30
+s057,When I am under stress I like to go for a walk.,walk,walk,calm,energetic,DAILY,DAILY,21:00,17:00,22:30,19:00,walk,calm,DAILY,21:00,22:30
+s066,I listen to music on the bus in the mornings.,the bus,NONE,uplifting,,DAILY,DAILY,07:00,,11:00,,the bus,uplifting,DAILY,07:00,11:00
+s067,I sometimes spend hours curating music lists.,curating music lists,curating music lists,calm-creative,calm,DAILY,DAILY,15:00,21:00,17:00,22:30,curating music lists,calm-creative,DAILY,15:00,17:00
+s071,I prefer instrumental music while trying to concentrate.,concentrate,NONE,focus,,DAILY,DAILY,19:00,,21:00,,concentrate,focus,DAILY,19:00,21:00
+s076,Music can aid concentration while there is a lot of work to do.,work,NONE,focus,,DAILY,DAILY,19:00,,21:00,,work,focus,DAILY,19:00,21:00
+s082,I often pick up a novel when I have free time.,novel,pick up a novel,calm,calm,DAILY,DAILY,21:00,21:00,22:30,22:30,novel,calm,DAILY,21:00,22:30
+s083,I am currently reading a book on psychology.,reading a book,reading a book on psychology,calm,focus,DAILY,DAILY,21:00,19:00,22:30,21:00,reading a book on psychology,focus,DAILY,19:00,21:00
+s086,I sometimes jot down random thoughts into a notebook.,jot down random thoughts,jot down random thoughts,calm,calm-creative,DAILY,DAILY,21:00,15:00,22:30,17:00,jot down random thoughts,calm,DAILY,21:00,22:30
+s088,I have a journal next to my bed.,journal,journal,calm,calm-creative,DAILY,DAILY,21:00,15:00,22:30,17:00,journal,calm,DAILY,21:00,22:30
+s109,I often edit my photos in the later evening.,edit my photos,edit my photos,calm-creative,calm-creative,DAILY,DAILY,19:00,17:00,21:00,20:00,edit my photos,calm-creative,DAILY,19:00,21:00
+s119,I have also spent an entire afternoon on a single piece of art.,art,a single piece of art,calm-creative,calm-creative,DAILY,DAILY,13:00,13:00,17:00,17:00,art,calm-creative,DAILY,13:00,17:00
+s142,I gained my cooking skills during university.,NONE,cooking,,uplifting,DAILY,DAILY,,18:00,,20:00,NONE,,DAILY,,
+s147,I tend to cook something basic if I return late in the evening.,cook,cook,uplifting,uplifting,DAILY,DAILY,19:00,17:00,21:00,20:00,cook,uplifting,DAILY,19:00,21:00
+s154,I have also spent entire afternoons of a Sunday in the kitchen.,kitchen,in the kitchen,uplifting,uplifting,SUN,SUN,13:00,13:00,17:00,17:00,kitchen,uplifting,SUN,13:00,17:00
+s158,I find it interesting to try a variety of foods when travelling.,NONE,travelling,,uplifting,DAILY,DAILY,,18:00,,20:00,NONE,,DAILY,,
+s165,I usually contact my parents when I am away from home.,NONE,contact my parents,,uplifting,DAILY,DAILY,,18:00,,20:00,NONE,,DAILY,,
+s168,We usually just chat for hours.,chat,chat,uplifting,neutral,DAILY,DAILY,18:00,17:00,20:00,19:00,chat,uplifting,DAILY,18:00,20:00
+s169,I like to hang out with my younger cousins.,hang out,hang out,uplifting,neutral,DAILY,DAILY,18:00,17:00,20:00,19:00,hang out,uplifting,DAILY,18:00,20:00
+s173,I really like to chat with my grandparents for long periods of time.,chat,chat,uplifting,neutral,DAILY,DAILY,18:00,17:00,20:00,19:00,chat,uplifting,DAILY,18:00,20:00
+s174,I have also gone on spur of the moment outings with my friends.,outings,outings,uplifting,neutral,DAILY,DAILY,18:00,17:00,20:00,19:00,outings,uplifting,DAILY,18:00,20:00
+s180,Socialising helps me to escape from college pressure.,Socialising,Socialising,uplifting,neutral,DAILY,DAILY,18:00,17:00,20:00,19:00,Socialising,uplifting,DAILY,18:00,20:00
+s184,I usually plan a trip late at night when other people are asleep.,plan a trip,plan a trip,calm,calm,DAILY,DAILY,22:30,22:00,00:30,23:30,plan a trip,calm,DAILY,22:30,00:30
+s188,I think I will probably go for a walk outside if the weather is pleasant.,walk,walk,calm,energetic,DAILY,DAILY,21:00,17:00,22:30,19:00,walk,calm,DAILY,21:00,22:30
+s193,I will also go outside when I need to escape from stress.,NONE,go outside,,calm,DAILY,DAILY,,21:00,,22:30,NONE,,DAILY,,

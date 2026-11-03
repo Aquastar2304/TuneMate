@@ -1,0 +1,10 @@
+sealed   : 2026-11-03
+gold     : annotations_final.csv (200 rows)
+tune     : tune_split.csv (141 rows)
+holdout  : holdout_split.csv (59 rows)
+seed     : 20260204
+sha256   : b0e67abacf0e79d2ae947f79a0a01c6a29fa688d7875ab4ef2ce4c5ab97d2e3a
+
+Do not open the holdout file until phase 10. Tune every threshold in
+phases 3-5 against the tuning split only. To read it in phase 10 set
+TUNEMATE_UNSEAL_HOLDOUT=1.

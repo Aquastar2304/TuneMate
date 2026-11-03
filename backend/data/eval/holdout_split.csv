@@ -1,0 +1,60 @@
+id,sentence,activity_span,time_expression,days,start_time,end_time,mood,notes
+s002,I tend to make myself a cup of tea first thing in the morning.,NONE,,DAILY,,,,reconciled
+s004,I typically start my day with some music and a quick shower.,NONE,,DAILY,,,,
+s006,Breakfast isn't typically something I have much time for on a college day.,NONE,,DAILY,,,,
+s011,My mornings can be busy as I have to catch the bus.,catch the bus,mornings,DAILY,07:00,11:00,uplifting,commuting
+s012,If I wake up early I may run.,run,early,DAILY,05:30,08:00,energetic,
+s013,I typically spend the first 30 minutes of the day preparing for class.,preparing for class,the first 30 minutes of the day,DAILY,06:00,08:00,focus,reconciled
+s014,On the weekend I enjoy a more relaxed breakfast with family.,NONE,,DAILY,,,,
+s016,I typically wake up before anyone else in the house.,NONE,,DAILY,,,,
+s017,Getting out of bed early can be hard but I do enjoy the quiet early in the mornings.,NONE,,DAILY,,,,
+s024,I typically revise notes in the evening.,revise notes,in the evening,DAILY,17:00,20:00,focus,
+s025,During exams I typically study for the entire evening.,study,the entire evening,DAILY,17:00,20:00,focus,
+s028,As exams approach I typically find myself studying far more.,studying,,DAILY,19:00,21:00,focus,default window - exclude from temporal metric
+s034,I find morning study more effective than studying at night.,study,morning,DAILY,07:00,11:00,focus,
+s037,I often stay in the library until the closing time.,library,,DAILY,19:00,21:00,focus,default window - exclude from temporal metric
+s038,I sometimes meet with my friends to revise on challenging topics.,revise,,DAILY,19:00,21:00,focus,default window - exclude from temporal metric
+s039,I often revise topics covered during the day in class.,revise,,DAILY,19:00,21:00,focus,default window - exclude from temporal metric
+s040,I mostly study at night during exam periods.,study,at night,DAILY,21:00,23:30,focus,
+s050,I try to exercise but not on every day.,exercise,,DAILY,17:00,19:00,energetic,default window - exclude from temporal metric
+s051,I sometimes prefer to go for a long walk rather than go to the gym.,long walk,,DAILY,21:00,22:30,calm,reconciled
+s054,I run in the evening with my brother.,run,in the evening,DAILY,17:00,20:00,energetic,
+s056,I generally play volleyball on Saturday afternoons.,volleyball,Saturday afternoons,SAT,13:00,17:00,energetic,
+s060,I go to the gym in the evening after six.,gym,in the evening after six,DAILY,18:00,19:00,energetic,explicit clock overrides evening
+s063,I usually listen to something peaceful before bed.,NONE,,DAILY,,,,listening to music is not itself the hobby
+s067,I sometimes spend hours curating music lists.,curating music lists,,DAILY,15:00,17:00,calm-creative,reconciled
+s068,I like to listen to old Hindi music during relaxation at home.,relaxation,,DAILY,21:00,22:30,calm,default window - exclude from temporal metric
+s071,I prefer instrumental music while trying to concentrate.,concentrate,,DAILY,19:00,21:00,focus,reconciled
+s080,If I have great music on my commute then my commute is much shorter.,commute,,DAILY,18:00,20:00,uplifting,default window - exclude from temporal metric
+s084,I like to read the newspapers whilst I drink my morning tea.,read the newspapers,morning,DAILY,07:00,11:00,calm,
+s089,Reading can aid in forgetting a workday.,Reading,,DAILY,21:00,22:30,calm,default window - exclude from temporal metric
+s091,I prefer biographies to fiction.,biographies,,DAILY,21:00,22:30,calm,default window - exclude from temporal metric
+s092,I have recently started writing poetry.,writing poetry,,DAILY,15:00,17:00,calm-creative,default window - exclude from temporal metric
+s095,I usually read something light before bed.,read,before bed,DAILY,22:00,23:30,calm,
+s100,My go to pastime at night is reading a novel.,reading a novel,at night,DAILY,21:00,23:30,calm,
+s104,I also often draw things that I feel inspired to draw at the moment.,draw,,DAILY,15:00,17:00,calm-creative,default window - exclude from temporal metric
+s105,I create small crafts during the holidays.,crafts,,DAILY,15:00,17:00,calm-creative,default window - exclude from temporal metric
+s111,I often use drawing to help me unwind after a busy day.,drawing,,DAILY,15:00,17:00,calm-creative,default window - exclude from temporal metric
+s113,I tend to draw during rainy afternoons.,draw,afternoons,DAILY,13:00,17:00,calm-creative,
+s114,I also enjoy creating on my laptop.,creating on my laptop,,DAILY,15:00,17:00,calm-creative,default window - exclude from temporal metric
+s122,I mainly play games on weekends.,play games,,SAT;SUN,17:00,19:00,energetic,default window - exclude from temporal metric
+s123,I play online games with my friends in the evening.,online games,in the evening,DAILY,17:00,20:00,energetic,
+s124,I can sometimes forget time whilst playing games.,playing games,,DAILY,17:00,19:00,energetic,default window - exclude from temporal metric
+s127,Every Friday there is a gaming session between my friends and I.,gaming session,,FRI,17:00,19:00,energetic,"day-of-week only, no time of day; default window - exclude from temporal metric"
+s130,I use gaming to relax following a heavy work week.,gaming,,DAILY,17:00,19:00,energetic,default window - exclude from temporal metric
+s146,I enjoy experimenting with various spices.,experimenting with various spices,,DAILY,18:00,20:00,uplifting,default window - exclude from temporal metric
+s149,I like to make coffee for all members of the household in the morning.,make coffee,in the morning,DAILY,07:00,11:00,uplifting,
+s150,I like to cook for visitors that come to my home.,cook,,DAILY,18:00,20:00,uplifting,default window - exclude from temporal metric
+s155,I tend to prefer cooking myself over ordering outside food.,cooking,,DAILY,18:00,20:00,uplifting,default window - exclude from temporal metric
+s157,The majority of my recipes where gained from my mother.,NONE,,DAILY,,,,
+s158,I find it interesting to try a variety of foods when travelling.,NONE,,DAILY,,,,reconciled
+s159,I sometimes cook desserts for my family.,cook desserts,,DAILY,18:00,20:00,uplifting,default window - exclude from temporal metric
+s160,I find cooking a good way to relax during a heavy work week.,cooking,,DAILY,18:00,20:00,uplifting,default window - exclude from temporal metric
+s168,We usually just chat for hours.,chat,,DAILY,18:00,20:00,uplifting,reconciled
+s174,I have also gone on spur of the moment outings with my friends.,outings,,DAILY,18:00,20:00,uplifting,reconciled
+s175,I usually meet up with school friends during the holidays.,meet up with school friends,,DAILY,18:00,20:00,uplifting,default window - exclude from temporal metric
+s177,I like to have tea with my family in the evening.,have tea with my family,in the evening,DAILY,17:00,20:00,uplifting,
+s183,Road trips seem to be the most favourite type of holiday to me.,Road trips,,DAILY,18:00,20:00,uplifting,default window - exclude from temporal metric
+s184,I usually plan a trip late at night when other people are asleep.,plan a trip,late at night,DAILY,22:30,00:30,calm,reconciled
+s190,I am not generally that structured during the holidays.,NONE,,DAILY,,,,
+s191,I can be very productive from morning to night or I can do nothing at all on certain days.,NONE,,DAILY,,,,
