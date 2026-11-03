@@ -55,19 +55,29 @@ def test_limit_samples_down(cleaned):
     assert len(ingest.clean(frame, cols, limit=5, seed=42)) <= 5
 
 
+def count_tracks() -> int:
+    return db.query("SELECT COUNT(*) AS n FROM tracks")[0]["n"]
+
+
 def test_rows_load_into_the_tracks_table(cleaned):
+    # Counted as deltas, not absolutes: the whole suite shares one
+    # throwaway database, and other modules seed tracks of their own.
     db.init_db()
+    before = count_tracks()
+
     inserted = db.insert_tracks(ingest.to_rows(cleaned))
     assert inserted == 10
+    assert count_tracks() == before + 10
 
     # Re-running must not duplicate: (source, source_id) is unique.
     db.insert_tracks(ingest.to_rows(cleaned))
-    assert db.query("SELECT COUNT(*) AS n FROM tracks")[0]["n"] == 10
+    assert count_tracks() == before + 10
 
     null_clause = " OR ".join(f"{c} IS NULL" for c in db.FEATURE_COLUMNS)
-    assert db.query(f"SELECT COUNT(*) AS n FROM tracks WHERE {null_clause}")[0]["n"] == 0
+    assert db.query(
+        f"SELECT COUNT(*) AS n FROM tracks WHERE {null_clause}")[0]["n"] == 0
 
     ids, matrix = db.feature_matrix()
-    assert len(ids) == 10
+    assert len(ids) == count_tracks()
     assert all(len(v) == 6 for v in matrix)
     assert all(0.0 <= x <= 1.0 for v in matrix for x in v)

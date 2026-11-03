@@ -1,0 +1,127 @@
+"""FastAPI application. Deployment runs `uvicorn app.main:app`.
+
+Everything hangs off one process (section 3), which keeps deployment to a
+single container and a single database.
+
+The models load once, in the lifespan handler. Section 8 is blunt about
+why: loading spaCy and SBERT per request adds 3-8 seconds and makes a live
+demo look broken.
+"""
+
+from __future__ import annotations
+
+import contextlib
+import logging
+import time
+
+from fastapi import FastAPI, Request
+from fastapi.exceptions import RequestValidationError
+from fastapi.middleware.cors import CORSMiddleware
+from fastapi.responses import JSONResponse
+from starlette.exceptions import HTTPException as StarletteHTTPException
+
+from . import config, db, routers
+from .security import ApiError
+
+API_PREFIX = "/api/v1"
+
+log = logging.getLogger("tunemate")
+
+
+@contextlib.asynccontextmanager
+async def lifespan(app: FastAPI):
+    db.init_db()
+
+    began = time.perf_counter()
+    from .pipeline import get_pipeline
+    from .recommend import get_recommender
+
+    get_pipeline()                      # spaCy + SBERT, once
+    try:
+        catalogue = len(get_recommender())
+    except SystemExit:
+        # An empty tracks table must not stop the API booting: the NLP
+        # endpoints still work, and /health reports the gap.
+        log.warning("tracks table is empty - run scripts/ingest_tracks.py")
+        catalogue = 0
+
+    app.state.catalogue_size = catalogue
+    app.state.models_loaded = True
+    log.info("models ready in %.1fs, %d tracks",
+             time.perf_counter() - began, catalogue)
+    yield
+
+
+app = FastAPI(
+    title="TuneMate API",
+    version="1.0.0",
+    summary="Hobby-aware music recommendation and reminder system",
+    description=(
+        "Type a paragraph about your routine; get the right playlist at "
+        "the right time.\n\n"
+        "`POST /hobbies/analyze` returns structured hobbies without saving "
+        "anything, so a wrong extraction never reaches the database. "
+        "`POST /hobbies/confirm` persists the reviewed version and builds "
+        "a playlist for each hobby."
+    ),
+    lifespan=lifespan,
+)
+
+app.add_middleware(
+    CORSMiddleware,
+    allow_origins=[o.strip() for o in config.ALLOWED_ORIGINS.split(",")
+                   if o.strip()],
+    allow_credentials=True,
+    allow_methods=["*"],
+    allow_headers=["*"],
+)
+
+
+# --------------------------------------------------------- error shape
+# Section 9: one shape for every error, so the client has one code path.
+@app.exception_handler(ApiError)
+async def api_error_handler(request: Request, exc: ApiError) -> JSONResponse:
+    return JSONResponse(status_code=exc.status, content=exc.payload())
+
+
+@app.exception_handler(StarletteHTTPException)
+async def http_error_handler(request: Request,
+                             exc: StarletteHTTPException) -> JSONResponse:
+    codes = {401: "NOT_AUTHENTICATED", 403: "FORBIDDEN", 404: "NOT_FOUND",
+             405: "METHOD_NOT_ALLOWED", 409: "CONFLICT"}
+    return JSONResponse(
+        status_code=exc.status_code,
+        content={"error": {"code": codes.get(exc.status_code, "HTTP_ERROR"),
+                           "message": str(exc.detail),
+                           "status": exc.status_code}},
+    )
+
+
+@app.exception_handler(RequestValidationError)
+async def validation_error_handler(request: Request,
+                                   exc: RequestValidationError) -> JSONResponse:
+    first = exc.errors()[0] if exc.errors() else {}
+    field = ".".join(str(p) for p in first.get("loc", ())[1:]) or "body"
+    return JSONResponse(
+        status_code=422,
+        content={"error": {"code": "VALIDATION_ERROR",
+                           "message": f"{field}: {first.get('msg', 'invalid')}",
+                           "status": 422}},
+    )
+
+
+# ------------------------------------------------------------- routing
+for _router in (routers.auth_router, routers.hobbies_router,
+                routers.playlists_router, routers.tracks_router,
+                routers.feedback_router):
+    app.include_router(_router, prefix=API_PREFIX)
+
+
+@app.get("/health", tags=["internal"])
+def health() -> dict:
+    """Liveness check for the host. No auth, by design (section 9)."""
+    return {
+        "status": "ok",
+        "tracks": getattr(app.state, "catalogue_size", 0),
+        "models_loaded": getattr(app.state, "models_loaded", False),
+    }

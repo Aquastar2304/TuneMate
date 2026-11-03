@@ -15,7 +15,7 @@ Full specification: [`TuneMate-Project-Documentation.md`](TuneMate-Project-Docum
 | 4. Temporal normalisation | 5–6 | T1 | ✅ done |
 | 5. Mood mapping and tuning | 7 | T1 | ✅ done |
 | 6. Recommender | 7–8 | T2 | ✅ done |
-| 7. Backend API | 8–10 | T2 | not started |
+| 7. Backend API | 8–10 | T2 | ✅ done |
 | 8. Web client (PWA) | 10–13 | T2 | not started |
 | 9. Scheduler, push, deployment | 13–16 | T2 | not started |
 | 10. Evaluation, study, report | 15–18 | T3 | not started |
@@ -73,6 +73,23 @@ python scripts/ingest_tracks.py --limit 3000
 # 6. check
 python scripts/verify_phase1.py
 ```
+
+## Running the API
+
+```bash
+cd backend
+uvicorn app.main:app --reload --port 8000
+```
+
+Swagger at <http://localhost:8000/docs>, liveness at `/health`. The models
+load once in the lifespan handler — loading them per request costs 3–8
+seconds and makes a live demo look broken.
+
+The whole flow works with no client at all: `POST /api/v1/hobbies/analyze`
+returns structured hobbies and saves nothing, then
+`POST /api/v1/hobbies/confirm` persists the reviewed version and builds a
+playlist for each hobby. That split means a wrong extraction never reaches
+the database, and every correction becomes labelled data.
 
 The SBERT model (`all-MiniLM-L6-v2`, ~80 MB) downloads on first run and caches
 to `~/.cache/huggingface`.

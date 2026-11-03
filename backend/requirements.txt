@@ -17,9 +17,12 @@ python-dotenv==1.0.1
 pydantic==2.7.4
 pydantic-settings==2.3.4
 
-# --- Phase 7+: API (installed now so the stack is proven early) ---
+# --- Phase 7: API ---
 fastapi==0.111.0
 uvicorn[standard]==0.30.1
+PyJWT==2.8.0
+bcrypt==4.1.3
 
 # --- Testing ---
 pytest==8.2.2
+httpx==0.27.0
