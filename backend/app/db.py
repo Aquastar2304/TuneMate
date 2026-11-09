@@ -293,6 +293,281 @@ def execute(sql: str, params: Sequence[Any] = ()) -> int:
         conn.close()
 
 
+# ==================================================================
+# Browsing the catalogue
+# ==================================================================
+# Sort keys the client may ask for, mapped to SQL. Whitelisted rather
+# than interpolated, so a sort parameter can never reach the query.
+BROWSE_SORTS = {
+    "recent": "id DESC",
+    "title": "title COLLATE NOCASE ASC",
+    "artist": "artist COLLATE NOCASE ASC, title COLLATE NOCASE ASC",
+    "genre": "genre COLLATE NOCASE ASC, artist COLLATE NOCASE ASC",
+}
+
+PLAYABLE_SQL = "audio_url IS NOT NULL AND audio_url <> ''"
+
+
+def _browse_where(search: str | None, genre: str | None,
+                  playable_only: bool) -> tuple[str, list[Any]]:
+    clauses: list[str] = []
+    params: list[Any] = []
+
+    if playable_only:
+        clauses.append(PLAYABLE_SQL)
+    if genre:
+        clauses.append("LOWER(genre) = LOWER(?)")
+        params.append(genre)
+    if search and search.strip():
+        pattern = f"%{search.strip()}%"
+        clauses.append("(title LIKE ? OR artist LIKE ? OR genre LIKE ?)")
+        params += [pattern, pattern, pattern]
+
+    return (" WHERE " + " AND ".join(clauses) if clauses else ""), params
+
+
+def browse_tracks(search: str | None = None, genre: str | None = None,
+                  sort: str = "recent", limit: int = 50, offset: int = 0,
+                  playable_only: bool = False) -> list[sqlite3.Row]:
+    """One page of the catalogue, filtered and sorted.
+
+    `sort` is looked up in BROWSE_SORTS, never interpolated raw.
+    """
+    where, params = _browse_where(search, genre, playable_only)
+    order = BROWSE_SORTS.get(sort, BROWSE_SORTS["recent"])
+    return query(
+        f"SELECT * FROM tracks{where} ORDER BY {order} LIMIT ? OFFSET ?",
+        (*params, limit, offset))
+
+
+def count_tracks(search: str | None = None, genre: str | None = None,
+                 playable_only: bool = False) -> int:
+    """Total matching rows, so the client can page without guessing."""
+    where, params = _browse_where(search, genre, playable_only)
+    return query(f"SELECT COUNT(*) AS n FROM tracks{where}",
+                 tuple(params))[0]["n"]
+
+
+def genres_with_counts(playable_only: bool = True,
+                       minimum: int = 1) -> list[sqlite3.Row]:
+    """Genres the catalogue actually contains, with how many tracks each.
+
+    Derived from the data, never from a hard-coded list: a genre nobody
+    has a track for must not appear as a browsable category.
+    """
+    where = f" WHERE {PLAYABLE_SQL}" if playable_only else ""
+    joiner = " AND" if where else " WHERE"
+    return query(
+        f"SELECT genre, COUNT(*) AS n FROM tracks{where}"
+        f"{joiner} genre IS NOT NULL AND genre <> '' "
+        "GROUP BY LOWER(genre) HAVING n >= ? ORDER BY n DESC, genre",
+        (minimum,))
+
+
+# ==================================================================
+# Liked songs
+# ==================================================================
+def like_track(user_id: int, track_id: int) -> None:
+    """Idempotent: liking an already-liked track changes nothing."""
+    execute("INSERT OR IGNORE INTO liked_songs (user_id, track_id) "
+            "VALUES (?, ?)", (user_id, track_id))
+
+
+def unlike_track(user_id: int, track_id: int) -> int:
+    return execute("DELETE FROM liked_songs WHERE user_id = ? "
+                   "AND track_id = ?", (user_id, track_id))
+
+
+def is_liked(user_id: int, track_id: int) -> bool:
+    return bool(query("SELECT 1 FROM liked_songs WHERE user_id = ? "
+                      "AND track_id = ?", (user_id, track_id)))
+
+
+def liked_track_ids(user_id: int) -> set[int]:
+    """Every liked id in one query, so a track list can mark hearts
+    without a round trip per row."""
+    return {r["track_id"] for r in
+            query("SELECT track_id FROM liked_songs WHERE user_id = ?",
+                  (user_id,))}
+
+
+def liked_tracks(user_id: int, limit: int = 500,
+                 offset: int = 0) -> list[sqlite3.Row]:
+    """Newest first, carrying the date the listener added each one."""
+    return query(
+        "SELECT t.*, l.created_at AS liked_at FROM liked_songs l "
+        "JOIN tracks t ON t.id = l.track_id WHERE l.user_id = ? "
+        "ORDER BY l.created_at DESC, l.track_id DESC LIMIT ? OFFSET ?",
+        (user_id, limit, offset))
+
+
+def count_liked(user_id: int) -> int:
+    return query("SELECT COUNT(*) AS n FROM liked_songs WHERE user_id = ?",
+                 (user_id,))[0]["n"]
+
+
+# ==================================================================
+# Hand-made playlists
+# ==================================================================
+def create_user_playlist(user_id: int, name: str,
+                         description: str | None = None) -> int:
+    conn = connect()
+    try:
+        cursor = conn.execute(
+            "INSERT INTO user_playlists (user_id, name, description) "
+            "VALUES (?, ?, ?)", (user_id, name, description))
+        conn.commit()
+        return cursor.lastrowid
+    finally:
+        conn.close()
+
+
+def user_playlists_for(user_id: int) -> list[sqlite3.Row]:
+    """Each playlist with its track count and a cover taken from the
+    first track that has one."""
+    return query(
+        "SELECT p.*, "
+        "  (SELECT COUNT(*) FROM user_playlist_tracks pt "
+        "   WHERE pt.playlist_id = p.id) AS track_count, "
+        "  (SELECT t.cover_url FROM user_playlist_tracks pt "
+        "   JOIN tracks t ON t.id = pt.track_id "
+        "   WHERE pt.playlist_id = p.id AND t.cover_url IS NOT NULL "
+        "     AND t.cover_url <> '' ORDER BY pt.position LIMIT 1"
+        "  ) AS derived_cover "
+        "FROM user_playlists p WHERE p.user_id = ? "
+        "ORDER BY p.updated_at DESC, p.id DESC", (user_id,))
+
+
+def user_playlist_by_id(playlist_id: int,
+                        user_id: int) -> sqlite3.Row | None:
+    """Scoped by user_id: one listener can never read another's playlist."""
+    rows = query("SELECT * FROM user_playlists WHERE id = ? AND user_id = ?",
+                 (playlist_id, user_id))
+    return rows[0] if rows else None
+
+
+def user_playlist_tracks(playlist_id: int) -> list[sqlite3.Row]:
+    return query(
+        "SELECT t.*, pt.position, pt.added_at FROM user_playlist_tracks pt "
+        "JOIN tracks t ON t.id = pt.track_id WHERE pt.playlist_id = ? "
+        "ORDER BY pt.position, pt.added_at", (playlist_id,))
+
+
+def update_user_playlist(playlist_id: int, user_id: int,
+                         **fields: Any) -> None:
+    allowed = {"name", "description", "cover_url"}
+    sets = {k: v for k, v in fields.items() if k in allowed}
+    if not sets:
+        return
+    assignments = ", ".join(f"{k} = ?" for k in sets)
+    execute(f"UPDATE user_playlists SET {assignments}, "
+            "updated_at = datetime('now') WHERE id = ? AND user_id = ?",
+            (*sets.values(), playlist_id, user_id))
+
+
+def delete_user_playlist(playlist_id: int, user_id: int) -> int:
+    # user_playlist_tracks goes with it via ON DELETE CASCADE.
+    return execute("DELETE FROM user_playlists WHERE id = ? AND user_id = ?",
+                   (playlist_id, user_id))
+
+
+def _touch_user_playlist(conn: sqlite3.Connection, playlist_id: int) -> None:
+    conn.execute("UPDATE user_playlists SET updated_at = datetime('now') "
+                 "WHERE id = ?", (playlist_id,))
+
+
+def add_tracks_to_playlist(playlist_id: int,
+                           track_ids: Sequence[int]) -> int:
+    """Append tracks, skipping any already present. Returns rows added.
+
+    Positions continue from the current end, so adding never reshuffles
+    what is already there.
+    """
+    if not track_ids:
+        return 0
+    conn = connect()
+    try:
+        row = conn.execute(
+            "SELECT COALESCE(MAX(position), -1) AS last "
+            "FROM user_playlist_tracks WHERE playlist_id = ?",
+            (playlist_id,)).fetchone()
+        position = row["last"] + 1
+
+        added = 0
+        for track_id in track_ids:
+            cursor = conn.execute(
+                "INSERT OR IGNORE INTO user_playlist_tracks "
+                "(playlist_id, track_id, position) VALUES (?, ?, ?)",
+                (playlist_id, track_id, position))
+            if cursor.rowcount:
+                position += 1
+                added += 1
+        _touch_user_playlist(conn, playlist_id)
+        conn.commit()
+        return added
+    finally:
+        conn.close()
+
+
+def remove_track_from_playlist(playlist_id: int, track_id: int) -> int:
+    conn = connect()
+    try:
+        cursor = conn.execute(
+            "DELETE FROM user_playlist_tracks WHERE playlist_id = ? "
+            "AND track_id = ?", (playlist_id, track_id))
+        _touch_user_playlist(conn, playlist_id)
+        conn.commit()
+        return cursor.rowcount
+    finally:
+        conn.close()
+
+
+def reorder_playlist_tracks(playlist_id: int,
+                            track_ids: Sequence[int]) -> None:
+    """Rewrite positions to match the given order.
+
+    Ids not in the playlist are ignored; ids left out keep their relative
+    order after the ones listed, so a partial order is safe.
+    """
+    conn = connect()
+    try:
+        present = [r["track_id"] for r in conn.execute(
+            "SELECT track_id FROM user_playlist_tracks WHERE playlist_id = ? "
+            "ORDER BY position", (playlist_id,)).fetchall()]
+        wanted = [t for t in track_ids if t in present]
+        order = wanted + [t for t in present if t not in wanted]
+        for position, track_id in enumerate(order):
+            conn.execute(
+                "UPDATE user_playlist_tracks SET position = ? "
+                "WHERE playlist_id = ? AND track_id = ?",
+                (position, playlist_id, track_id))
+        _touch_user_playlist(conn, playlist_id)
+        conn.commit()
+    finally:
+        conn.close()
+
+
+# ==================================================================
+# Recently played
+# ==================================================================
+def log_play(user_id: int, track_id: int) -> None:
+    execute("INSERT INTO recently_played (user_id, track_id) VALUES (?, ?)",
+            (user_id, track_id))
+
+
+def recently_played_tracks(user_id: int,
+                           limit: int = 20) -> list[sqlite3.Row]:
+    """Distinct tracks, most recent play first.
+
+    Grouping by track keeps one card per song: replaying the same track
+    moves it up the row rather than filling the row with itself.
+    """
+    return query(
+        "SELECT t.*, MAX(r.played_at) AS played_at FROM recently_played r "
+        "JOIN tracks t ON t.id = r.track_id WHERE r.user_id = ? "
+        "GROUP BY t.id ORDER BY played_at DESC LIMIT ?", (user_id, limit))
+
+
 def loads(value: str | None, default: Any = None) -> Any:
     """Read a JSON-encoded array/object column."""
     return json.loads(value) if value else default

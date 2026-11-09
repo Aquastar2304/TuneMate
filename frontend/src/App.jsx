@@ -1,131 +1,172 @@
 import { useCallback, useEffect, useState } from "react";
-import { ApiError, api, token } from "./api.js";
+import { api, token } from "./api.js";
+
+import { PlayerProvider, usePlayer } from "./player/PlayerProvider.jsx";
+import Sidebar, { TabBar } from "./components/Sidebar.jsx";
+import Player from "./components/Player.jsx";
+import NowPlayingPanel from "./components/NowPlayingPanel.jsx";
+import SearchBar from "./components/SearchBar.jsx";
+import AddToPlaylist from "./components/AddToPlaylist.jsx";
+import { Loading } from "./components/Bits.jsx";
+
 import Auth from "./screens/Auth.jsx";
 import HobbyInput from "./screens/HobbyInput.jsx";
 import Review from "./screens/Review.jsx";
 import Home from "./screens/Home.jsx";
-import Playlist from "./screens/Playlist.jsx";
-import NowPlaying from "./screens/NowPlaying.jsx";
-import { enableNotifications, notificationState, registerServiceWorker } from "./push.js";
+import Explore from "./screens/Explore.jsx";
+import Browse from "./screens/Browse.jsx";
+import MoodView from "./screens/MoodView.jsx";
+import Recommendations from "./screens/Recommendations.jsx";
+import HobbyPlaylist from "./screens/HobbyPlaylist.jsx";
+import Library from "./screens/Library.jsx";
+import LikedSongs from "./screens/LikedSongs.jsx";
+import UserPlaylist from "./screens/UserPlaylist.jsx";
 
-// One component holds the view and the player. Section 8: plain React
-// with fetch, no state library and no component framework - the project
-// is marked on its NLP, not on its front-end architecture.
+import {
+  enableNotifications, notificationState, registerServiceWorker,
+} from "./push.js";
 
-export default function App() {
-  const [view, setView] = useState(token.get() ? "loading" : "auth");
-  const [error, setError] = useState(null);
-  const [busy, setBusy] = useState(false);
-  const [offline, setOffline] = useState(!navigator.onLine);
+/* The shell.
+ *
+ * Routing is a hash, parsed into {name, id, extra}. A hash needs no
+ * server rewrite rule, so Cloudflare Pages keeps serving the same single
+ * file and the deployment configuration is untouched.
+ *
+ * The player sits outside the routed area, inside PlayerProvider, which
+ * is what lets the music keep going while pages change.
+ */
 
+function parseHash() {
+  const raw = window.location.hash.replace(/^#\/?/, "");
+  if (!raw) return { name: "home" };
+  const [name, id, extra] = raw.split("/").map(decodeURIComponent);
+  const numeric = Number(id);
+  return {
+    name,
+    id: id !== undefined && id !== "" && !Number.isNaN(numeric)
+      ? numeric : id,
+    extra,
+  };
+}
+
+function useHashRoute() {
+  const [route, setRoute] = useState(parseHash);
+
+  useEffect(() => {
+    const onChange = () => setRoute(parseHash());
+    window.addEventListener("hashchange", onChange);
+    return () => window.removeEventListener("hashchange", onChange);
+  }, []);
+
+  const go = useCallback((name, id, extra) => {
+    const parts = [name];
+    if (id !== undefined && id !== null) parts.push(encodeURIComponent(id));
+    if (extra !== undefined && extra !== null) {
+      parts.push(encodeURIComponent(extra));
+    }
+    window.location.hash = "#/" + parts.join("/");
+  }, []);
+
+  return [route, go];
+}
+
+/* ------------------------------------------------------- signed in */
+function Workspace({ onSignOut }) {
+  const [route, go] = useHashRoute();
+  const { track, refreshLikes } = usePlayer();
+
+  const [user, setUser] = useState(null);
   const [hobbies, setHobbies] = useState([]);
-  const [playlists, setPlaylists] = useState([]);
+  const [hobbyPlaylists, setHobbyPlaylists] = useState([]);
+  const [myPlaylists, setMyPlaylists] = useState([]);
+  const [loaded, setLoaded] = useState(false);
+
   const [analysis, setAnalysis] = useState(null);
   const [rawText, setRawText] = useState("");
-  const [playlist, setPlaylist] = useState(null);
+  const [openHobbyPlaylist, setOpenHobbyPlaylist] = useState(null);
+  const [openHobby, setOpenHobby] = useState(null);
 
-  const [track, setTrack] = useState(null);
-  const [queue, setQueue] = useState([]);
+  const [busy, setBusy] = useState(false);
+  const [problem, setProblem] = useState(null);
+  const [panelOpen, setPanelOpen] = useState(true);
+  const [adding, setAdding] = useState(null);     // track pending "add to"
   const [pushState, setPushState] = useState(notificationState());
 
-  // The service worker is what lets a notification arrive with the
-  // browser closed, so it is registered as soon as there is a session.
-  useEffect(() => {
-    if (!token.get()) return;
-    registerServiceWorker(token.get()).catch(() => {});
-    const onMessage = (event) => {
-      if (event.data?.type === "OPEN_PLAYLIST") openPlaylist(event.data.playlistId);
-    };
-    navigator.serviceWorker?.addEventListener("message", onMessage);
-    return () => navigator.serviceWorker?.removeEventListener("message", onMessage);
-  }, [view]);
+  /* ------------------------------------------------------- loading */
+  const reloadLibrary = useCallback(async () => {
+    try {
+      setMyPlaylists(await api.myPlaylists());
+    } catch (error) {
+      if (error.status === 401) onSignOut();
+    }
+  }, [onSignOut]);
 
-  useEffect(() => {
-    const online = () => setOffline(false);
-    const down = () => setOffline(true);
-    window.addEventListener("online", online);
-    window.addEventListener("offline", down);
-    return () => {
-      window.removeEventListener("online", online);
-      window.removeEventListener("offline", down);
-    };
-  }, []);
-
-  const loadHome = useCallback(async () => {
+  const reloadHobbies = useCallback(async () => {
     const [hobbyList, playlistList] = await Promise.all([
-      api.hobbies(),
-      api.playlists(),
+      api.hobbies(), api.playlists(),
     ]);
     setHobbies(hobbyList);
-    setPlaylists(playlistList);
-    setView(hobbyList.length ? "home" : "input");
+    setHobbyPlaylists(playlistList);
   }, []);
 
   useEffect(() => {
-    if (!token.get()) return;
-    loadHome().catch((e) => {
-      // An expired or rejected token should land on sign-in, not an error
-      // screen the user cannot act on.
-      if (e.status === 401) {
-        token.clear();
-        setView("auth");
-      } else {
-        setError(e.message);
-        setView("input");
+    let cancelled = false;
+    (async () => {
+      try {
+        const me = await api.me();
+        await reloadHobbies();
+        if (cancelled) return;
+        setUser(me);
+        await Promise.all([reloadLibrary(), refreshLikes()]);
+      } catch (error) {
+        if (error.status === 401) { onSignOut(); return; }
+        setProblem(error.message);
+      } finally {
+        if (!cancelled) setLoaded(true);
       }
-    });
-  }, [loadHome]);
+    })();
+    return () => { cancelled = true; };
+  }, [reloadHobbies, reloadLibrary, refreshLikes, onSignOut]);
 
-  const signOut = () => {
-    token.clear();
-    setTrack(null);
-    setHobbies([]);
-    setPlaylists([]);
-    setView("auth");
-  };
+  // The service worker is what lets a reminder arrive with the browser
+  // closed, so it is registered as soon as there is a session.
+  useEffect(() => {
+    registerServiceWorker(token.get()).catch(() => {});
+    const onMessage = (event) => {
+      if (event.data && event.data.type === "OPEN_PLAYLIST") {
+        go("hobby", event.data.playlistId);
+      }
+    };
+    navigator.serviceWorker?.addEventListener("message", onMessage);
+    return () =>
+      navigator.serviceWorker?.removeEventListener("message", onMessage);
+  }, [go]);
 
-  const authenticate = async (mode, form) => {
-    setBusy(true);
-    setError(null);
-    try {
-      const body =
-        mode === "register"
-          ? form
-          : { email: form.email, password: form.password };
-      const result = await (mode === "register" ? api.register(body) : api.login(body));
-      token.set(result.access_token);
-      await loadHome();
-    } catch (e) {
-      setError(e.message);
-    } finally {
-      setBusy(false);
-    }
-  };
-
+  /* ------------------------------------------------------- actions */
   const analyze = async (text) => {
     setBusy(true);
-    setError(null);
+    setProblem(null);
     setRawText(text);
     try {
       const result = await api.analyze(text);
-      if (result.hobbies.length === 0) {
-        // Keep their text, explain, show the example again.
-        setError({
+      if (!result.hobbies.length) {
+        setProblem({
           kind: "empty",
           title: "We could not find any hobbies in that.",
-          message:
-            "Try naming the activity and when you do it, for example: " +
-            "I go running early in the morning, and paint on Sunday afternoons.",
+          message: "Try naming the activity and when you do it, for example: "
+            + "I go running early in the morning, and paint on Sunday "
+            + "afternoons.",
         });
         return;
       }
       setAnalysis(result);
-      setView("review");
-    } catch (e) {
-      setError({
-        kind: e.code === "OFFLINE" ? "offline" : "error",
-        title: e.code === "TIMEOUT" ? "That took longer than usual." : "Analysis failed.",
-        message: `${e.message} Your text is still here — try again.`,
+      go("review");
+    } catch (error) {
+      setProblem({
+        kind: error.code === "OFFLINE" ? "offline" : "error",
+        title: error.code === "TIMEOUT"
+          ? "That took longer than usual." : "Analysis failed.",
+        message: error.message + " Your text is still here, so try again.",
       });
     } finally {
       setBusy(false);
@@ -134,136 +175,253 @@ export default function App() {
 
   const confirm = async (edited, text) => {
     setBusy(true);
-    setError(null);
     try {
       await api.confirm(edited, text);
-      await loadHome();
-    } catch (e) {
-      setError(e.message);
+      await reloadHobbies();
+      go("ai");
+    } catch (error) {
+      setProblem(error.message);
     } finally {
       setBusy(false);
     }
   };
 
-  const openPlaylist = async (id) => {
+  const regenerateAll = async () => {
     setBusy(true);
     try {
-      setPlaylist(await api.playlist(id));
-      setView("playlist");
-    } catch (e) {
-      setError(e.message);
+      // Rebuild each hobby playlist from its current target vector,
+      // which the thumbs up and down have been drifting.
+      await Promise.all(hobbyPlaylists.map((p) => api.refreshPlaylist(p.id)));
+      await reloadHobbies();
+    } catch (error) {
+      setProblem(error.message);
     } finally {
       setBusy(false);
     }
   };
 
-  const refresh = async () => {
+  const openHobbyPlaylistById = useCallback(async (id, hobby) => {
     setBusy(true);
     try {
-      setPlaylist(await api.refreshPlaylist(playlist.id));
-    } catch (e) {
-      setError(e.message);
+      const detail = await api.playlist(id);
+      setOpenHobbyPlaylist(detail);
+      setOpenHobby(hobby
+        || hobbies.find((h) => h.id === detail.hobby_id) || null);
+      go("hobby", id);
+    } catch (error) {
+      setProblem(error.message);
+    } finally {
+      setBusy(false);
+    }
+  }, [go, hobbies]);
+
+  const refreshHobbyPlaylist = async () => {
+    if (!openHobbyPlaylist) return;
+    setBusy(true);
+    try {
+      setOpenHobbyPlaylist(await api.refreshPlaylist(openHobbyPlaylist.id));
+    } catch (error) {
+      setProblem(error.message);
     } finally {
       setBusy(false);
     }
   };
 
-  const play = (first, playable) => {
-    setQueue(playable);
-    setTrack(first);
+  const createPlaylist = async () => {
+    const name = window.prompt("Name your playlist");
+    if (!name || !name.trim()) return;
+    try {
+      const created = await api.createPlaylist({ name: name.trim() });
+      await reloadLibrary();
+      go("playlist", created.id);
+    } catch (error) {
+      setProblem(error.message);
+    }
   };
 
-  const shuffle = (playable) => {
-    const order = [...playable];
-    for (let i = order.length - 1; i > 0; i -= 1) {
-      const j = Math.floor(Math.random() * (i + 1));
-      [order[i], order[j]] = [order[j], order[i]];
+  // Resolve a hobby playlist the listener reached by reload or by a
+  // notification, rather than by clicking a card.
+  useEffect(() => {
+    if (route.name === "hobby" && typeof route.id === "number"
+        && (!openHobbyPlaylist || openHobbyPlaylist.id !== route.id)) {
+      api.playlist(route.id)
+        .then((detail) => {
+          setOpenHobbyPlaylist(detail);
+          setOpenHobby(hobbies.find((h) => h.id === detail.hobby_id) || null);
+        })
+        .catch((error) => setProblem(error.message));
     }
-    setQueue(order);
-    setTrack(order[0]);
+  }, [route.name, route.id, openHobbyPlaylist, hobbies]);
+
+  if (!loaded) {
+    return <div className="center"><Loading label="Loading TuneMate" /></div>;
+  }
+
+  /* --------------------------------------------------------- views */
+  const page = () => {
+    switch (route.name) {
+      case "explore":
+        return <Explore
+                 key={"e" + (route.id || "all")}
+                 initialQuery={typeof route.id === "string" ? route.id : ""}
+                 onAddTo={setAdding} />;
+      case "genre":
+        return <Explore key={"g" + route.id} initialGenre={String(route.id)}
+                        onAddTo={setAdding} />;
+      case "browse":
+        return <Browse onOpenGenre={(genre) => go("genre", genre)}
+                       onOpenMood={(mood, label) => go("mood", mood, label)} />;
+      case "mood":
+        return <MoodView mood={String(route.id)} label={route.extra}
+                         onBack={() => go("browse")} onAddTo={setAdding} />;
+      case "ai":
+        return <Recommendations
+                 hobbies={hobbies} playlists={hobbyPlaylists} busy={busy}
+                 onOpen={openHobbyPlaylistById}
+                 onAddMore={() => go("input")}
+                 onRegenerate={regenerateAll} />;
+      case "hobby":
+        return openHobbyPlaylist
+          ? <HobbyPlaylist playlist={openHobbyPlaylist} hobby={openHobby}
+                           busy={busy} onBack={() => go("ai")}
+                           onRefresh={refreshHobbyPlaylist}
+                           onAddTo={setAdding} />
+          : <Loading label="Loading playlist" />;
+      case "library":
+        return <Library playlists={myPlaylists}
+                        onOpen={(id) => go("playlist", id)}
+                        onCreate={createPlaylist}
+                        onLiked={() => go("liked")}
+                        onExplore={() => go("explore")} />;
+      case "liked":
+        return <LikedSongs onAddTo={setAdding}
+                           onExplore={() => go("explore")} />;
+      case "playlist":
+        return <UserPlaylist key={route.id} playlistId={route.id}
+                             onBack={() => go("library")}
+                             onChanged={reloadLibrary}
+                             onDeleted={() => go("library")}
+                             onExplore={() => go("explore")}
+                             onAddTo={setAdding} />;
+      case "input":
+        return <HobbyInput initialText={rawText} busy={busy}
+                           error={typeof problem === "object" ? problem : null}
+                           onAnalyze={analyze}
+                           onSignOut={onSignOut} />;
+      case "review":
+        return analysis
+          ? <Review analysis={analysis} rawText={rawText} busy={busy}
+                    error={typeof problem === "string" ? problem : null}
+                    onBack={() => go("input")} onConfirm={confirm} />
+          : <Loading />;
+      default:
+        return <Home user={user} hobbies={hobbies}
+                     hobbyPlaylists={hobbyPlaylists}
+                     myPlaylists={myPlaylists}
+                     onOpenHobbyPlaylist={openHobbyPlaylistById}
+                     onOpenPlaylist={(id) => go("playlist", id)}
+                     onLiked={() => go("liked")}
+                     onExplore={() => go("explore")}
+                     onBrowse={() => go("browse")}
+                     onOpenMood={(mood, label) => go("mood", mood, label)}
+                     onAddMore={() => go("input")}
+                     pushState={pushState}
+                     onEnableNotifications={async () => {
+                       const result = await enableNotifications(token.get());
+                       setPushState(result.ok
+                         ? "granted" : notificationState());
+                       if (!result.ok) setProblem(result.reason);
+                     }} />;
+    }
   };
 
-  const screen = () => {
-    if (view === "loading") {
-      return (
-        <div className="center">
-          <div className="spinner" />
-          Loading your hobbies…
-        </div>
-      );
-    }
-    if (view === "auth") {
-      return <Auth busy={busy} error={typeof error === "string" ? error : null}
-                   onSubmit={authenticate} />;
-    }
-    if (view === "review" && analysis) {
-      return (
-        <Review
-          analysis={analysis}
-          rawText={rawText}
-          busy={busy}
-          error={typeof error === "string" ? error : null}
-          onBack={() => setView("input")}
-          onConfirm={confirm}
-        />
-      );
-    }
-    if (view === "playlist" && playlist) {
-      return (
-        <Playlist
-          playlist={playlist}
-          current={track}
-          playing={Boolean(track)}
-          busy={busy || offline}
-          onBack={() => setView("home")}
-          onPlay={play}
-          onShuffle={shuffle}
-          onRefresh={refresh}
-        />
-      );
-    }
-    if (view === "home") {
-      return (
-        <Home
-          hobbies={hobbies}
-          playlists={playlists}
-          offline={offline}
-          onOpenPlaylist={openPlaylist}
-          onAddMore={() => setView("input")}
-          onSignOut={signOut}
-          pushState={pushState}
-          onEnableNotifications={async () => {
-            const result = await enableNotifications(token.get());
-            setPushState(result.ok ? "granted" : notificationState());
-            if (!result.ok) setError(result.reason);
-          }}
-        />
-      );
-    }
-    return (
-      <HobbyInput
-        initialText={rawText}
-        busy={busy}
-        error={typeof error === "object" ? error : null}
-        onAnalyze={analyze}
-        onSignOut={signOut}
-      />
-    );
-  };
-
-  const hobbyForPlaylist = playlist
-    ? hobbies.find((h) => h.id === playlist.hobby_id)
-    : null;
+  const showPanel = Boolean(track) && panelOpen;
 
   return (
-    <div className="app">
-      {screen()}
-      <NowPlaying
-        track={track}
-        queue={queue}
-        hobbyId={hobbyForPlaylist ? hobbyForPlaylist.id : null}
-        onChange={setTrack}
-      />
+    <div className={"shell " + (showPanel ? "with-panel " : "")
+                    + (track ? "" : "no-player")}>
+      <Sidebar route={route} onGo={go} playlists={myPlaylists}
+               onCreate={createPlaylist} />
+
+      <main className="main">
+        <div className="wash" aria-hidden="true" />
+        <div className="topbar">
+          <button className="icon-btn" onClick={() => window.history.back()}
+                  aria-label="Back">&#8249;</button>
+          <button className="icon-btn" onClick={() => window.history.forward()}
+                  aria-label="Forward">&#8250;</button>
+          <SearchBar onSubmit={(term) => go("explore", term)}
+                     onOpenGenre={(genre) => go("genre", genre)} />
+          <div className="spacer" />
+          {track && (
+            <button className="icon-btn" onClick={() => setPanelOpen((o) => !o)}
+                    aria-label="Toggle now playing panel"
+                    title="Now playing panel">&#9776;</button>
+          )}
+          <button className="btn ghost small" onClick={onSignOut}>
+            Sign out
+          </button>
+        </div>
+
+        <div className="main-inner">
+          {typeof problem === "string" && (
+            <div className="notice warn" style={{ marginBottom: 18 }}>
+              {problem}
+            </div>
+          )}
+          {page()}
+        </div>
+      </main>
+
+      {showPanel && <NowPlayingPanel onClose={() => setPanelOpen(false)} />}
+
+      <Player />
+      <TabBar route={route} onGo={go} />
+
+      {adding && (
+        <AddToPlaylist track={adding} onClose={() => setAdding(null)}
+                       onChanged={reloadLibrary} />
+      )}
     </div>
+  );
+}
+
+/* ---------------------------------------------------------- root */
+export default function App() {
+  const [signedIn, setSignedIn] = useState(Boolean(token.get()));
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState(null);
+
+  const signOut = useCallback(() => {
+    token.clear();
+    setSignedIn(false);
+    window.location.hash = "";
+  }, []);
+
+  const authenticate = async (mode, form) => {
+    setBusy(true);
+    setError(null);
+    try {
+      const body = mode === "register"
+        ? form : { email: form.email, password: form.password };
+      const result = await (mode === "register"
+        ? api.register(body) : api.login(body));
+      token.set(result.access_token);
+      setSignedIn(true);
+    } catch (problem) {
+      setError(problem.message);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  if (!signedIn) {
+    return <Auth busy={busy} error={error} onSubmit={authenticate} />;
+  }
+
+  return (
+    <PlayerProvider onAuthError={signOut}>
+      <Workspace onSignOut={signOut} />
+    </PlayerProvider>
   );
 }

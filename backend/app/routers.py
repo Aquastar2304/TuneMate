@@ -31,6 +31,10 @@ playlists_router = APIRouter(prefix="/playlists", tags=["playlists"])
 tracks_router = APIRouter(tags=["tracks"])
 feedback_router = APIRouter(prefix="/feedback", tags=["feedback"])
 internal_router = APIRouter(tags=["internal"])
+# Browsing the shared catalogue, and the listener's own library. Kept
+# apart from playlists_router, which serves the hobby pipeline.
+catalogue_router = APIRouter(prefix="/catalogue", tags=["catalogue"])
+library_router = APIRouter(prefix="/library", tags=["library"])
 
 
 # ------------------------------------------------------------ dependency
@@ -234,11 +238,39 @@ def _playlist_out(row) -> schemas.PlaylistOut:
         generated_at=row["generated_at"])
 
 
-def _track_out(row) -> schemas.TrackOut:
+def _column(row, name: str):
+    """Read a column that only some queries select."""
+    return row[name] if name in row.keys() else None
+
+
+def _track_out(row, liked_ids: set[int] | None = None) -> schemas.TrackOut:
+    audio = row["audio_url"]
     return schemas.TrackOut(
         id=row["id"], title=row["title"], artist=row["artist"],
         genre=row["genre"], duration_ms=row["duration_ms"],
-        audio_url=row["audio_url"], cover_url=row["cover_url"])
+        audio_url=audio, cover_url=row["cover_url"],
+        # The client must never have to guess this from a truthy string.
+        playable=bool(audio),
+        liked=row["id"] in liked_ids if liked_ids is not None else False,
+        liked_at=_column(row, "liked_at"),
+        added_at=_column(row, "added_at"),
+        played_at=_column(row, "played_at"),
+    )
+
+
+def _tracks_out(rows, user_id: int) -> list[schemas.TrackOut]:
+    """Serialise a list, resolving every heart in one query."""
+    liked = db.liked_track_ids(user_id)
+    return [_track_out(r, liked) for r in rows]
+
+
+def _user_playlist_out(row) -> schemas.UserPlaylistOut:
+    return schemas.UserPlaylistOut(
+        id=row["id"], name=row["name"], description=row["description"],
+        cover_url=row["cover_url"] or _column(row, "derived_cover"),
+        track_count=_column(row, "track_count") or 0,
+        created_at=_column(row, "created_at"),
+        updated_at=_column(row, "updated_at"))
 
 
 @playlists_router.get("", response_model=list[schemas.PlaylistOut])
@@ -255,8 +287,8 @@ def get_playlist(playlist_id: int, user: dict = Depends(current_user)):
     base = _playlist_out(row)
     return schemas.PlaylistDetail(
         **base.model_dump(),
-        tracks=[_track_out(t) for t in
-                db.tracks_by_ids(db.loads(row["track_ids"], []))])
+        tracks=_tracks_out(
+            db.tracks_by_ids(db.loads(row["track_ids"], [])), user["id"]))
 
 
 @playlists_router.post("/{playlist_id}/refresh",
@@ -280,8 +312,9 @@ def refresh_playlist(playlist_id: int, user: dict = Depends(current_user)):
     base = _playlist_out(refreshed)
     return schemas.PlaylistDetail(
         **base.model_dump(),
-        tracks=[_track_out(t) for t in
-                db.tracks_by_ids(db.loads(refreshed["track_ids"], []))])
+        tracks=_tracks_out(
+            db.tracks_by_ids(db.loads(refreshed["track_ids"], [])),
+            user["id"]))
 
 
 # ---------------------------------------------------------------- tracks
@@ -301,7 +334,230 @@ def stream_track(track_id: int, user: dict = Depends(current_user)):
 def search(q: str = Query(min_length=1, max_length=80),
            limit: int = Query(default=30, ge=1, le=100),
            user: dict = Depends(current_user)):
-    return [_track_out(r) for r in db.search_tracks(q, limit)]
+    return _tracks_out(db.search_tracks(q, limit), user["id"])
+
+
+# ================================================== the music library
+# Browsing the whole catalogue, liked songs, and hand-made playlists.
+# Deliberately separate from /playlists, which is the hobby pipeline:
+# regenerating recommendations must never disturb what a listener kept.
+@catalogue_router.get("/tracks", response_model=schemas.TrackPage)
+def browse_catalogue(
+        q: str | None = Query(default=None, max_length=80),
+        genre: str | None = Query(default=None, max_length=60),
+        sort: str = Query(default="recent"),
+        playable_only: bool = Query(default=False),
+        limit: int = Query(default=50, ge=1, le=100),
+        offset: int = Query(default=0, ge=0),
+        user: dict = Depends(current_user)) -> schemas.TrackPage:
+    """One page of the catalogue. Every row is discoverable, including
+    the metadata-only ones, which come back with playable=false."""
+    if sort not in db.BROWSE_SORTS:
+        raise ApiError(
+            "BAD_SORT",
+            f"sort must be one of: {', '.join(sorted(db.BROWSE_SORTS))}", 422)
+
+    rows = db.browse_tracks(search=q, genre=genre, sort=sort, limit=limit,
+                            offset=offset, playable_only=playable_only)
+    return schemas.TrackPage(
+        tracks=_tracks_out(rows, user["id"]),
+        total=db.count_tracks(search=q, genre=genre,
+                              playable_only=playable_only),
+        limit=limit, offset=offset)
+
+
+@catalogue_router.get("/genres", response_model=list[schemas.GenreOut])
+def list_genres(playable_only: bool = Query(default=True),
+                minimum: int = Query(default=3, ge=1),
+                user: dict = Depends(current_user)):
+    """Only genres the catalogue really has. Nothing is invented here:
+    a category with no tracks behind it would be a lie to the listener."""
+    return [schemas.GenreOut(genre=r["genre"], track_count=r["n"])
+            for r in db.genres_with_counts(playable_only, minimum)]
+
+
+@catalogue_router.get("/mood/{mood}", response_model=list[schemas.TrackOut])
+def tracks_for_mood(mood: str, limit: int = Query(default=50, ge=1, le=100),
+                    user: dict = Depends(current_user)):
+    """Tracks for a mood, scored by the same engine as the hobby playlists.
+
+    This is what makes the Moods and Activities categories honest. The
+    catalogue has no mood tags, so a mood category cannot be a metadata
+    lookup; it is a nearest-neighbour query against the mood's target
+    vector, exactly as section 5 defines it.
+    """
+    target = db.mood_vector(mood)
+    if target is None:
+        raise ApiError("MOOD_NOT_FOUND", f"No mood profile named {mood!r}", 404)
+
+    picked = get_recommender().recommend(mood=mood, target=target, limit=limit)
+    rows = db.tracks_by_ids([t.id for t in picked])
+    return _tracks_out(rows, user["id"])
+
+
+@catalogue_router.get("/search/all", response_model=schemas.SearchResults)
+def search_everything(q: str = Query(min_length=1, max_length=80),
+                      limit: int = Query(default=20, ge=1, le=50),
+                      user: dict = Depends(current_user)):
+    """Grouped results for the global search bar.
+
+    Artists and genres are distinct values pulled off the matching
+    tracks, not separate entities: the catalogue has no artist or album
+    tables, so inventing them would mean inventing data.
+    """
+    rows = db.browse_tracks(search=q, sort="artist", limit=limit * 3)
+    needle = q.strip().lower()
+    return schemas.SearchResults(
+        tracks=_tracks_out(rows[:limit], user["id"]),
+        artists=sorted({r["artist"] for r in rows
+                        if needle in (r["artist"] or "").lower()})[:8],
+        genres=sorted({r["genre"] for r in rows
+                       if r["genre"] and needle in r["genre"].lower()})[:8],
+        playlists=[_user_playlist_out(p)
+                   for p in db.user_playlists_for(user["id"])
+                   if needle in p["name"].lower()][:8],
+    )
+
+
+# ---------------------------------------------------------- liked songs
+@library_router.get("/likes", response_model=list[schemas.TrackOut])
+def list_liked(limit: int = Query(default=500, ge=1, le=1000),
+               offset: int = Query(default=0, ge=0),
+               user: dict = Depends(current_user)):
+    rows = db.liked_tracks(user["id"], limit, offset)
+    # Every row here is liked by definition, so skip the extra query.
+    return [_track_out(r, {r["id"] for r in rows}) for r in rows]
+
+
+@library_router.put("/likes/{track_id}", status_code=204)
+def like(track_id: int, user: dict = Depends(current_user)) -> Response:
+    """PUT, not POST: liking twice is the same fact, not a second one."""
+    if db.track_by_id(track_id) is None:
+        raise ApiError("TRACK_NOT_FOUND", "No track with that id", 404)
+    db.like_track(user["id"], track_id)
+    return Response(status_code=204)
+
+
+@library_router.delete("/likes/{track_id}", status_code=204)
+def unlike(track_id: int, user: dict = Depends(current_user)) -> Response:
+    db.unlike_track(user["id"], track_id)
+    return Response(status_code=204)
+
+
+# ------------------------------------------------------ user playlists
+@library_router.get("/playlists", response_model=list[schemas.UserPlaylistOut])
+def list_user_playlists(user: dict = Depends(current_user)):
+    return [_user_playlist_out(r) for r in db.user_playlists_for(user["id"])]
+
+
+@library_router.post("/playlists", response_model=schemas.UserPlaylistDetail,
+                     status_code=201)
+def create_playlist(payload: schemas.UserPlaylistCreate,
+                    user: dict = Depends(current_user)):
+    playlist_id = db.create_user_playlist(
+        user["id"], payload.name.strip(), payload.description)
+    if payload.track_ids:
+        db.add_tracks_to_playlist(playlist_id, payload.track_ids)
+    return _user_playlist_detail(playlist_id, user["id"])
+
+
+def _user_playlist_detail(playlist_id: int,
+                          user_id: int) -> schemas.UserPlaylistDetail:
+    row = db.user_playlist_by_id(playlist_id, user_id)
+    if row is None:
+        raise ApiError("PLAYLIST_NOT_FOUND", "No playlist with that id", 404)
+
+    tracks = db.user_playlist_tracks(playlist_id)
+    cover = row["cover_url"] or next(
+        (t["cover_url"] for t in tracks if t["cover_url"]), None)
+    return schemas.UserPlaylistDetail(
+        id=row["id"], name=row["name"], description=row["description"],
+        cover_url=cover, track_count=len(tracks),
+        created_at=row["created_at"], updated_at=row["updated_at"],
+        tracks=_tracks_out(tracks, user_id))
+
+
+@library_router.get("/playlists/{playlist_id}",
+                    response_model=schemas.UserPlaylistDetail)
+def get_user_playlist(playlist_id: int, user: dict = Depends(current_user)):
+    return _user_playlist_detail(playlist_id, user["id"])
+
+
+@library_router.patch("/playlists/{playlist_id}",
+                      response_model=schemas.UserPlaylistDetail)
+def rename_playlist(playlist_id: int, payload: schemas.UserPlaylistPatch,
+                    user: dict = Depends(current_user)):
+    if db.user_playlist_by_id(playlist_id, user["id"]) is None:
+        raise ApiError("PLAYLIST_NOT_FOUND", "No playlist with that id", 404)
+
+    fields = payload.model_dump(exclude_none=True)
+    if fields:
+        db.update_user_playlist(playlist_id, user["id"], **fields)
+    return _user_playlist_detail(playlist_id, user["id"])
+
+
+@library_router.delete("/playlists/{playlist_id}", status_code=204)
+def delete_playlist(playlist_id: int,
+                    user: dict = Depends(current_user)) -> Response:
+    """The client confirms first; the server just checks ownership."""
+    if not db.delete_user_playlist(playlist_id, user["id"]):
+        raise ApiError("PLAYLIST_NOT_FOUND", "No playlist with that id", 404)
+    return Response(status_code=204)
+
+
+@library_router.post("/playlists/{playlist_id}/tracks",
+                     response_model=schemas.UserPlaylistDetail)
+def add_playlist_tracks(playlist_id: int, payload: schemas.TrackIds,
+                        user: dict = Depends(current_user)):
+    if db.user_playlist_by_id(playlist_id, user["id"]) is None:
+        raise ApiError("PLAYLIST_NOT_FOUND", "No playlist with that id", 404)
+
+    known = {r["id"] for r in db.tracks_by_ids(payload.track_ids)}
+    unknown = [t for t in payload.track_ids if t not in known]
+    if unknown:
+        raise ApiError("TRACK_NOT_FOUND",
+                       f"No track with id {unknown[0]}", 404)
+
+    db.add_tracks_to_playlist(playlist_id, payload.track_ids)
+    return _user_playlist_detail(playlist_id, user["id"])
+
+
+@library_router.delete("/playlists/{playlist_id}/tracks/{track_id}",
+                       response_model=schemas.UserPlaylistDetail)
+def remove_playlist_track(playlist_id: int, track_id: int,
+                          user: dict = Depends(current_user)):
+    if db.user_playlist_by_id(playlist_id, user["id"]) is None:
+        raise ApiError("PLAYLIST_NOT_FOUND", "No playlist with that id", 404)
+    db.remove_track_from_playlist(playlist_id, track_id)
+    return _user_playlist_detail(playlist_id, user["id"])
+
+
+@library_router.put("/playlists/{playlist_id}/order",
+                    response_model=schemas.UserPlaylistDetail)
+def reorder_playlist(playlist_id: int, payload: schemas.TrackIds,
+                     user: dict = Depends(current_user)):
+    if db.user_playlist_by_id(playlist_id, user["id"]) is None:
+        raise ApiError("PLAYLIST_NOT_FOUND", "No playlist with that id", 404)
+    db.reorder_playlist_tracks(playlist_id, payload.track_ids)
+    return _user_playlist_detail(playlist_id, user["id"])
+
+
+# ---------------------------------------------------- recently played
+@library_router.get("/recent", response_model=list[schemas.TrackOut])
+def list_recent(limit: int = Query(default=20, ge=1, le=50),
+                user: dict = Depends(current_user)):
+    return _tracks_out(db.recently_played_tracks(user["id"], limit),
+                       user["id"])
+
+
+@library_router.post("/recent/{track_id}", status_code=204)
+def log_recent(track_id: int,
+               user: dict = Depends(current_user)) -> Response:
+    """Called by the player when a track actually starts."""
+    if db.track_by_id(track_id) is None:
+        raise ApiError("TRACK_NOT_FOUND", "No track with that id", 404)
+    db.log_play(user["id"], track_id)
+    return Response(status_code=204)
 
 
 # -------------------------------------------------------------- feedback

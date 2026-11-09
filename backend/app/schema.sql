@@ -121,3 +121,64 @@ INSERT OR REPLACE INTO mood_profiles VALUES
     ('uplifting',     0.50, 0.70, 0.85, 0.70, 0.20, 0.10),
     ('melancholic',   0.32, 0.30, 0.18, 0.30, 0.55, 0.25),
     ('neutral',       0.45, 0.50, 0.50, 0.50, 0.40, 0.30);
+
+-- ====================================================================
+-- Library: what the listener keeps, as opposed to what the system
+-- generates for them.
+--
+-- The `playlists` table above belongs to the hobby pipeline: every row
+-- there has a hobby_id and is rebuilt whenever recommendations are
+-- regenerated. Hand-made playlists must survive that, and must exist
+-- without a hobby at all, so they live in their own tables rather than
+-- relaxing the NOT NULL on playlists.hobby_id.
+-- ====================================================================
+
+-- ---------------------------------------------------------- liked songs
+CREATE TABLE IF NOT EXISTS liked_songs (
+    user_id    INTEGER NOT NULL REFERENCES users(id)  ON DELETE CASCADE,
+    track_id   INTEGER NOT NULL REFERENCES tracks(id) ON DELETE CASCADE,
+    created_at TEXT    NOT NULL DEFAULT (datetime('now')),
+    -- One row per (listener, track): liking twice is not an error, it is
+    -- the same fact stated again.
+    PRIMARY KEY (user_id, track_id)
+);
+CREATE INDEX IF NOT EXISTS idx_liked_user_time
+    ON liked_songs(user_id, created_at DESC);
+
+-- ------------------------------------------------------- user playlists
+CREATE TABLE IF NOT EXISTS user_playlists (
+    id          INTEGER PRIMARY KEY AUTOINCREMENT,
+    user_id     INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    name        TEXT    NOT NULL,
+    description TEXT,
+    cover_url   TEXT,                     -- borrowed from the first track
+    created_at  TEXT    NOT NULL DEFAULT (datetime('now')),
+    updated_at  TEXT    NOT NULL DEFAULT (datetime('now'))
+);
+CREATE INDEX IF NOT EXISTS idx_user_playlists_user
+    ON user_playlists(user_id, updated_at DESC);
+
+CREATE TABLE IF NOT EXISTS user_playlist_tracks (
+    playlist_id INTEGER NOT NULL
+                REFERENCES user_playlists(id) ON DELETE CASCADE,
+    track_id    INTEGER NOT NULL REFERENCES tracks(id) ON DELETE CASCADE,
+    position    INTEGER NOT NULL,         -- 0-based, for reordering
+    added_at    TEXT    NOT NULL DEFAULT (datetime('now')),
+    -- A track appears at most once in a given playlist, but the same
+    -- track may sit in any number of different playlists.
+    PRIMARY KEY (playlist_id, track_id)
+);
+CREATE INDEX IF NOT EXISTS idx_uptracks_order
+    ON user_playlist_tracks(playlist_id, position);
+
+-- ------------------------------------------------------ recently played
+-- Append-only: one row per play, so "recently played" can be ordered and
+-- de-duplicated at read time without losing the history.
+CREATE TABLE IF NOT EXISTS recently_played (
+    id        INTEGER PRIMARY KEY AUTOINCREMENT,
+    user_id   INTEGER NOT NULL REFERENCES users(id)  ON DELETE CASCADE,
+    track_id  INTEGER NOT NULL REFERENCES tracks(id) ON DELETE CASCADE,
+    played_at TEXT    NOT NULL DEFAULT (datetime('now'))
+);
+CREATE INDEX IF NOT EXISTS idx_recent_user_time
+    ON recently_played(user_id, played_at DESC);

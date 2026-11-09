@@ -135,6 +135,16 @@ class TrackOut(BaseModel):
     duration_ms: int | None = None
     audio_url: str | None = None
     cover_url: str | None = None
+    # Stated outright rather than left for the client to infer from
+    # audio_url: 63% of the catalogue carries features but no audio, and
+    # such a row must never be offered as playable.
+    playable: bool = False
+    liked: bool = False
+    # Only set where the listing carries it: liked_at on Liked Songs,
+    # added_at inside a playlist, played_at on recently played.
+    liked_at: str | None = None
+    added_at: str | None = None
+    played_at: str | None = None
 
 
 class PlaylistOut(BaseModel):
@@ -152,6 +162,67 @@ class PlaylistDetail(PlaylistOut):
 class ConfirmResponse(BaseModel):
     hobbies: list[HobbyOut]
     playlists: list[PlaylistOut]
+
+
+# ======================================================== the library
+# Hand-made playlists and liked songs, kept apart from the hobby
+# playlists above so regenerating recommendations never touches them.
+class TrackPage(BaseModel):
+    """One page of the catalogue, with enough to page without guessing."""
+
+    tracks: list[TrackOut]
+    total: int
+    limit: int
+    offset: int
+
+
+class GenreOut(BaseModel):
+    genre: str
+    track_count: int
+
+
+class UserPlaylistCreate(BaseModel):
+    name: str = Field(min_length=1, max_length=120)
+    description: str | None = Field(default=None, max_length=500)
+    track_ids: list[int] = Field(default_factory=list)
+
+
+class UserPlaylistPatch(BaseModel):
+    name: str | None = Field(default=None, min_length=1, max_length=120)
+    description: str | None = Field(default=None, max_length=500)
+
+
+class UserPlaylistOut(BaseModel):
+    id: int
+    name: str
+    description: str | None = None
+    cover_url: str | None = None
+    track_count: int = 0
+    created_at: str | None = None
+    updated_at: str | None = None
+
+
+class UserPlaylistDetail(UserPlaylistOut):
+    tracks: list[TrackOut]
+
+
+class TrackIds(BaseModel):
+    """Used for adding tracks and for reordering them."""
+
+    track_ids: list[int] = Field(min_length=1)
+
+
+class SearchResults(BaseModel):
+    """Grouped the way the client renders them.
+
+    No album section: the catalogue has no album column, and inventing
+    one would mean inventing data.
+    """
+
+    tracks: list[TrackOut]
+    artists: list[str]
+    genres: list[str]
+    playlists: list[UserPlaylistOut]
 
 
 # ------------------------------------------------------------- feedback

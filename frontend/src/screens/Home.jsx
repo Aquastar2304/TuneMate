@@ -1,115 +1,232 @@
-import { formatGap, minutesUntil } from "../api.js";
+import { useEffect, useState } from "react";
+import { api, formatGap, minutesUntil } from "../api.js";
+import { Card, Empty, Loading, Section, Tile } from "../components/Bits.jsx";
+import { usePlayer } from "../player/PlayerProvider.jsx";
+import { ACTIVITIES } from "./Browse.jsx";
 
-// Screen 3. Hobby cards, plus the Up next banner for the nearest window.
-export default function Home({ hobbies, playlists, onOpenPlaylist, onAddMore,
-                               onSignOut, offline, pushState,
-                               onEnableNotifications }) {
-  const playlistFor = (hobbyId) => playlists.find((p) => p.hobby_id === hobbyId);
+/* Home. A welcome, then rows that only appear when they have something
+ * real in them: no empty shelves, no placeholder artwork.
+ */
 
-  const upcoming = hobbies
-    .map((h) => ({ hobby: h, gap: minutesUntil(h) }))
-    .filter((entry) => entry.gap !== null)
-    .sort((a, b) => a.gap - b.gap)[0];
+function greeting() {
+  const hour = new Date().getHours();
+  if (hour < 12) return "Good morning";
+  if (hour < 18) return "Good afternoon";
+  return "Good evening";
+}
+
+export default function Home({ user, hobbies, hobbyPlaylists, myPlaylists,
+                               onOpenHobbyPlaylist, onOpenPlaylist, onLiked,
+                               onExplore, onBrowse, onOpenMood, onAddMore,
+                               pushState, onEnableNotifications }) {
+  const { playTracks, playNow, likedCount } = usePlayer();
+  const [recent, setRecent] = useState(null);
+  const [fresh, setFresh] = useState(null);
+
+  useEffect(() => {
+    api.recent().then(setRecent).catch(() => setRecent([]));
+    // A "most popular" row would need play counts across every listener,
+    // which this project does not collect, so inventing one would be a
+    // fiction. This is the newest playable additions instead.
+    api.browse({ playableOnly: true, sort: "recent", limit: 12 })
+      .then((page) => setFresh(page.tracks))
+      .catch(() => setFresh([]));
+  }, []);
+
+  const nextHobby = hobbies
+    .map((hobby) => ({ hobby, minutes: minutesUntil(hobby) }))
+    .filter((entry) => entry.minutes !== null)
+    .sort((a, b) => a.minutes - b.minutes)[0];
+
+  const playlistFor = (hobbyId) =>
+    hobbyPlaylists.find((p) => p.hobby_id === hobbyId);
+
+  const name = user && user.display_name ? ", " + user.display_name : "";
 
   return (
     <>
-      <div className="topbar">
-        <h1>TuneMate</h1>
-        <div className="spacer" />
-        <button className="back" onClick={onSignOut}>Sign out</button>
+      <div className="page-head">
+        <h1>{greeting() + name}</h1>
+        <p className="lede">
+          Two ways in: explore the whole catalogue, or open the playlists
+          TuneMate built from your own routine.
+        </p>
       </div>
 
-      {offline && (
-        <div className="notice offline">
-          You are offline. Saved playlists still work; refresh is disabled.
-        </div>
-      )}
-
-      {/* Without this the scheduler has nowhere to deliver to, so the
-          whole temporal half of the project is invisible. */}
-      {pushState === "default" && hobbies.length > 0 && (
-        <div className="notice">
+      {pushState !== "granted" && "Notification" in window && (
+        <div className="notice" style={{ marginBottom: 22 }}>
           <strong>Turn on reminders</strong>
-          <div style={{ marginBottom: 10 }}>
-            We will nudge you when a hobby's window opens, even with the
-            browser closed.
-          </div>
+          <p style={{ color: "var(--muted)", margin: "4px 0 10px" }}>
+            TuneMate can nudge you when a hobby window opens.
+          </p>
           <button className="btn small" onClick={onEnableNotifications}>
             Enable notifications
           </button>
         </div>
       )}
-      {pushState === "denied" && (
-        <div className="notice">
-          Reminders are blocked for this site. Allow notifications in your
-          browser settings to turn them back on.
-        </div>
-      )}
 
-      {upcoming && (
-        <div className="banner">
-          <div className="label">Up next</div>
-          <div className="row" style={{ marginTop: 6 }}>
-            <div style={{ flex: 1 }}>
-              <strong style={{ fontSize: 18 }}>{upcoming.hobby.activity}</strong>
-              <div style={{ color: "var(--muted)", fontSize: 14 }}>
-                {upcoming.hobby.start_time}–{upcoming.hobby.end_time}
-                {" · "}{formatGap(upcoming.gap)}
-              </div>
-            </div>
-            {playlistFor(upcoming.hobby.id) && (
+      {nextHobby && (
+        <Section title="Up next">
+          <div
+            className="notice"
+            style={{ display: "flex", alignItems: "center", gap: 14 }}
+          >
+            <span style={{ flex: 1 }}>
+              <strong style={{ textTransform: "capitalize" }}>
+                {nextHobby.hobby.activity}
+              </strong>
+              <span style={{ color: "var(--muted)" }}>
+                {" · " + (nextHobby.hobby.start_time || "")}
+                {nextHobby.hobby.end_time
+                  ? "–" + nextHobby.hobby.end_time : ""}
+                {" · " + formatGap(nextHobby.minutes)}
+              </span>
+            </span>
+            {playlistFor(nextHobby.hobby.id) && (
               <button
                 className="btn small"
-                onClick={() => onOpenPlaylist(playlistFor(upcoming.hobby.id).id)}
+                onClick={() => onOpenHobbyPlaylist(
+                  playlistFor(nextHobby.hobby.id).id, nextHobby.hobby)}
               >
-                Play
+                Open playlist
               </button>
             )}
           </div>
-        </div>
+        </Section>
       )}
 
-      <div className="row" style={{ marginBottom: 14 }}>
-        <h2 style={{ margin: 0, flex: 1, fontSize: 18 }}>Your hobbies</h2>
-        <button className="btn secondary small" onClick={onAddMore}>Add more</button>
-      </div>
+      {recent === null && <Loading label="Loading your recent plays" />}
+
+      {recent && recent.length > 0 && (
+        <Section title="Jump back in" subtitle="recently played">
+          <div className="tiles">
+            {recent.slice(0, 8).map((track) => (
+              <Tile
+                key={track.id}
+                title={track.title}
+                cover={track.cover_url}
+                onClick={() => playNow(track,
+                  { kind: "recent", name: "Recently played" })}
+              />
+            ))}
+          </div>
+        </Section>
+      )}
+
+      {hobbies.length > 0 && (
+        <Section
+          title="Made for you"
+          subtitle="from your routine"
+          onMore={onAddMore}
+          moreLabel="Add hobbies"
+        >
+          <div className="grid">
+            {hobbies.map((hobby) => {
+              const playlist = playlistFor(hobby.id);
+              return (
+                <Card
+                  key={hobby.id}
+                  title={playlist ? playlist.name : hobby.activity}
+                  subtitle={hobby.mood
+                    + (hobby.start_time ? " · " + hobby.start_time : "")}
+                  icon="&#10022;"
+                  onOpen={() => playlist
+                    && onOpenHobbyPlaylist(playlist.id, hobby)}
+                />
+              );
+            })}
+          </div>
+        </Section>
+      )}
 
       {hobbies.length === 0 && (
-        <div className="center">
-          <p>No hobbies yet.</p>
-          <button className="btn" onClick={onAddMore}>Describe your routine</button>
-        </div>
+        <Section title="Made for you">
+          <Empty
+            icon="&#10022;"
+            title="No hobby playlists yet"
+            action={
+              <button className="btn" onClick={onAddMore}>
+                Describe my routine
+              </button>
+            }
+          >
+            Write a few sentences about your week and TuneMate will build a
+            playlist for each activity.
+          </Empty>
+        </Section>
       )}
 
-      {hobbies.map((hobby) => {
-        const playlist = playlistFor(hobby.id);
-        return (
-          <div className="card" key={hobby.id}>
-            <div className="row">
-              <div style={{ flex: 1, minWidth: 0 }}>
-                <h3>{hobby.activity}</h3>
-                <div className="row tight" style={{ marginTop: 6 }}>
-                  <span className="pill mood">{hobby.mood}</span>
-                  <span className="pill">
-                    {hobby.days.includes("DAILY") ? "Daily" : hobby.days.join(" ")}
-                  </span>
-                  {hobby.start_time && (
-                    <span className="pill">{hobby.start_time}–{hobby.end_time}</span>
-                  )}
-                </div>
-              </div>
-              {playlist && (
-                <button className="btn small" onClick={() => onOpenPlaylist(playlist.id)}>
-                  {playlist.track_count} tracks
-                </button>
-              )}
-            </div>
-            {hobby.source_sentence && (
-              <p className="source">from your text: “{hobby.source_sentence}”</p>
-            )}
+      {fresh && fresh.length > 0 && (
+        <Section title="Fresh in the catalogue" onMore={onExplore}>
+          <div className="grid">
+            {fresh.slice(0, 6).map((track) => (
+              <Card
+                key={track.id}
+                title={track.title}
+                subtitle={track.artist}
+                cover={track.cover_url}
+                onOpen={() => playNow(track,
+                  { kind: "catalogue", name: "Fresh in the catalogue" })}
+                onPlay={() => playTracks(
+                  fresh,
+                  fresh.findIndex((t) => t.id === track.id),
+                  { kind: "catalogue", name: "Fresh in the catalogue" })}
+                playLabel={"Play " + track.title}
+              />
+            ))}
           </div>
-        );
-      })}
+        </Section>
+      )}
+
+      <Section
+        title="Browse by activity"
+        onMore={onBrowse}
+        moreLabel="All categories"
+      >
+        <div className="cats">
+          {ACTIVITIES.slice(0, 6).map((activity) => (
+            <button
+              key={activity.id}
+              className="cat"
+              style={{
+                background: "linear-gradient(145deg, hsl("
+                  + activity.hue + " 62% 46%), hsl("
+                  + (activity.hue + 24) + " 58% 26%))",
+              }}
+              onClick={() => onOpenMood(activity.mood, activity.label)}
+            >
+              {activity.label}
+              <span className="cat-n">{activity.mood}</span>
+            </button>
+          ))}
+        </div>
+      </Section>
+
+      {(myPlaylists.length > 0 || likedCount > 0) && (
+        <Section title="Your library" onMore={onExplore} moreLabel="Add more">
+          <div className="grid">
+            {likedCount > 0 && (
+              <Card
+                title="Liked Songs"
+                subtitle={likedCount + (likedCount === 1 ? " song" : " songs")}
+                icon="&#9829;"
+                onOpen={onLiked}
+              />
+            )}
+            {myPlaylists.slice(0, 5).map((playlist) => (
+              <Card
+                key={playlist.id}
+                title={playlist.name}
+                subtitle={playlist.track_count
+                  + (playlist.track_count === 1 ? " song" : " songs")}
+                cover={playlist.cover_url}
+                icon="&#9835;"
+                onOpen={() => onOpenPlaylist(playlist.id)}
+              />
+            ))}
+          </div>
+        </Section>
+      )}
     </>
   );
 }

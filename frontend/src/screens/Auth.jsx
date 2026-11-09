@@ -1,74 +1,88 @@
 import { useState } from "react";
 import { browserTimezone } from "../api.js";
 
-// Screen 6. Last to be built and deliberately thin: section 10 is clear
-// that auth demonstrates nothing about NLP. The timezone is detected
-// rather than asked for, because the scheduler needs an IANA name and
-// users do not know theirs.
-export default function Auth({ onAuthenticated, busy, error, onSubmit }) {
-  const [mode, setMode] = useState("register");
+/* Sign in or create an account. One card on a violet wash. */
+export default function Auth({ busy, error, onSubmit }) {
+  const [mode, setMode] = useState("login");
   const [form, setForm] = useState({
-    email: "",
-    password: "",
-    display_name: "",
+    email: "", password: "", display_name: "",
     timezone: browserTimezone(),
   });
 
-  const set = (key) => (e) => setForm({ ...form, [key]: e.target.value });
+  const set = (key) => (event) =>
+    setForm({ ...form, [key]: event.target.value });
+
+  const submit = (event) => {
+    event.preventDefault();
+    onSubmit(mode, form);
+  };
+
   const registering = mode === "register";
 
   return (
-    <>
-      <div className="topbar">
-        <h1>TuneMate</h1>
-      </div>
-      <p className="lede">
-        Music that matches what you are actually doing, at the time you
-        actually do it.
-      </p>
+    <div className="auth-page">
+      <div className="auth-card">
+        <div className="brand">
+          <span className="mark" aria-hidden="true">&#9835;</span>
+          <span>TuneMate</span>
+        </div>
+        <h2 style={{ textAlign: "center" }}>
+          {registering ? "Create your account" : "Welcome back"}
+        </h2>
+        <p style={{ textAlign: "center", color: "var(--muted)",
+                    fontSize: 13.5, marginTop: 8 }}>
+          Music that follows your week, not just your taste.
+        </p>
 
-      {error && <div className="notice error">{error}</div>}
-
-      <div className="card">
-        <label htmlFor="email">Email</label>
-        <input id="email" type="email" value={form.email} onChange={set("email")}
-               autoComplete="email" />
-
-        {registering && (
-          <>
-            <label htmlFor="name">Name</label>
-            <input id="name" value={form.display_name} onChange={set("display_name")}
-                   autoComplete="name" />
-          </>
+        {error && (
+          <div className="notice warn" style={{ marginTop: 18 }}>{error}</div>
         )}
 
-        <label htmlFor="password">Password</label>
-        <input id="password" type="password" value={form.password}
-               onChange={set("password")}
-               autoComplete={registering ? "new-password" : "current-password"} />
-        {registering && (
-          <p className="lede" style={{ fontSize: 13, margin: "6px 0 0" }}>
-            At least 8 characters. Your timezone ({form.timezone}) was detected
-            from your browser.
-          </p>
-        )}
+        <form onSubmit={submit}>
+          <div className="fields">
+            {registering && (
+              <div>
+                <label className="lbl" htmlFor="display_name">Your name</label>
+                <input id="display_name" className="field" required
+                       value={form.display_name} onChange={set("display_name")}
+                       autoComplete="name" />
+              </div>
+            )}
+            <div>
+              <label className="lbl" htmlFor="email">Email</label>
+              <input id="email" className="field" type="email" required
+                     value={form.email} onChange={set("email")}
+                     autoComplete="email" />
+            </div>
+            <div>
+              <label className="lbl" htmlFor="password">Password</label>
+              <input id="password" className="field" type="password" required
+                     minLength={registering ? 8 : undefined}
+                     value={form.password} onChange={set("password")}
+                     autoComplete={registering
+                       ? "new-password" : "current-password"} />
+              {registering && (
+                <p style={{ color: "var(--dim)", fontSize: 12, marginTop: 6 }}>
+                  At least 8 characters.
+                </p>
+              )}
+            </div>
+          </div>
 
-        <button
-          className="btn block"
-          style={{ marginTop: 16 }}
-          disabled={busy || !form.email || form.password.length < (registering ? 8 : 1)}
-          onClick={() => onSubmit(mode, form)}
-        >
-          {busy ? "Just a moment…" : registering ? "Create account" : "Sign in"}
-        </button>
+          <button className="btn" style={{ width: "100%" }} disabled={busy}>
+            {busy ? "Just a moment…"
+              : registering ? "Create account" : "Sign in"}
+          </button>
+        </form>
+
+        <p className="auth-switch">
+          {registering ? "Already have an account?" : "New to TuneMate?"}{" "}
+          <button type="button"
+                  onClick={() => setMode(registering ? "login" : "register")}>
+            {registering ? "Sign in" : "Create one"}
+          </button>
+        </p>
       </div>
-
-      <button
-        className="back"
-        onClick={() => setMode(registering ? "login" : "register")}
-      >
-        {registering ? "I already have an account" : "Create an account instead"}
-      </button>
-    </>
+    </div>
   );
 }

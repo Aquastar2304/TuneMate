@@ -83,6 +83,52 @@ export const api = {
     request(`/playlists/${id}/refresh`, { method: "POST", timeout: 30000 }),
 
   feedback: (body) => request("/feedback/track", { method: "POST", body }),
+
+  // ---------------------------------------------------- the catalogue
+  // Everything a listener can browse on their own, as opposed to what
+  // the hobby pipeline generates for them.
+  browse: ({ q, genre, sort = "recent", playableOnly = false,
+             limit = 50, offset = 0 } = {}) => {
+    const p = new URLSearchParams({ sort, limit, offset });
+    if (q) p.set("q", q);
+    if (genre) p.set("genre", genre);
+    if (playableOnly) p.set("playable_only", "true");
+    return request(`/catalogue/tracks?${p}`);
+  },
+  moodTracks: (mood, limit = 50) =>
+    request(`/catalogue/mood/${encodeURIComponent(mood)}?limit=${limit}`),
+  genres: (minimum = 3) =>
+    request(`/catalogue/genres?minimum=${minimum}&playable_only=true`),
+  searchAll: (q, limit = 20) =>
+    request(`/catalogue/search/all?q=${encodeURIComponent(q)}&limit=${limit}`),
+
+  // ----------------------------------------------------- the library
+  likes: () => request("/library/likes"),
+  like: (trackId) => request(`/library/likes/${trackId}`, { method: "PUT" }),
+  unlike: (trackId) =>
+    request(`/library/likes/${trackId}`, { method: "DELETE" }),
+
+  myPlaylists: () => request("/library/playlists"),
+  myPlaylist: (id) => request(`/library/playlists/${id}`),
+  createPlaylist: (body) =>
+    request("/library/playlists", { method: "POST", body }),
+  updatePlaylist: (id, body) =>
+    request(`/library/playlists/${id}`, { method: "PATCH", body }),
+  deletePlaylist: (id) =>
+    request(`/library/playlists/${id}`, { method: "DELETE" }),
+  addToPlaylist: (id, trackIds) =>
+    request(`/library/playlists/${id}/tracks`,
+            { method: "POST", body: { track_ids: trackIds } }),
+  removeFromPlaylist: (id, trackId) =>
+    request(`/library/playlists/${id}/tracks/${trackId}`,
+            { method: "DELETE" }),
+  reorderPlaylist: (id, trackIds) =>
+    request(`/library/playlists/${id}/order`,
+            { method: "PUT", body: { track_ids: trackIds } }),
+
+  recent: () => request("/library/recent"),
+  logPlay: (trackId) =>
+    request(`/library/recent/${trackId}`, { method: "POST" }),
   // NOT usable as an <audio src>. This endpoint requires the bearer token,
   // and an audio element cannot send request headers: the browser sends a
   // bare GET, gets 401, and nothing plays. Play track.audio_url instead,

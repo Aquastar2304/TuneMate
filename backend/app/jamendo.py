@@ -16,6 +16,7 @@ without touching the network. scripts/ingest_jamendo.py does the I/O.
 
 from __future__ import annotations
 
+import html
 from dataclasses import dataclass
 
 from . import db
@@ -123,8 +124,10 @@ def build_index(rows=None) -> FeatureIndex:
 def to_track_row(track: dict, index: FeatureIndex) -> dict | None:
     """One Jamendo API result as a `tracks` row, or None if unusable."""
     audio = (track.get("audio") or "").strip()
-    title = (track.get("name") or "").strip()
-    artist = (track.get("artist_name") or "").strip()
+    # Jamendo HTML-escapes its text, so a band called "Axl & Arth" arrives
+    # as "Axl &amp; Arth" and would render with the entity showing.
+    title = html.unescape((track.get("name") or "").strip())
+    artist = html.unescape((track.get("artist_name") or "").strip())
     if not (audio and title and artist):
         return None
 
