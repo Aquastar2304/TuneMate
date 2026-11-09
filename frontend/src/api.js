@@ -83,6 +83,10 @@ export const api = {
     request(`/playlists/${id}/refresh`, { method: "POST", timeout: 30000 }),
 
   feedback: (body) => request("/feedback/track", { method: "POST", body }),
+  // NOT usable as an <audio src>. This endpoint requires the bearer token,
+  // and an audio element cannot send request headers: the browser sends a
+  // bare GET, gets 401, and nothing plays. Play track.audio_url instead,
+  // which the playlist payload already carries. Use this only from fetch().
   streamUrl: (trackId) => `${BASE}/tracks/${trackId}/stream`,
 };
 
