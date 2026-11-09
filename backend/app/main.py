@@ -21,6 +21,7 @@ from fastapi.responses import JSONResponse
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
 from . import config, db, routers
+from .recommend import EmptyCatalogue
 from .security import ApiError
 
 API_PREFIX = "/api/v1"
@@ -32,6 +33,13 @@ log = logging.getLogger("tunemate")
 async def lifespan(app: FastAPI):
     db.init_db()
 
+    # A host with an ephemeral filesystem and no shell (Render's free tier)
+    # cannot be seeded by hand, and *.db is gitignored, so the catalogue
+    # would arrive empty and every playlist build would fail. Loading the
+    # committed seed here makes the deployed API self-sufficient.
+    from .seed import seed_tracks_if_empty
+    seed_tracks_if_empty()
+
     began = time.perf_counter()
     from .pipeline import get_pipeline
     from .recommend import get_recommender
@@ -39,13 +47,24 @@ async def lifespan(app: FastAPI):
     get_pipeline()                      # spaCy + SBERT, once
     try:
         catalogue = len(get_recommender())
-    except SystemExit:
+    except EmptyCatalogue:
         # An empty tracks table must not stop the API booting: the NLP
         # endpoints still work, and /health reports the gap.
         log.warning("tracks table is empty - run scripts/ingest_tracks.py")
         catalogue = 0
 
+    # Without JWT_SECRET, security.jwt_secret() mints a random key per
+    # process. A free-tier host sleeps when idle, so every cold start would
+    # then invalidate every token already issued and the client would get
+    # 401s on requests that worked minutes earlier. Say so loudly.
+    if not config.JWT_SECRET:
+        log.warning(
+            "JWT_SECRET is not set: tokens are signed with a random "
+            "per-process key and every restart will sign all users out. "
+            "Set JWT_SECRET in the host's environment.")
+
     app.state.catalogue_size = catalogue
+    app.state.jwt_secret_set = bool(config.JWT_SECRET)
     app.state.models_loaded = True
     log.info("models ready in %.1fs, %d tracks",
              time.perf_counter() - began, catalogue)
@@ -82,6 +101,22 @@ app.add_middleware(
 @app.exception_handler(ApiError)
 async def api_error_handler(request: Request, exc: ApiError) -> JSONResponse:
     return JSONResponse(status_code=exc.status, content=exc.payload())
+
+
+@app.exception_handler(EmptyCatalogue)
+async def empty_catalogue_handler(request: Request,
+                                  exc: EmptyCatalogue) -> JSONResponse:
+    """Same shape as every other error, so the response carries CORS headers.
+
+    Without this the exception would reach uvicorn and the browser would see
+    a bodiless 500 with no Access-Control-Allow-Origin header, which reads
+    like a CORS misconfiguration and hides the real cause.
+    """
+    return JSONResponse(
+        status_code=exc.status,
+        content={"error": {"code": exc.code, "message": exc.message,
+                           "status": exc.status}},
+    )
 
 
 @app.exception_handler(StarletteHTTPException)
@@ -125,4 +160,7 @@ def health() -> dict:
         "status": "ok",
         "tracks": getattr(app.state, "catalogue_size", 0),
         "models_loaded": getattr(app.state, "models_loaded", False),
+        # Surfaced so a deploy check can spot the cold-start logout trap
+        # without reading the logs. Never the value, only whether it is set.
+        "jwt_secret_set": getattr(app.state, "jwt_secret_set", False),
     }

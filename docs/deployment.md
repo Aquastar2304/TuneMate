@@ -44,13 +44,47 @@ minutes because the image bakes spaCy and SBERT in — that is deliberate.
 Without it the models download on the first request after every cold start
 and the first user waits 30 seconds.
 
-Then seed the catalogue once, from a shell on the host:
+### The catalogue seeds itself
+
+Earlier versions of this page told you to seed the catalogue "from a shell
+on the host". That does not work on a free tier: there is no shell, the
+filesystem is ephemeral, and `*.db` plus `data/raw/` are excluded from both
+git and the Docker image. The deployed API therefore booted with an empty
+`tracks` table and every `POST /hobbies/confirm` failed.
+
+The catalogue now ships with the code, as `backend/data/seed/tracks.csv.gz`
+(4,764 tracks, 1,767 of them streamable, 326 KB). `app/seed.py` loads it on
+startup when the table is empty, so a fresh container is playable with no
+manual step. Confirm it after deploying:
+
+```bash
+curl https://your-api.onrender.com/health
+```
+
+`tracks` must be non-zero and `jwt_secret_set` must be `true`.
+
+To refresh the catalogue, re-ingest locally and regenerate the seed:
 
 ```bash
 python scripts/init_db.py
 python scripts/ingest_tracks.py --limit 3000
 python scripts/ingest_jamendo.py --limit 600
+python scripts/export_seed.py      # rewrites data/seed/tracks.csv.gz
 ```
+
+Then commit the new seed.
+
+### Set JWT_SECRET, or users get logged out
+
+If `JWT_SECRET` is empty, `security.jwt_secret()` mints a random key per
+process. A free-tier service sleeps after about 15 minutes idle, so every
+cold start invalidates every token already issued and the client starts
+getting 401s on requests that worked minutes earlier. `/health` reports
+`jwt_secret_set` so you can check without reading the logs.
+
+The database is ephemeral on a free tier regardless, so registered accounts
+do not survive a redeploy. For a demo that must keep its accounts, attach a
+persistent disk and point `DATABASE_URL` at it, or move to hosted Postgres.
 
 ## 4. Deploy the client
 

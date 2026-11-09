@@ -12,6 +12,7 @@ from app import db
 from app.recommend import (
     GENRE_EXCLUSIONS,
     MAX_DISTANCE,
+    EmptyCatalogue,
     Recommender,
     update_target_vector,
 )
@@ -69,7 +70,14 @@ def test_a_wrong_sized_target_is_rejected():
 
 
 def test_an_empty_catalogue_fails_loudly():
-    with pytest.raises(SystemExit, match="ingest_tracks"):
+    """Loudly, but as an ordinary Exception.
+
+    It used to raise SystemExit. That inherits from BaseException, so the
+    API's error handlers and Starlette's ServerErrorMiddleware both missed
+    it: the browser got a bodiless 500 with no CORS header and reported a
+    CORS fault instead of an empty catalogue. See tests/test_seed.py.
+    """
+    with pytest.raises(EmptyCatalogue, match="ingest_tracks"):
         Recommender(rows=[])
 
 

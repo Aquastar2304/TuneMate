@@ -32,6 +32,34 @@ import numpy as np
 
 from . import db
 
+MESSAGE = (
+    "The music catalogue is empty, so no playlist can be built yet. "
+    "Seed it with scripts/ingest_tracks.py."
+)
+
+
+class EmptyCatalogue(RuntimeError):
+    """Raised when the tracks table has no rows.
+
+    This must stay an ordinary Exception. It used to be a SystemExit, which
+    inherits from BaseException, so Starlette's ServerErrorMiddleware never
+    caught it: uvicorn returned a bare plain-text 500 from outside the ASGI
+    app, CORSMiddleware never saw that response, and the browser reported a
+    missing Access-Control-Allow-Origin header instead of the real fault.
+
+    It deliberately does not subclass ApiError: that lives in security.py,
+    which imports bcrypt, and the offline evaluation scripts import this
+    module without needing it. app.main maps it to the same error shape.
+    """
+
+    code = "CATALOGUE_EMPTY"
+    message = MESSAGE
+    status = 503
+
+    def __init__(self) -> None:
+        super().__init__(MESSAGE)
+
+
 FEATURE_DIMENSIONS = len(db.FEATURE_COLUMNS)
 MAX_DISTANCE = float(np.sqrt(FEATURE_DIMENSIONS))
 
@@ -132,8 +160,7 @@ class Recommender:
     def __init__(self, rows=None) -> None:
         rows = db.catalogue() if rows is None else rows
         if not rows:
-            raise SystemExit(
-                "the tracks table is empty - run scripts/ingest_tracks.py")
+            raise EmptyCatalogue()
 
         self.ids = np.array([r["id"] for r in rows], dtype=np.int64)
         self.artists = np.array([r["artist"] for r in rows], dtype=object)
