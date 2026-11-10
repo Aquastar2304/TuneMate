@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
+import { ListMusic } from "lucide-react";
 import { SESSION_ENDED, api, token, waitForServer } from "./api.js";
 
 import { PlayerProvider, usePlayer } from "./player/PlayerProvider.jsx";
@@ -22,6 +23,8 @@ import Library from "./screens/Library.jsx";
 import LikedSongs from "./screens/LikedSongs.jsx";
 import UserPlaylist from "./screens/UserPlaylist.jsx";
 import SharedPlaylist from "./screens/SharedPlaylist.jsx";
+import Profile, { ProfileMenu } from "./screens/Profile.jsx";
+import FullPlayer from "./components/FullPlayer.jsx";
 
 import {
   enableNotifications, notificationState, registerServiceWorker,
@@ -90,6 +93,7 @@ function Workspace({ onSignOut }) {
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState(null);
   const [panelOpen, setPanelOpen] = useState(true);
+  const [fullOpen, setFullOpen] = useState(false);
   const [adding, setAdding] = useState(null);     // track pending "add to"
   const [pushState, setPushState] = useState(notificationState());
   // A short message that appears above the player and goes away by itself,
@@ -319,6 +323,17 @@ function Workspace({ onSignOut }) {
                              onDeleted={() => go("library")}
                              onExplore={() => go("explore")}
                              onAddTo={setAdding} />;
+      case "profile":
+        return <Profile user={user} onUserChange={setUser} onGo={go} onSignOut={onSignOut}
+                        hobbies={hobbies} myPlaylists={myPlaylists} pushState={pushState}
+                        toast={showToast}
+                        onEnableNotifications={async () => {
+                          const result = await enableNotifications(token.get());
+                          setPushState(result.ok ? "granted" : notificationState());
+                          showToast(result.ok
+                            ? "Reminders are on. TuneMate will nudge you when a hobby starts."
+                            : result.reason, result.ok ? "ok" : "warn");
+                        }} />;
       case "input":
         return <HobbyInput initialText={rawText} busy={busy}
                            error={typeof problem === "object" ? problem : null}
@@ -364,23 +379,10 @@ function Workspace({ onSignOut }) {
       <main className="main">
         <div className="wash" aria-hidden="true" />
         <div className="topbar">
-          <button className="icon-btn nav-arrow" onClick={() => window.history.back()}
-                  aria-label="Back">&#8249;</button>
-          <button className="icon-btn nav-arrow" onClick={() => window.history.forward()}
-                  aria-label="Forward">&#8250;</button>
           <SearchBar onSubmit={(term) => go("explore", term)}
                      onOpenGenre={(genre) => go("genre", genre)} />
           <div className="spacer" />
-          {track && (
-            <button className="icon-btn panel-toggle" onClick={() => setPanelOpen((o) => !o)}
-                    aria-label="Toggle now playing panel"
-                    title="Now playing panel">&#9776;</button>
-          )}
-          <button className="btn ghost small sign-out" onClick={onSignOut}
-                  aria-label="Sign out" title="Sign out">
-            <span className="sign-out-ico" aria-hidden="true">&#9099;</span>
-            <span className="sign-out-text">Sign out</span>
-          </button>
+          <ProfileMenu user={user} onGo={go} onSignOut={onSignOut} />
         </div>
 
         <div className="main-inner">
@@ -389,13 +391,17 @@ function Workspace({ onSignOut }) {
               {problem}
             </div>
           )}
-          {page()}
+          <div key={`${route.name}:${route.id ?? ""}:${route.extra ?? ""}`} className="page">
+            {page()}
+          </div>
         </div>
       </main>
 
       {showPanel && <NowPlayingPanel onClose={() => setPanelOpen(false)} />}
 
-      <Player />
+      <Player onExpand={() => setFullOpen(true)}
+              panelOpen={showPanel} onTogglePanel={() => setPanelOpen((o) => !o)} />
+      {fullOpen && <FullPlayer onClose={() => setFullOpen(false)} />}
       <TabBar route={route} onGo={go} />
 
       {toast && (
@@ -426,7 +432,7 @@ function Waking({ slow }) {
     <div className="auth-page">
       <div className="auth-card" style={{ textAlign: "center" }}>
         <div className="brand">
-          <span className="mark" aria-hidden="true">&#9835;</span>
+          <span className="mark" aria-hidden="true"><ListMusic size={17} strokeWidth={2.4} /></span>
           <span>TuneMate</span>
         </div>
         <div className="spinner" style={{ margin: "8px auto 18px" }} />

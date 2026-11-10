@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { Check, Clock, PenLine } from "lucide-react";
 
 /* Describe your routine.
  *
@@ -97,21 +98,21 @@ export default function HobbyInput({ initialText, onAnalyze, busy, error }) {
 
       <div className="tips">
         <div className="tip">
-          <span className="tip-ico" aria-hidden="true">&#9201;</span>
+          <span className="tip-ico" aria-hidden="true"><Clock size={16} /></span>
           <span>
             <strong>Say when.</strong> &ldquo;after dinner&rdquo;,
             &ldquo;around 6&rdquo; or &ldquo;on Sunday evenings&rdquo; all work.
           </span>
         </div>
         <div className="tip">
-          <span className="tip-ico" aria-hidden="true">&#9998;</span>
+          <span className="tip-ico" aria-hidden="true"><PenLine size={16} /></span>
           <span>
             <strong>One activity per sentence</strong> gives the cleanest
             results.
           </span>
         </div>
         <div className="tip">
-          <span className="tip-ico" aria-hidden="true">&#10003;</span>
+          <span className="tip-ico" aria-hidden="true"><Check size={16} /></span>
           <span>
             <strong>Nothing is saved yet.</strong> You review and fix every
             hobby on the next screen.

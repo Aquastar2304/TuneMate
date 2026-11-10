@@ -111,6 +111,7 @@ export const api = {
   login: (body) =>
     request("/auth/login", { method: "POST", body, timeout: 70000 }),
   me: () => request("/auth/me"),
+  updateMe: (body) => request("/auth/me", { method: "PATCH", body }),
 
   analyze: (text) =>
     request("/hobbies/analyze", { method: "POST", body: { text }, timeout: 30000 }),

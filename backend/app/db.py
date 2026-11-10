@@ -299,6 +299,17 @@ def user_by_id(user_id: int) -> sqlite3.Row | None:
     return rows[0] if rows else None
 
 
+def update_user(user_id: int, **fields: Any) -> None:
+    """Whitelisted columns only, so a field name can never reach the SQL."""
+    allowed = {"display_name", "timezone"}
+    sets = {k: v for k, v in fields.items() if k in allowed}
+    if not sets:
+        return
+    assignments = ", ".join(f"{k} = ?" for k in sets)
+    execute(f"UPDATE users SET {assignments} WHERE id = ?",
+            (*sets.values(), user_id))
+
+
 def set_push_subscription(user_id: int, subscription: Any) -> None:
     execute("UPDATE users SET push_subscription = ? WHERE id = ?",
             (dumps(subscription), user_id))

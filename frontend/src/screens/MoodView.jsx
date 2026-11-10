@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { ArrowLeft, Music } from "lucide-react";
 import { api } from "../api.js";
 import TrackList from "../components/TrackList.jsx";
 import { Empty, Loading, PlayBar } from "../components/Bits.jsx";
@@ -28,12 +29,12 @@ export default function MoodView({ mood, label, onBack, onAddTo }) {
     <>
       <div className="row" style={{ paddingTop: 14 }}>
         <button className="btn ghost small" onClick={onBack}>
-          &#8592; Categories
+          <ArrowLeft size={16} /> Categories
         </button>
       </div>
 
       <div className="hero">
-        <span className="hero-art" aria-hidden="true">&#9835;</span>
+        <span className="hero-art" aria-hidden="true"><Music size={64} strokeWidth={1.6} /></span>
         <div className="hero-meta">
           <p className="eyebrow">{mood === label ? "Mood" : "Activity"}</p>
           <h1>{label || mood}</h1>

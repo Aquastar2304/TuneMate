@@ -1,57 +1,50 @@
+import {
+  Compass, Heart, Home, LayoutGrid, Library, ListMusic, Plus, Sparkles,
+} from "lucide-react";
 import { usePlayer } from "../player/PlayerProvider.jsx";
 
-/* Left navigation on desktop, a tab bar on phones.
- *
- * The two experiences are kept visibly apart, as section 2 asks: Discover
- * is the shared catalogue, while "For your hobbies" is what the language
- * pipeline built from the routine the listener described.
- */
+/* Left navigation on desktop, a tab bar on phones. Discover is the shared
+ * catalogue; "For your hobbies" is what the language pipeline built from
+ * the routine the listener described. */
 
 const DISCOVER = [
-  { id: "home",    icon: "\u2302", label: "Home" },
-  { id: "explore", icon: "\u266B", label: "Explore Music" },
-  { id: "browse",  icon: "\u25A6", label: "Browse Categories" },
+  { id: "home",    Icon: Home,       label: "Home" },
+  { id: "explore", Icon: Compass,    label: "Explore Music" },
+  { id: "browse",  Icon: LayoutGrid, label: "Browse Categories" },
 ];
-
-const PERSONAL = [
-  { id: "ai", icon: "\u2726", label: "AI Recommendations" },
-];
-
+const PERSONAL = [{ id: "ai", Icon: Sparkles, label: "AI Recommendations" }];
 const LIBRARY = [
-  { id: "library", icon: "\u25A4", label: "Your Library" },
-  { id: "liked",   icon: "\u2665", label: "Liked Songs" },
+  { id: "library", Icon: Library, label: "Your Library" },
+  { id: "liked",   Icon: Heart,   label: "Liked Songs" },
 ];
 
 function Item({ item, active, onGo, count }) {
+  const { Icon } = item;
   return (
-    <button
-      className={`nav-item ${active ? "active" : ""}`}
-      onClick={() => onGo(item.id)}
-      aria-current={active ? "page" : undefined}
-    >
-      <span className="ico" aria-hidden="true">{item.icon}</span>
+    <button className={`nav-item ${active ? "active" : ""}`}
+            onClick={() => onGo(item.id)}
+            aria-current={active ? "page" : undefined}>
+      <span className="ico" aria-hidden="true">
+        <Icon size={20} strokeWidth={active ? 2.4 : 2} />
+      </span>
       <span>{item.label}</span>
-      {count !== undefined && count > 0 && (
-        <span className="count">{count}</span>
-      )}
+      {count > 0 && <span className="count">{count}</span>}
     </button>
   );
 }
 
 export default function Sidebar({ route, onGo, playlists, onCreate }) {
   const { likedCount } = usePlayer();
-
   return (
     <nav className="nav" aria-label="Main">
       <div className="brand">
-        <span className="mark" aria-hidden="true">&#9835;</span>
+        <span className="mark" aria-hidden="true"><ListMusic size={17} strokeWidth={2.4} /></span>
         <span>TuneMate</span>
       </div>
 
       <div className="nav-group">
         {DISCOVER.map((item) => (
-          <Item key={item.id} item={item} onGo={onGo}
-                active={route.name === item.id} />
+          <Item key={item.id} item={item} onGo={onGo} active={route.name === item.id} />
         ))}
       </div>
 
@@ -66,12 +59,11 @@ export default function Sidebar({ route, onGo, playlists, onCreate }) {
       <div className="nav-group">
         <p className="nav-label">Your library</p>
         {LIBRARY.map((item) => (
-          <Item key={item.id} item={item} onGo={onGo}
-                active={route.name === item.id}
-                count={item.id === "liked" ? likedCount : undefined} />
+          <Item key={item.id} item={item} onGo={onGo} active={route.name === item.id}
+                count={item.id === "liked" ? likedCount : 0} />
         ))}
         <button className="nav-item" onClick={onCreate}>
-          <span className="ico" aria-hidden="true">&#43;</span>
+          <span className="ico create" aria-hidden="true"><Plus size={18} strokeWidth={2.4} /></span>
           <span>Create Playlist</span>
         </button>
       </div>
@@ -80,14 +72,12 @@ export default function Sidebar({ route, onGo, playlists, onCreate }) {
         <div className="nav-group nav-scroll">
           <p className="nav-label">Playlists</p>
           {playlists.map((playlist) => (
-            <button
-              key={playlist.id}
-              className={`nav-item ${route.name === "playlist"
-                && route.id === playlist.id ? "active" : ""}`}
-              onClick={() => onGo("playlist", playlist.id)}
-              title={playlist.name}
-            >
-              <span className="ico" aria-hidden="true">&#9834;</span>
+            <button key={playlist.id}
+                    className={`nav-item ${route.name === "playlist" && route.id === playlist.id ? "active" : ""}`}
+                    onClick={() => onGo("playlist", playlist.id)} title={playlist.name}>
+              {playlist.cover_url
+                ? <img className="nav-thumb" src={playlist.cover_url} alt="" />
+                : <span className="ico" aria-hidden="true"><ListMusic size={18} /></span>}
               <span>{playlist.name}</span>
             </button>
           ))}
@@ -100,25 +90,26 @@ export default function Sidebar({ route, onGo, playlists, onCreate }) {
 /* The phone version: five destinations, thumb-reachable. */
 export function TabBar({ route, onGo }) {
   const tabs = [
-    { id: "home",    icon: "\u2302", label: "Home" },
-    { id: "explore", icon: "\u266B", label: "Explore" },
-    { id: "browse",  icon: "\u25A6", label: "Browse" },
-    { id: "ai",      icon: "\u2726", label: "For you" },
-    { id: "library", icon: "\u25A4", label: "Library" },
+    { id: "home",    Icon: Home,       label: "Home" },
+    { id: "explore", Icon: Compass,    label: "Explore" },
+    { id: "browse",  Icon: LayoutGrid, label: "Browse" },
+    { id: "ai",      Icon: Sparkles,   label: "For you" },
+    { id: "library", Icon: Library,    label: "Library" },
   ];
   return (
     <nav className="tabbar" aria-label="Sections">
-      {tabs.map((tab) => (
-        <button
-          key={tab.id}
-          className={route.name === tab.id ? "active" : ""}
-          onClick={() => onGo(tab.id)}
-          aria-current={route.name === tab.id ? "page" : undefined}
-        >
-          <span className="ico" aria-hidden="true">{tab.icon}</span>
-          {tab.label}
-        </button>
-      ))}
+      {tabs.map(({ id, Icon, label }) => {
+        const active = route.name === id || (id === "ai" && route.name === "hobby");
+        return (
+          <button key={id} className={active ? "active" : ""} onClick={() => onGo(id)}
+                  aria-current={active ? "page" : undefined}>
+            <span className="ico" aria-hidden="true">
+              <Icon size={22} strokeWidth={active ? 2.4 : 1.9} />
+            </span>
+            {label}
+          </button>
+        );
+      })}
     </nav>
   );
 }

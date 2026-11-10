@@ -1,4 +1,5 @@
 import { Card, Empty, Section } from "../components/Bits.jsx";
+import { Plus, Sparkles } from "lucide-react";
 import { formatGap, minutesUntil } from "../api.js";
 
 /* AI Recommendations: the feature that is TuneMate rather than a
@@ -22,7 +23,7 @@ export default function Recommendations({ hobbies, playlists, onOpen,
           <h1>AI Recommendations</h1>
         </div>
         <Empty
-          icon="&#10022;"
+          icon={<Sparkles size={34} strokeWidth={1.8} />}
           title="Tell TuneMate about your week"
           action={<button className="btn" onClick={onAddMore}>
             Describe my routine
@@ -48,7 +49,7 @@ export default function Recommendations({ hobbies, playlists, onOpen,
         </p>
         <div className="row" style={{ marginTop: 16 }}>
           <button className="btn" onClick={onAddMore}>
-            &#43; Add more hobbies
+            <Plus size={16} /> Add more hobbies
           </button>
           <button className="btn ghost" onClick={onRegenerate} disabled={busy}>
             {busy ? "Regenerating…" : "Regenerate all"}
@@ -70,7 +71,7 @@ export default function Recommendations({ hobbies, playlists, onOpen,
                 subtitle={`${hobby.mood} · ${
                   hobby.start_time ? `${hobby.start_time} · ` : ""}${
                   formatGap(minutes)}`}
-                icon="&#10022;"
+                icon={<Sparkles size={34} strokeWidth={1.8} />}
                 onOpen={() => playlist && onOpen(playlist.id, hobby)}
               />
             );

@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { ArrowLeft, Link, Music, Plus } from "lucide-react";
 import { api } from "../api.js";
 import TrackList from "../components/TrackList.jsx";
 import { Confirm, Empty, Loading, PlayBar } from "../components/Bits.jsx";
@@ -216,14 +217,14 @@ export default function UserPlaylist({ playlistId, onBack, onChanged,
 
       <div className="row" style={{ paddingTop: 14 }}>
         <button className="btn ghost small" onClick={onBack}>
-          &#8592; Your Library
+          <ArrowLeft size={16} /> Your Library
         </button>
       </div>
 
       <div className="hero">
         {playlist.cover_url
           ? <img className="hero-art" src={playlist.cover_url} alt="" />
-          : <span className="hero-art" aria-hidden="true">&#9835;</span>}
+          : <span className="hero-art" aria-hidden="true"><Music size={64} strokeWidth={1.6} /></span>}
         <div className="hero-meta">
           <p className="eyebrow">Your playlist</p>
           {editing ? (
@@ -271,7 +272,7 @@ export default function UserPlaylist({ playlistId, onBack, onChanged,
             Rename
           </button>
           <button className="btn ghost small" onClick={() => setSharing(true)}>
-            {playlist.share_token ? <>&#128279; Shared</> : "Share"}
+            {playlist.share_token ? <><Link size={16} /> Shared</> : "Share"}
           </button>
           <button className="btn ghost small" onClick={() => setConfirming(true)}>
             Delete
@@ -281,7 +282,7 @@ export default function UserPlaylist({ playlistId, onBack, onChanged,
 
       {playlist.tracks.length === 0 ? (
         <Empty
-          icon="&#43;"
+          icon={<Plus size={34} strokeWidth={1.8} />}
           title="Nothing in here yet"
           action={<button className="btn" onClick={onExplore}>
             Find songs to add

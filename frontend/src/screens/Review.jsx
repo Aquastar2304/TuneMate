@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { ArrowLeft } from "lucide-react";
 import { DAY_CODES, MOODS } from "../api.js";
 
 /* Did we get this right?
@@ -163,7 +164,7 @@ export default function Review({ analysis, rawText, onBack, onConfirm, busy, err
     <>
       <div className="row" style={{ paddingTop: 14 }}>
         <button className="btn ghost small" onClick={onBack}>
-          &#8592; Edit text
+          <ArrowLeft size={16} /> Edit text
         </button>
       </div>
 

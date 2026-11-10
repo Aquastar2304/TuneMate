@@ -56,7 +56,8 @@ def current_user(authorization: str = Header(default="")) -> dict:
 def _user_out(user: dict) -> schemas.UserOut:
     return schemas.UserOut(id=user["id"], email=user["email"],
                            display_name=user["display_name"],
-                           timezone=user["timezone"])
+                           timezone=user["timezone"],
+                           created_at=user.get("created_at"))
 
 
 # ------------------------------------------------------------------ auth
@@ -94,6 +95,16 @@ def login(payload: schemas.LoginRequest) -> schemas.TokenResponse:
 @auth_router.get("/me", response_model=schemas.UserOut)
 def me(user: dict = Depends(current_user)) -> schemas.UserOut:
     return _user_out(user)
+
+
+@auth_router.patch("/me", response_model=schemas.UserOut)
+def update_me(payload: schemas.UserUpdate,
+              user: dict = Depends(current_user)) -> schemas.UserOut:
+    """Change your display name or timezone. Only your own account."""
+    fields = payload.model_dump(exclude_none=True)
+    if fields:
+        db.update_user(user["id"], **fields)
+    return _user_out(dict(db.user_by_id(user["id"])))
 
 
 @auth_router.patch("/push-subscription", status_code=204)

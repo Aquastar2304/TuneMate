@@ -56,6 +56,41 @@ class UserOut(BaseModel):
     email: str
     display_name: str | None = None
     timezone: str
+    # When the account was made, for the profile page.
+    created_at: str | None = None
+
+
+class UserUpdate(BaseModel):
+    """What a listener may change about themselves from the profile page.
+
+    Email and password are deliberately absent: changing those needs a
+    confirmation flow this project does not have.
+    """
+
+    display_name: str | None = Field(default=None, min_length=1, max_length=80)
+    timezone: str | None = Field(default=None, min_length=1, max_length=64)
+
+    @field_validator("display_name")
+    @classmethod
+    def trimmed_name(cls, value: str | None) -> str | None:
+        if value is None:
+            return None
+        value = value.strip()
+        if not value:
+            raise ValueError("display_name cannot be blank")
+        return value
+
+    @field_validator("timezone")
+    @classmethod
+    def real_timezone(cls, value: str | None) -> str | None:
+        if value is None:
+            return None
+        from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
+        try:
+            ZoneInfo(value)
+        except (ZoneInfoNotFoundError, ValueError):
+            raise ValueError(f"unknown timezone: {value}")
+        return value
 
 
 class TokenResponse(BaseModel):

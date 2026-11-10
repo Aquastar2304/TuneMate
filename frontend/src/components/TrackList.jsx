@@ -1,6 +1,8 @@
 import { useRef, useState } from "react";
 import { formatDuration } from "../api.js";
 import { usePlayer } from "../player/PlayerProvider.jsx";
+import { GripVertical, ListPlus, Minus, Play } from "lucide-react";
+import { Equalizer, LikeButton } from "./Motion.jsx";
 
 /* A list of tracks, used by every screen that shows songs.
  *
@@ -37,8 +39,7 @@ export default function TrackList({
   onAddTo = null, onRemove = null, onReorder = null,
   readOnly = false, startIndex = 0,
 }) {
-  const { track: current, playing, playTracks, isLiked, toggleLike } =
-    usePlayer();
+  const { track: current, playing, playTracks } = usePlayer();
   const listRef = useRef(null);
   // {from, to}: the row being held, and the slot it would drop into.
   const [drag, setDrag] = useState(null);
@@ -145,7 +146,6 @@ export default function TrackList({
 
       {shown.map((item, index) => {
         const isCurrent = current && current.id === item.id;
-        const liked = isLiked(item.id);
         const playable = item.playable ?? Boolean(item.audio_url);
         const held = drag && item.id === tracks[drag.from].id;
         // Play from the real list, not the drag preview.
@@ -160,12 +160,13 @@ export default function TrackList({
             role={playable ? "button" : undefined}
             tabIndex={playable ? 0 : undefined}
             aria-label={playable ? `Play ${item.title} by ${item.artist}` : undefined}
+            style={{ "--i": Math.min(index, 14) }}
           >
             <span className="t-index">
               {reorderable ? (
                 <>
                   <span className="t-num">
-                    {isCurrent && playing ? "▶" : startIndex + index + 1}
+                    {isCurrent ? <Equalizer playing={playing} /> : startIndex + index + 1}
                   </span>
                   <button
                     className="grip"
@@ -174,10 +175,10 @@ export default function TrackList({
                     onPointerDown={startDrag(realIndex)}
                     onKeyDown={nudge(realIndex)}
                   >
-                    &#10303;
+                    <GripVertical size={16} />
                   </button>
                 </>
-              ) : (isCurrent && playing ? "▶" : startIndex + index + 1)}
+              ) : (isCurrent ? <Equalizer playing={playing} /> : startIndex + index + 1)}
             </span>
 
             <span className="t-main">
@@ -211,20 +212,10 @@ export default function TrackList({
                   aria-label={`Play ${item.title}`}
                   title="Play"
                 >
-                  &#9654;
+                  <Play size={15} fill="currentColor" />
                 </button>
               )}
-              {!readOnly && (
-                <button
-                  className={`mini ${liked ? "on" : ""}`}
-                  onClick={() => toggleLike(item.id)}
-                  aria-pressed={liked}
-                  aria-label={liked ? `Unlike ${item.title}` : `Like ${item.title}`}
-                  title={liked ? "Remove from Liked Songs" : "Add to Liked Songs"}
-                >
-                  {liked ? "♥" : "♡"}
-                </button>
-              )}
+              {!readOnly && <LikeButton trackId={item.id} title={item.title} />}
               {onAddTo && !readOnly && (
                 <button
                   className="mini only-wide"
@@ -232,7 +223,7 @@ export default function TrackList({
                   aria-label={`Add ${item.title} to a playlist`}
                   title="Add to playlist"
                 >
-                  &#43;
+                  <ListPlus size={18} />
                 </button>
               )}
               {onRemove && (
@@ -242,7 +233,7 @@ export default function TrackList({
                   aria-label={`Remove ${item.title}`}
                   title="Remove from this playlist"
                 >
-                  &#8722;
+                  <Minus size={18} />
                 </button>
               )}
             </span>

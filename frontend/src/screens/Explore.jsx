@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
+import { Search } from "lucide-react";
 import { api } from "../api.js";
 import TrackList from "../components/TrackList.jsx";
 import { Empty, Loading, PlayBar } from "../components/Bits.jsx";
@@ -122,7 +123,7 @@ export default function Explore({ initialQuery = "", initialGenre = null,
       {loading && shown === 0 && <Loading label="Loading the catalogue" />}
 
       {!loading && shown === 0 && (
-        <Empty icon="&#9906;" title="Nothing matched">
+        <Empty icon={<Search size={34} strokeWidth={1.8} />} title="Nothing matched">
           Try a different search, or clear the genre filter.
         </Empty>
       )}

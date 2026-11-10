@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { Link, ListMusic, Music } from "lucide-react";
 import { api } from "../api.js";
 import Player from "../components/Player.jsx";
 import TrackList from "../components/TrackList.jsx";
@@ -55,7 +56,7 @@ export default function SharedPlaylist({ token, signedIn }) {
         <div className="wash" aria-hidden="true" />
         <div className="topbar">
           <a className="brand" href="#/" style={{ padding: 0 }}>
-            <span className="mark" aria-hidden="true">&#9835;</span>
+            <span className="mark" aria-hidden="true"><ListMusic size={17} strokeWidth={2.4} /></span>
             <span>TuneMate</span>
           </a>
           <div className="spacer" />
@@ -67,7 +68,7 @@ export default function SharedPlaylist({ token, signedIn }) {
         <div className="main-inner">
           {problem && (
             <div className="empty" style={{ marginTop: 40 }}>
-              <div className="big" aria-hidden="true">&#128279;</div>
+              <div className="big" aria-hidden="true"><Link size={44} strokeWidth={1.6} /></div>
               <h3 style={{ marginBottom: 8 }}>Link not available</h3>
               <p style={{ color: "var(--dim)" }}>{problem}</p>
             </div>
@@ -80,7 +81,7 @@ export default function SharedPlaylist({ token, signedIn }) {
               <div className="hero">
                 {playlist.cover_url
                   ? <img className="hero-art" src={playlist.cover_url} alt="" />
-                  : <span className="hero-art" aria-hidden="true">&#9835;</span>}
+                  : <span className="hero-art" aria-hidden="true"><Music size={64} strokeWidth={1.6} /></span>}
                 <div className="hero-meta">
                   <p className="eyebrow">Shared playlist</p>
                   <h1>{playlist.name}</h1>

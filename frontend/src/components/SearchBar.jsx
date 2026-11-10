@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from "react";
+import { Search } from "lucide-react";
 import { api } from "../api.js";
 import { usePlayer } from "../player/PlayerProvider.jsx";
 
@@ -47,7 +48,7 @@ export default function SearchBar({ onSubmit, onOpenGenre }) {
   return (
     <div className="search-wrap" ref={boxRef}>
       <form onSubmit={submit} role="search">
-        <span className="glass" aria-hidden="true">&#9906;</span>
+        <span className="glass" aria-hidden="true"><Search size={16} /></span>
         <input
           className="search-input"
           type="search"

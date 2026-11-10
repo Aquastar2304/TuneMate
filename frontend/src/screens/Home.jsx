@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { Heart, Music, Sparkles, X } from "lucide-react";
 import { api, formatGap, minutesUntil } from "../api.js";
 import { Card, Empty, Loading, Section, Tile } from "../components/Bits.jsx";
 import { usePlayer } from "../player/PlayerProvider.jsx";
@@ -61,7 +62,7 @@ export default function Home({ user, hobbies, hobbyPlaylists, myPlaylists,
       {pushState !== "granted" && !hideReminders && "Notification" in window && (
         <div className="notice reminder-card" style={{ marginBottom: 22 }}>
           <button className="mini card-close" onClick={closeReminders}
-                  aria-label="Close" title="Close">&#10005;</button>
+                  aria-label="Close" title="Close"><X size={16} /></button>
           <strong>Turn on reminders</strong>
           <p style={{ color: "var(--muted)", margin: "4px 0 10px" }}>
             TuneMate can nudge you when a hobby window opens.
@@ -136,7 +137,7 @@ export default function Home({ user, hobbies, hobbyPlaylists, myPlaylists,
                   title={playlist ? playlist.name : hobby.activity}
                   subtitle={hobby.mood
                     + (hobby.start_time ? " · " + hobby.start_time : "")}
-                  icon="&#10022;"
+                  icon={<Sparkles size={34} strokeWidth={1.8} />}
                   onOpen={() => playlist
                     && onOpenHobbyPlaylist(playlist.id, hobby)}
                 />
@@ -149,7 +150,7 @@ export default function Home({ user, hobbies, hobbyPlaylists, myPlaylists,
       {hobbies.length === 0 && (
         <Section title="Made for you">
           <Empty
-            icon="&#10022;"
+            icon={<Sparkles size={34} strokeWidth={1.8} />}
             title="No hobby playlists yet"
             action={
               <button className="btn" onClick={onAddMore}>
@@ -216,7 +217,7 @@ export default function Home({ user, hobbies, hobbyPlaylists, myPlaylists,
               <Card
                 title="Liked Songs"
                 subtitle={likedCount + (likedCount === 1 ? " song" : " songs")}
-                icon="&#9829;"
+                icon={<Heart size={34} strokeWidth={1.8} />}
                 onOpen={onLiked}
               />
             )}
@@ -227,7 +228,7 @@ export default function Home({ user, hobbies, hobbyPlaylists, myPlaylists,
                 subtitle={playlist.track_count
                   + (playlist.track_count === 1 ? " song" : " songs")}
                 cover={playlist.cover_url}
-                icon="&#9835;"
+                icon={<Music size={34} strokeWidth={1.8} />}
                 onOpen={() => onOpenPlaylist(playlist.id)}
               />
             ))}

@@ -1,4 +1,5 @@
 import { usePlayer } from "../player/PlayerProvider.jsx";
+import { Play, Shuffle } from "lucide-react";
 
 /* Small shared pieces: section headings, cards, tiles, empty states and
  * the confirm dialog. Kept together because none is big enough to earn
@@ -51,7 +52,7 @@ export function Card({ title, subtitle, cover, icon, onOpen, onPlay,
       {onPlay && (
         <button className="pop" onClick={onPlay} aria-label={playLabel}
                 title={playLabel}>
-          &#9654;
+          <Play size={20} fill="currentColor" />
         </button>
       )}
     </div>
@@ -120,7 +121,7 @@ export function PlayBar({ tracks, context, children }) {
         disabled={!playable.length}
         onClick={() => playTracks(playable, 0, context)}
       >
-        &#9654; Play all
+        <Play size={16} fill="currentColor" /> Play all
       </button>
       <button
         className="btn ghost"
@@ -135,7 +136,7 @@ export function PlayBar({ tracks, context, children }) {
           playTracks(order, 0, context);
         }}
       >
-        &#10802; Shuffle
+        <Shuffle size={16} /> Shuffle
       </button>
       {children}
       {playable.length < tracks.length && (

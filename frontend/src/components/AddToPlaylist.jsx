@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { Plus } from "lucide-react";
 import { api } from "../api.js";
 
 /* Add one track to a playlist, or start a new playlist around it.
@@ -88,7 +89,7 @@ export default function AddToPlaylist({ track, onClose, onChanged }) {
                       </span>
                     </span>
                     <span aria-hidden="true" style={{ color: "var(--accent)" }}>
-                      &#43;
+                      <Plus size={16} />
                     </span>
                   </button>
                 ))}
@@ -100,7 +101,7 @@ export default function AddToPlaylist({ track, onClose, onChanged }) {
               </div>
               <button className="btn ghost small"
                       onClick={() => setCreating(true)}>
-                &#43; New playlist
+                <Plus size={16} /> New playlist
               </button>
             </>
           )}

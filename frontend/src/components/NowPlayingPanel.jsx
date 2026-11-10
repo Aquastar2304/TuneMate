@@ -1,5 +1,7 @@
 import { formatDuration } from "../api.js";
+import { Music, X } from "lucide-react";
 import { usePlayer } from "../player/PlayerProvider.jsx";
+import { LikeButton } from "./Motion.jsx";
 
 /* The optional right-hand column on wide screens.
  *
@@ -22,23 +24,21 @@ export default function NowPlayingPanel({ onClose }) {
         <h3 style={{ flex: 1 }}>Now playing</h3>
         <button className="mini" onClick={onClose}
                 aria-label="Hide the now playing panel" title="Hide panel">
-          &#10005;
+          <X size={16} />
         </button>
       </div>
 
       {track.cover_url
         ? <img className="big-art" src={track.cover_url}
                alt={`${track.title} cover art`} />
-        : <span className="big-art" aria-hidden="true">&#9834;</span>}
+        : <span className="big-art" aria-hidden="true"><Music size={16} /></span>}
 
       <h2 style={{ fontSize: 19, marginBottom: 4 }}>{track.title}</h2>
       <p style={{ color: "var(--muted)", marginBottom: 14 }}>{track.artist}</p>
 
       <div className="row" style={{ marginBottom: 18 }}>
-        <button className={`btn ghost small ${liked ? "" : ""}`}
-                onClick={() => toggleLike(track.id)}>
-          {liked ? "\u2665 Liked" : "\u2661 Like"}
-        </button>
+        <LikeButton trackId={track.id} title={track.title} size={22} className="mini big" />
+        <span style={{ color: "var(--muted)", fontSize: 13 }}>{liked ? "In Liked Songs" : "Add to Liked Songs"}</span>
       </div>
 
       <div className="fact">

@@ -1,4 +1,5 @@
 import { Card, Empty, Section } from "../components/Bits.jsx";
+import { Heart, Music, Plus } from "lucide-react";
 import { usePlayer } from "../player/PlayerProvider.jsx";
 
 /* Your Library: the playlists the listener made, plus Liked Songs.
@@ -23,7 +24,7 @@ export default function Library({ playlists, onOpen, onCreate, onLiked,
           <Card
             title="Liked Songs"
             subtitle={`${likedCount} ${likedCount === 1 ? "song" : "songs"}`}
-            icon="&#9829;"
+            icon={<Heart size={34} strokeWidth={1.8} />}
             onOpen={onLiked}
           />
           {playlists.map((playlist) => (
@@ -33,7 +34,7 @@ export default function Library({ playlists, onOpen, onCreate, onLiked,
               subtitle={`${playlist.track_count} ${
                 playlist.track_count === 1 ? "song" : "songs"}`}
               cover={playlist.cover_url}
-              icon="&#9835;"
+              icon={<Music size={34} strokeWidth={1.8} />}
               onOpen={() => onOpen(playlist.id)}
             />
           ))}
@@ -42,7 +43,7 @@ export default function Library({ playlists, onOpen, onCreate, onLiked,
 
       {playlists.length === 0 && (
         <Empty
-          icon="&#43;"
+          icon={<Plus size={34} strokeWidth={1.8} />}
           title="No playlists of your own yet"
           action={
             <div className="row" style={{ justifyContent: "center" }}>

@@ -1,4 +1,5 @@
 import { useEffect, useState } from "react";
+import { Heart } from "lucide-react";
 import { api } from "../api.js";
 import TrackList from "../components/TrackList.jsx";
 import { Empty, Loading, PlayBar } from "../components/Bits.jsx";
@@ -28,7 +29,7 @@ export default function LikedSongs({ onAddTo, onExplore }) {
         <span className="hero-art" aria-hidden="true"
               style={{ background:
                 "linear-gradient(145deg, #8b5cf6, #c084fc)" }}>
-          &#9829;
+          <Heart size={64} strokeWidth={1.6} fill="currentColor" />
         </span>
         <div className="hero-meta">
           <p className="eyebrow">Playlist</p>
@@ -45,7 +46,7 @@ export default function LikedSongs({ onAddTo, onExplore }) {
 
       {tracks && tracks.length === 0 && !problem && (
         <Empty
-          icon="&#9825;"
+          icon={<Heart size={34} strokeWidth={1.8} />}
           title="Songs you like will live here"
           action={<button className="btn" onClick={onExplore}>
             Explore music

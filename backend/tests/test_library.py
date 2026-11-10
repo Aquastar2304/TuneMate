@@ -498,3 +498,38 @@ def test_the_shared_router_has_no_write_routes():
     methods = {m for route in shared_router.routes for m in route.methods}
     assert methods <= {"GET", "HEAD"}
 
+
+# ============================================================= profile
+def test_me_reports_when_the_account_was_made(client, auth):
+    body = client.get(f"{API}/auth/me", headers=auth).json()
+    assert body["created_at"] and len(body["created_at"]) >= 10
+
+
+def test_a_listener_can_rename_themselves(client, auth):
+    body = client.patch(f"{API}/auth/me", headers=auth,
+                        json={"display_name": "  New Name  "}).json()
+    assert body["display_name"] == "New Name"
+    assert client.get(f"{API}/auth/me", headers=auth).json()["display_name"] == "New Name"
+
+
+def test_a_blank_name_or_unknown_timezone_is_refused(client, auth):
+    assert client.patch(f"{API}/auth/me", headers=auth,
+                        json={"display_name": "   "}).status_code == 422
+    assert client.patch(f"{API}/auth/me", headers=auth,
+                        json={"timezone": "Mars/Olympus"}).status_code == 422
+    good = client.patch(f"{API}/auth/me", headers=auth,
+                        json={"timezone": "Europe/London"})
+    assert good.status_code == 200 and good.json()["timezone"] == "Europe/London"
+
+
+def test_email_cannot_be_changed_through_the_profile(client, auth):
+    before = client.get(f"{API}/auth/me", headers=auth).json()["email"]
+    client.patch(f"{API}/auth/me", headers=auth,
+                 json={"email": "hijack@tunemate.dev"})
+    assert client.get(f"{API}/auth/me", headers=auth).json()["email"] == before
+
+
+def test_renaming_needs_a_token(client):
+    assert client.patch(f"{API}/auth/me",
+                        json={"display_name": "x"}).status_code == 401
+

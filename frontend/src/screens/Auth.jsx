@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { ListMusic } from "lucide-react";
 import { browserTimezone } from "../api.js";
 
 /* Sign in or create an account. One card on a violet wash. */
@@ -23,7 +24,7 @@ export default function Auth({ busy, error, onSubmit }) {
     <div className="auth-page">
       <div className="auth-card">
         <div className="brand">
-          <span className="mark" aria-hidden="true">&#9835;</span>
+          <span className="mark" aria-hidden="true"><ListMusic size={17} strokeWidth={2.4} /></span>
           <span>TuneMate</span>
         </div>
         <h2 style={{ textAlign: "center" }}>
