@@ -47,10 +47,6 @@ export default function Home({ user, hobbies, hobbyPlaylists, myPlaylists,
     <>
       <div className="page-head">
         <h1>{greeting() + name}</h1>
-        <p className="lede">
-          Two ways in: explore the whole catalogue, or open the playlists
-          TuneMate built from your own routine.
-        </p>
       </div>
 
       {pushState !== "granted" && "Notification" in window && (

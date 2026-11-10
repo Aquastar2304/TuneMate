@@ -62,12 +62,6 @@ export default function Browse({ onOpenGenre, onOpenMood }) {
       <div className="page-head">
         <p className="eyebrow">Browse</p>
         <h1>Categories</h1>
-        <p className="lede">
-          Pick a mood, an activity or a genre. Moods and activities are
-          scored from each song by the same engine that builds your hobby
-          playlists, so they work even though the catalogue carries no
-          mood tags.
-        </p>
       </div>
 
       <Section title="Moods">

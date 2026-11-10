@@ -67,11 +67,6 @@ export default function Explore({ initialQuery = "", initialGenre = null,
       <div className="page-head">
         <p className="eyebrow">Explore</p>
         <h1>All music</h1>
-        <p className="lede">
-          The whole TuneMate catalogue: {total.toLocaleString()} matching
-          {" "}{total === 1 ? "track" : "tracks"}. Search it, sort it, and
-          build your own playlists from it.
-        </p>
       </div>
 
       {/* ------------------------------------------------- filtering */}

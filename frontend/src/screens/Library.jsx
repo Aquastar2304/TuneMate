@@ -16,11 +16,6 @@ export default function Library({ playlists, onOpen, onCreate, onLiked,
       <div className="page-head">
         <p className="eyebrow">Library</p>
         <h1>Your library</h1>
-        <p className="lede">
-          Playlists you built yourself. Your hobby playlists are kept
-          separately, under AI Recommendations, because those are rebuilt
-          whenever your routine changes.
-        </p>
       </div>
 
       <Section title="Saved">
