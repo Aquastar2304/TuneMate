@@ -1,0 +1,188 @@
+-- TuneMate schema, Postgres dialect.
+--
+-- The same tables as schema.sql, for hosts whose disk does not survive a
+-- restart. The free Render tier is one: its filesystem is wiped every time
+-- the service redeploys or wakes from sleep, so a SQLite file there loses
+-- every account. Pointing DATABASE_URL at a hosted Postgres keeps them.
+--
+-- Deliberate choices, so app/db.py needs no per-dialect queries:
+--   * timestamps stay TEXT in "YYYY-MM-DD HH:MM:SS" UTC, exactly the
+--     string that datetime('now') produces in SQLite, so every parser and
+--     every ORDER BY behaves the same on both;
+--   * REAL becomes DOUBLE PRECISION, because REAL is 8 bytes in SQLite
+--     but only 4 in Postgres;
+--   * flags stay INTEGER 0/1, as the code already reads them.
+
+-- ---------------------------------------------------------------- users
+CREATE TABLE IF NOT EXISTS users (
+    id                SERIAL PRIMARY KEY,
+    email             TEXT    NOT NULL UNIQUE,
+    password_hash     TEXT    NOT NULL,
+    display_name      TEXT,
+    timezone          TEXT    NOT NULL DEFAULT 'Asia/Kolkata',
+    push_subscription TEXT,
+    quiet_hours       TEXT    DEFAULT '{"start":"23:30","end":"06:00"}',
+    raw_hobby_text    TEXT,
+    created_at        TEXT    NOT NULL
+        DEFAULT to_char(now() AT TIME ZONE 'UTC', 'YYYY-MM-DD HH24:MI:SS')
+);
+
+-- -------------------------------------------------------------- hobbies
+CREATE TABLE IF NOT EXISTS hobbies (
+    id               SERIAL PRIMARY KEY,
+    user_id          INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    activity         TEXT    NOT NULL,
+    mood             TEXT    NOT NULL,
+    confidence       DOUBLE PRECISION,
+    days             TEXT    NOT NULL DEFAULT '["DAILY"]',
+    start_time       TEXT,
+    end_time         TEXT,
+    target_vector    TEXT    NOT NULL,
+    notifications_on INTEGER NOT NULL DEFAULT 1,
+    user_confirmed   INTEGER NOT NULL DEFAULT 0,
+    source_sentence  TEXT,
+    created_at       TEXT    NOT NULL
+        DEFAULT to_char(now() AT TIME ZONE 'UTC', 'YYYY-MM-DD HH24:MI:SS')
+);
+CREATE INDEX IF NOT EXISTS idx_hobbies_user ON hobbies(user_id);
+
+-- --------------------------------------------------------------- tracks
+CREATE TABLE IF NOT EXISTS tracks (
+    id               SERIAL PRIMARY KEY,
+    source           TEXT    NOT NULL DEFAULT 'kaggle',
+    source_id        TEXT,
+    title            TEXT    NOT NULL,
+    artist           TEXT    NOT NULL,
+    genre            TEXT,
+    duration_ms      INTEGER,
+    tempo_n          DOUBLE PRECISION NOT NULL,
+    energy           DOUBLE PRECISION NOT NULL,
+    valence          DOUBLE PRECISION NOT NULL,
+    danceability     DOUBLE PRECISION NOT NULL,
+    acousticness     DOUBLE PRECISION NOT NULL,
+    instrumentalness DOUBLE PRECISION NOT NULL,
+    audio_url        TEXT,
+    cover_url        TEXT,
+    created_at       TEXT    NOT NULL
+        DEFAULT to_char(now() AT TIME ZONE 'UTC', 'YYYY-MM-DD HH24:MI:SS'),
+    UNIQUE (source, source_id)
+);
+CREATE INDEX IF NOT EXISTS idx_tracks_artist ON tracks(artist);
+CREATE INDEX IF NOT EXISTS idx_tracks_genre  ON tracks(genre);
+
+-- ------------------------------------------------------------ playlists
+CREATE TABLE IF NOT EXISTS playlists (
+    id           SERIAL PRIMARY KEY,
+    user_id      INTEGER NOT NULL REFERENCES users(id)   ON DELETE CASCADE,
+    hobby_id     INTEGER NOT NULL REFERENCES hobbies(id) ON DELETE CASCADE,
+    name         TEXT    NOT NULL,
+    track_ids    TEXT    NOT NULL DEFAULT '[]',
+    generated_at TEXT    NOT NULL
+        DEFAULT to_char(now() AT TIME ZONE 'UTC', 'YYYY-MM-DD HH24:MI:SS')
+);
+CREATE INDEX IF NOT EXISTS idx_playlists_user  ON playlists(user_id);
+CREATE INDEX IF NOT EXISTS idx_playlists_hobby ON playlists(hobby_id);
+
+-- ------------------------------------------------------------- feedback
+CREATE TABLE IF NOT EXISTS feedback (
+    id          SERIAL PRIMARY KEY,
+    user_id     INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    hobby_id    INTEGER REFERENCES hobbies(id) ON DELETE SET NULL,
+    track_id    INTEGER REFERENCES tracks(id)  ON DELETE SET NULL,
+    event       TEXT    NOT NULL
+                CHECK (event IN ('like','dislike','skip','complete')),
+    position_ms INTEGER,
+    created_at  TEXT    NOT NULL
+        DEFAULT to_char(now() AT TIME ZONE 'UTC', 'YYYY-MM-DD HH24:MI:SS')
+);
+CREATE INDEX IF NOT EXISTS idx_feedback_user_time
+    ON feedback(user_id, created_at);
+
+-- ----------------------------------------------------- notification_log
+CREATE TABLE IF NOT EXISTS notification_log (
+    id                 SERIAL PRIMARY KEY,
+    user_id            INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    hobby_id           INTEGER REFERENCES hobbies(id) ON DELETE SET NULL,
+    sent_at            TEXT    NOT NULL
+        DEFAULT to_char(now() AT TIME ZONE 'UTC', 'YYYY-MM-DD HH24:MI:SS'),
+    status             TEXT    NOT NULL
+                       CHECK (status IN ('sent','suppressed','failed')),
+    suppression_reason TEXT,
+    response           TEXT
+                       CHECK (response IN ('accepted','dismissed','ignored'))
+);
+CREATE INDEX IF NOT EXISTS idx_notiflog_user ON notification_log(user_id);
+
+-- -------------------------------------------------------- mood_profiles
+CREATE TABLE IF NOT EXISTS mood_profiles (
+    mood             TEXT PRIMARY KEY,
+    tempo_n          DOUBLE PRECISION NOT NULL,
+    energy           DOUBLE PRECISION NOT NULL,
+    valence          DOUBLE PRECISION NOT NULL,
+    danceability     DOUBLE PRECISION NOT NULL,
+    acousticness     DOUBLE PRECISION NOT NULL,
+    instrumentalness DOUBLE PRECISION NOT NULL
+);
+
+INSERT INTO mood_profiles VALUES
+    ('energetic',     0.60, 0.85, 0.70, 0.75, 0.10, 0.10),
+    ('focus',         0.35, 0.30, 0.45, 0.30, 0.50, 0.85),
+    ('calm',          0.30, 0.25, 0.45, 0.30, 0.70, 0.40),
+    ('calm-creative', 0.38, 0.35, 0.55, 0.35, 0.60, 0.60),
+    ('uplifting',     0.50, 0.70, 0.85, 0.70, 0.20, 0.10),
+    ('melancholic',   0.32, 0.30, 0.18, 0.30, 0.55, 0.25),
+    ('neutral',       0.45, 0.50, 0.50, 0.50, 0.40, 0.30)
+ON CONFLICT (mood) DO UPDATE SET
+    tempo_n = EXCLUDED.tempo_n, energy = EXCLUDED.energy,
+    valence = EXCLUDED.valence, danceability = EXCLUDED.danceability,
+    acousticness = EXCLUDED.acousticness,
+    instrumentalness = EXCLUDED.instrumentalness;
+
+-- ---------------------------------------------------------- liked songs
+CREATE TABLE IF NOT EXISTS liked_songs (
+    user_id    INTEGER NOT NULL REFERENCES users(id)  ON DELETE CASCADE,
+    track_id   INTEGER NOT NULL REFERENCES tracks(id) ON DELETE CASCADE,
+    created_at TEXT    NOT NULL
+        DEFAULT to_char(now() AT TIME ZONE 'UTC', 'YYYY-MM-DD HH24:MI:SS'),
+    PRIMARY KEY (user_id, track_id)
+);
+CREATE INDEX IF NOT EXISTS idx_liked_user_time
+    ON liked_songs(user_id, created_at DESC);
+
+-- ------------------------------------------------------- user playlists
+CREATE TABLE IF NOT EXISTS user_playlists (
+    id          SERIAL PRIMARY KEY,
+    user_id     INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    name        TEXT    NOT NULL,
+    description TEXT,
+    cover_url   TEXT,
+    created_at  TEXT    NOT NULL
+        DEFAULT to_char(now() AT TIME ZONE 'UTC', 'YYYY-MM-DD HH24:MI:SS'),
+    updated_at  TEXT    NOT NULL
+        DEFAULT to_char(now() AT TIME ZONE 'UTC', 'YYYY-MM-DD HH24:MI:SS')
+);
+CREATE INDEX IF NOT EXISTS idx_user_playlists_user
+    ON user_playlists(user_id, updated_at DESC);
+
+CREATE TABLE IF NOT EXISTS user_playlist_tracks (
+    playlist_id INTEGER NOT NULL
+                REFERENCES user_playlists(id) ON DELETE CASCADE,
+    track_id    INTEGER NOT NULL REFERENCES tracks(id) ON DELETE CASCADE,
+    position    INTEGER NOT NULL,
+    added_at    TEXT    NOT NULL
+        DEFAULT to_char(now() AT TIME ZONE 'UTC', 'YYYY-MM-DD HH24:MI:SS'),
+    PRIMARY KEY (playlist_id, track_id)
+);
+CREATE INDEX IF NOT EXISTS idx_uptracks_order
+    ON user_playlist_tracks(playlist_id, position);
+
+-- ------------------------------------------------------ recently played
+CREATE TABLE IF NOT EXISTS recently_played (
+    id        SERIAL PRIMARY KEY,
+    user_id   INTEGER NOT NULL REFERENCES users(id)  ON DELETE CASCADE,
+    track_id  INTEGER NOT NULL REFERENCES tracks(id) ON DELETE CASCADE,
+    played_at TEXT    NOT NULL
+        DEFAULT to_char(now() AT TIME ZONE 'UTC', 'YYYY-MM-DD HH24:MI:SS')
+);
+CREATE INDEX IF NOT EXISTS idx_recent_user_time
+    ON recently_played(user_id, played_at DESC);

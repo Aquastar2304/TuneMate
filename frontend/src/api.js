@@ -3,8 +3,15 @@
 // Section 9 gives every error the same shape, so there is exactly one
 // place here that unpacks it and exactly one error type to catch.
 
-const BASE = (import.meta.env.VITE_API_BASE || "") + "/api/v1";
+const ROOT = import.meta.env.VITE_API_BASE || "";
+const BASE = ROOT + "/api/v1";
 const TOKEN_KEY = "tunemate.token";
+
+// Error codes that mean the stored token is no use any more. The client
+// signs out cleanly on these instead of showing a raw error.
+export const SESSION_ENDED = new Set([
+  "USER_NOT_FOUND", "INVALID_TOKEN", "TOKEN_EXPIRED", "NOT_AUTHENTICATED",
+]);
 
 export class ApiError extends Error {
   constructor(code, message, status) {
@@ -20,7 +27,44 @@ export const token = {
   clear: () => localStorage.removeItem(TOKEN_KEY),
 };
 
-async function request(path, { method = "GET", body, timeout = 20000 } = {}) {
+/* Wait for a sleeping backend to wake.
+ *
+ * The free hosting tier stops the API after about fifteen minutes with no
+ * traffic. The next request is held while a fresh container boots and
+ * loads two language models, which takes well over the 20 seconds a
+ * normal request allows - so the very first call of a visit used to fail
+ * with "That took longer than usual" even though nothing was wrong.
+ *
+ * This polls /health, which needs no token, until it answers. If the
+ * server is warm it returns in under a second and the listener never sees
+ * a thing; if it is cold, onWaiting fires so the interface can say so.
+ */
+export async function waitForServer({ onWaiting, maxMs = 150000 } = {}) {
+  const began = Date.now();
+  // Only announce the wait if it is actually noticeable.
+  const notice = setTimeout(() => onWaiting && onWaiting(), 1500);
+  try {
+    while (Date.now() - began < maxMs) {
+      const controller = new AbortController();
+      const timer = setTimeout(() => controller.abort(), 70000);
+      try {
+        const response = await fetch(ROOT + "/health", {
+          signal: controller.signal, cache: "no-store",
+        });
+        clearTimeout(timer);
+        if (response.ok) return true;
+      } catch {
+        clearTimeout(timer);
+      }
+      await new Promise((resolve) => setTimeout(resolve, 2500));
+    }
+    return false;
+  } finally {
+    clearTimeout(notice);
+  }
+}
+
+async function request(path, { method = "GET", body, timeout = 30000 } = {}) {
   // Never an infinite spinner: the request aborts and screen 1 offers a
   // retry instead (section 10, empty and error states).
   const controller = new AbortController();
@@ -61,8 +105,11 @@ async function request(path, { method = "GET", body, timeout = 20000 } = {}) {
 }
 
 export const api = {
-  register: (body) => request("/auth/register", { method: "POST", body }),
-  login: (body) => request("/auth/login", { method: "POST", body }),
+  // Often the first call of a visit, so they get room for a cold start.
+  register: (body) =>
+    request("/auth/register", { method: "POST", body, timeout: 70000 }),
+  login: (body) =>
+    request("/auth/login", { method: "POST", body, timeout: 70000 }),
   me: () => request("/auth/me"),
 
   analyze: (text) =>

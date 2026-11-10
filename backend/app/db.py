@@ -5,14 +5,19 @@ SQLite for MongoDB or Postgres at deployment stays a one-file change
 (section 8 of the documentation).
 """
 
+import atexit
+import functools
 import json
+import re
 import sqlite3
+import threading
 from pathlib import Path
 from typing import Any, Iterable, Sequence
 
 from . import config
 
 SCHEMA_FILE = Path(__file__).resolve().parent / "schema.sql"
+POSTGRES_SCHEMA_FILE = Path(__file__).resolve().parent / "schema_postgres.sql"
 
 FEATURE_COLUMNS = (
     "tempo_n",
@@ -24,20 +29,185 @@ FEATURE_COLUMNS = (
 )
 
 
-def connect() -> sqlite3.Connection:
+# ====================================================================
+# Two storage engines, one dialect of SQL
+# ====================================================================
+# Every statement in this module is written once, in SQLite. That is what
+# runs locally and in the tests. On a host whose disk is wiped on restart
+# - the free Render tier wipes it on every redeploy and every wake from
+# sleep, which is what made accounts disappear - DATABASE_URL points at a
+# hosted Postgres instead, and each statement is translated here, at the
+# one place every query passes through, on its way to the server.
+#
+# The translation is small because the schema was chosen to need little:
+# timestamps are the same TEXT format on both engines, and nothing in this
+# module uses a SQLite feature without a direct Postgres equivalent.
+
+def is_postgres() -> bool:
+    return config.DATABASE_URL.startswith(("postgres://", "postgresql://"))
+
+
+_NOW_SQLITE = "datetime('now')"
+_NOW_POSTGRES = "to_char(now() AT TIME ZONE 'UTC', 'YYYY-MM-DD HH24:MI:SS')"
+
+# Tables with an integer id that an INSERT can hand back as lastrowid.
+_TABLES_WITH_ID = frozenset({
+    "users", "hobbies", "tracks", "playlists", "feedback",
+    "notification_log", "user_playlists", "recently_played",
+})
+
+_INSERT = re.compile(r"^\s*INSERT\s+(OR\s+IGNORE\s+)?INTO\s+(\w+)", re.I)
+_NOCASE = re.compile(r"(\w+)\s+COLLATE\s+NOCASE", re.I)
+_LIKE = re.compile(r"\bLIKE\b")
+
+
+@functools.lru_cache(maxsize=512)
+def to_postgres(sql: str) -> tuple[str, bool]:
+    """Translate one SQLite statement. Returns (sql, reports_new_id).
+
+    Cached, because the same few dozen statements run over and over.
+    """
+    out = sql.replace(_NOW_SQLITE, _NOW_POSTGRES)
+    out = _NOCASE.sub(r"LOWER(\1)", out)
+    # LIKE ignores ASCII case in SQLite and respects it in Postgres.
+    out = _LIKE.sub("ILIKE", out)
+    out = out.replace("?", "%s")
+
+    reports_id = False
+    match = _INSERT.match(out)
+    if match:
+        or_ignore, table = match.group(1), match.group(2)
+        body = out.rstrip().rstrip(";")
+        if or_ignore:
+            body = _INSERT.sub(f"INSERT INTO {table}", body, count=1)
+            body += " ON CONFLICT DO NOTHING"
+        if table.lower() in _TABLES_WITH_ID:
+            body += " RETURNING id"
+            reports_id = True
+        out = body
+    return out, reports_id
+
+
+class _PostgresCursor:
+    """The few cursor attributes this module reads, sqlite3-shaped."""
+
+    def __init__(self, cursor, lastrowid=None):
+        self._cursor = cursor
+        self.lastrowid = lastrowid
+        self.rowcount = cursor.rowcount
+
+    def fetchall(self):
+        return self._cursor.fetchall() if self._cursor.description else []
+
+    def fetchone(self):
+        return self._cursor.fetchone() if self._cursor.description else None
+
+
+class _PostgresConnection:
+    """A pooled psycopg connection that accepts SQLite-dialect SQL."""
+
+    def __init__(self, raw, pool):
+        self._raw = raw
+        self._pool = pool
+
+    def execute(self, sql: str, params: Sequence[Any] = ()):
+        translated, reports_id = to_postgres(sql)
+        cursor = self._raw.cursor()
+        cursor.execute(translated, tuple(params))
+        new_id = None
+        if reports_id:
+            row = cursor.fetchone()          # absent when ON CONFLICT skipped
+            new_id = row["id"] if row else None
+        return _PostgresCursor(cursor, new_id)
+
+    def executemany(self, sql: str, rows: Iterable[Sequence[Any]]):
+        translated, reports_id = to_postgres(sql)
+        if reports_id:                       # no per-row ids from a batch
+            translated = translated[: -len(" RETURNING id")]
+        cursor = self._raw.cursor()
+        cursor.executemany(translated, [tuple(r) for r in rows])
+        return _PostgresCursor(cursor)
+
+    def executescript(self, script: str) -> None:
+        self._raw.execute(script)
+
+    def commit(self) -> None:
+        self._raw.commit()
+
+    def rollback(self) -> None:
+        self._raw.rollback()
+
+    def close(self) -> None:
+        """Hand the connection back to the pool, never actually close it."""
+        if self._raw is None:
+            return
+        try:
+            # A read leaves a transaction open; end it so the pool gets a
+            # clean connection back.
+            self._raw.rollback()
+        finally:
+            self._pool.putconn(self._raw)
+            self._raw = None
+
+
+_POOL = None
+_POOL_LOCK = threading.Lock()
+
+
+def _postgres_pool():
+    """One pool per process, opened on first use.
+
+    A hosted Postgres is a network hop away, so a fresh TLS connection per
+    query would cost more than the query. `check` revalidates a pooled
+    connection before handing it out, because a serverless Postgres drops
+    idle ones while it sleeps.
+    """
+    global _POOL
+    with _POOL_LOCK:
+        if _POOL is None:
+            from psycopg.rows import dict_row
+            from psycopg_pool import ConnectionPool
+
+            _POOL = ConnectionPool(
+                config.DATABASE_URL,
+                min_size=1, max_size=8,
+                kwargs={"row_factory": dict_row},
+                check=ConnectionPool.check_connection,
+                open=True,
+            )
+            # Without this the pool worker threads outlive the process.
+            atexit.register(close_pool)
+        return _POOL
+
+
+def close_pool() -> None:
+    """Close the Postgres pool, if one was opened. Safe to call twice."""
+    global _POOL
+    with _POOL_LOCK:
+        if _POOL is not None:
+            _POOL.close()
+            _POOL = None
+
+
+def connect():
     """Open a connection with row access by name and foreign keys enforced."""
+    if is_postgres():
+        pool = _postgres_pool()
+        return _PostgresConnection(pool.getconn(), pool)
+
     conn = sqlite3.connect(config.sqlite_path())
     conn.row_factory = sqlite3.Row
     conn.execute("PRAGMA foreign_keys = ON")
     return conn
 
 
-def init_db(conn: sqlite3.Connection | None = None) -> None:
+def init_db(conn=None) -> None:
     """Create every table and seed the mood profiles. Safe to re-run."""
     own = conn is None
     conn = conn or connect()
+    schema = POSTGRES_SCHEMA_FILE if is_postgres() else SCHEMA_FILE
     try:
-        conn.executescript(SCHEMA_FILE.read_text(encoding="utf-8"))
+        conn.executescript(schema.read_text(encoding="utf-8"))
         conn.commit()
     finally:
         if own:
@@ -357,10 +527,12 @@ def genres_with_counts(playable_only: bool = True,
     """
     where = f" WHERE {PLAYABLE_SQL}" if playable_only else ""
     joiner = " AND" if where else " WHERE"
+    # MIN(genre) and HAVING COUNT(*) rather than a bare genre and HAVING n:
+    # Postgres rejects both of those, and this form is valid on either.
     return query(
-        f"SELECT genre, COUNT(*) AS n FROM tracks{where}"
+        f"SELECT MIN(genre) AS genre, COUNT(*) AS n FROM tracks{where}"
         f"{joiner} genre IS NOT NULL AND genre <> '' "
-        "GROUP BY LOWER(genre) HAVING n >= ? ORDER BY n DESC, genre",
+        "GROUP BY LOWER(genre) HAVING COUNT(*) >= ? ORDER BY n DESC, genre",
         (minimum,))
 
 

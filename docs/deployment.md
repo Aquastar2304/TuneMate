@@ -82,9 +82,51 @@ cold start invalidates every token already issued and the client starts
 getting 401s on requests that worked minutes earlier. `/health` reports
 `jwt_secret_set` so you can check without reading the logs.
 
-The database is ephemeral on a free tier regardless, so registered accounts
-do not survive a redeploy. For a demo that must keep its accounts, attach a
-persistent disk and point `DATABASE_URL` at it, or move to hosted Postgres.
+### Keep accounts across restarts: a hosted Postgres
+
+The free Render disk is wiped on **every redeploy and every wake from
+sleep** (the service sleeps after about 15 minutes with no traffic). With
+the default SQLite file, that deletes every account, hobby, playlist and
+like. The symptom is exactly this: a returning visitor gets token errors,
+cannot sign in, and has to register again.
+
+The fix is to keep the data outside the container. `app/db.py` speaks
+Postgres whenever `DATABASE_URL` is a Postgres URL; nothing else changes,
+and the full test suite passes on both engines.
+
+1. Create a free database at [neon.tech](https://neon.tech). No card is
+   needed and the free tier does not expire.
+2. Copy its connection string. It looks like
+   `postgresql://USER:PASSWORD@HOST.neon.tech/neondb?sslmode=require`.
+3. **Deploy this code first.** Older code only understands SQLite and will
+   refuse to start if handed a Postgres URL.
+4. In Render, open the service, then **Environment**, and set
+   `DATABASE_URL` to that string. Saving redeploys the service.
+5. On first boot the API creates the tables and loads the 4,764-track
+   catalogue into Postgres. Later boots skip that and start faster.
+
+Check it with `curl https://your-api.onrender.com/health`: `tracks` should
+be 4764. Register once more (the old SQLite accounts are gone for good),
+then redeploy or wait for the service to sleep, and sign in again with the
+same account. It will still be there.
+
+Run the suite against Postgres locally with a throwaway server:
+
+```bash
+docker run -d --name tunemate-pg -e POSTGRES_PASSWORD=test -p 55432:5432 postgres:16-alpine
+TUNEMATE_TEST_POSTGRES_URL=postgresql://postgres:test@localhost:55432/postgres pytest -q
+```
+
+The test run drops that database's schema, so `conftest.py` refuses any
+host other than localhost.
+
+### The first visit after a quiet spell
+
+A sleeping service takes up to a minute to answer, because the container
+starts and loads two language models. The client now waits for `/health`
+before doing anything and shows "Waking up the server" meanwhile, instead
+of timing out. To avoid the wait altogether, point a free uptime monitor
+(cron-job.org or UptimeRobot) at `/health` every 10 minutes.
 
 ## 4. Deploy the client
 

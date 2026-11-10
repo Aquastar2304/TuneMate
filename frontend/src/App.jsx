@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useState } from "react";
-import { api, token } from "./api.js";
+import { SESSION_ENDED, api, token, waitForServer } from "./api.js";
 
 import { PlayerProvider, usePlayer } from "./player/PlayerProvider.jsx";
 import Sidebar, { TabBar } from "./components/Sidebar.jsx";
@@ -119,7 +119,12 @@ function Workspace({ onSignOut }) {
         setUser(me);
         await Promise.all([reloadLibrary(), refreshLikes()]);
       } catch (error) {
-        if (error.status === 401) { onSignOut(); return; }
+        // A token for an account the server no longer has is not an
+        // error the listener can act on, so end the session and say why.
+        if (error.status === 401 || SESSION_ENDED.has(error.code)) {
+          onSignOut("Your session ended. Please sign in again.");
+          return;
+        }
         setProblem(error.message);
       } finally {
         if (!cancelled) setLoaded(true);
@@ -386,15 +391,53 @@ function Workspace({ onSignOut }) {
   );
 }
 
+/* -------------------------------------------------- waking screen */
+function Waking({ slow }) {
+  return (
+    <div className="auth-page">
+      <div className="auth-card" style={{ textAlign: "center" }}>
+        <div className="brand">
+          <span className="mark" aria-hidden="true">&#9835;</span>
+          <span>TuneMate</span>
+        </div>
+        <div className="spinner" style={{ margin: "8px auto 18px" }} />
+        <h2 style={{ fontSize: 18 }}>
+          {slow ? "Waking up the server" : "Connecting"}
+        </h2>
+        {slow && (
+          <p style={{ color: "var(--muted)", fontSize: 13.5, marginTop: 10 }}>
+            TuneMate's server sleeps when nobody is using it. Starting it
+            again and loading the language models takes up to a minute.
+            This only happens on the first visit after a quiet spell.
+          </p>
+        )}
+      </div>
+    </div>
+  );
+}
+
 /* ---------------------------------------------------------- root */
 export default function App() {
   const [signedIn, setSignedIn] = useState(Boolean(token.get()));
   const [busy, setBusy] = useState(false);
   const [error, setError] = useState(null);
+  // "checking" -> "waking" (only if slow) -> "ready" | "down"
+  const [server, setServer] = useState("checking");
 
-  const signOut = useCallback(() => {
+  // Nothing talks to the API until it answers /health, so a cold start
+  // shows a waiting screen instead of a timeout or a token error.
+  useEffect(() => {
+    let cancelled = false;
+    waitForServer({ onWaiting: () => !cancelled && setServer("waking") })
+      .then((ok) => { if (!cancelled) setServer(ok ? "ready" : "down"); });
+    return () => { cancelled = true; };
+  }, []);
+
+  const signOut = useCallback((reason) => {
     token.clear();
     setSignedIn(false);
+    // Called from click handlers too, which pass an event, not a reason.
+    setError(typeof reason === "string" ? reason : null);
     window.location.hash = "";
   }, []);
 
@@ -402,6 +445,8 @@ export default function App() {
     setBusy(true);
     setError(null);
     try {
+      // The server may have gone back to sleep while the form was open.
+      await waitForServer({ maxMs: 90000 });
       const body = mode === "register"
         ? form : { email: form.email, password: form.password };
       const result = await (mode === "register"
@@ -409,11 +454,34 @@ export default function App() {
       token.set(result.access_token);
       setSignedIn(true);
     } catch (problem) {
-      setError(problem.message);
+      setError(problem.code === "TIMEOUT"
+        ? "The server is still starting. Give it a few seconds and try again."
+        : problem.message);
     } finally {
       setBusy(false);
     }
   };
+
+  if (server === "checking" || server === "waking") {
+    return <Waking slow={server === "waking"} />;
+  }
+
+  if (server === "down") {
+    return (
+      <div className="auth-page">
+        <div className="auth-card" style={{ textAlign: "center" }}>
+          <h2 style={{ fontSize: 18 }}>The server is not answering</h2>
+          <p style={{ color: "var(--muted)", fontSize: 13.5, margin: "10px 0 18px" }}>
+            It has been more than two minutes. Check your connection, then
+            try again.
+          </p>
+          <button className="btn" onClick={() => window.location.reload()}>
+            Try again
+          </button>
+        </div>
+      </div>
+    );
+  }
 
   if (!signedIn) {
     return <Auth busy={busy} error={error} onSubmit={authenticate} />;

@@ -5,11 +5,15 @@ from app import db
 
 def test_init_creates_every_table():
     db.init_db()
-    names = {r["name"] for r in db.query(
-        "SELECT name FROM sqlite_master WHERE type='table'"
-    )}
+    # Each engine keeps its own catalogue of tables.
+    sql = ("SELECT table_name AS name FROM information_schema.tables "
+           "WHERE table_schema = 'public'") if db.is_postgres() else \
+          "SELECT name FROM sqlite_master WHERE type='table'"
+    names = {r["name"] for r in db.query(sql)}
     assert {"users", "hobbies", "tracks", "playlists", "feedback",
-            "notification_log", "mood_profiles"} <= names
+            "notification_log", "mood_profiles", "liked_songs",
+            "user_playlists", "user_playlist_tracks",
+            "recently_played"} <= names
 
 
 def test_init_is_idempotent():
