@@ -139,6 +139,7 @@ export default function Player() {
               value={Math.min(position, total || 0)}
               step="any"
               disabled={!hasAudio || !total}
+              style={{ "--fill": `${total ? Math.min(100, (position / total) * 100) : 0}%` }}
               aria-label="Seek"
               onChange={(e) => seek(Number(e.target.value))}
             />
@@ -171,6 +172,7 @@ export default function Player() {
             max={1}
             step={0.01}
             value={muted ? 0 : volume}
+            style={{ "--fill": `${(muted ? 0 : volume) * 100}%` }}
             aria-label="Volume"
             onChange={(e) => setVolume(Number(e.target.value))}
           />

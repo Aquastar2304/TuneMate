@@ -1,55 +1,122 @@
 import { useState } from "react";
 
-// Screen 1. The placeholder is doing real work: section 10 notes that a
-// concrete example raises extraction accuracy more than most model
-// tuning, because it shows the user the kind of sentence that parses well.
+/* Describe your routine.
+ *
+ * The placeholder and the example chips do real work: a concrete example
+ * of a sentence that parses well raises extraction accuracy more than most
+ * model tuning does, because it shows the kind of sentence to write.
+ *
+ * The page header and Sign out live in the shell around this screen, so it
+ * draws neither itself.
+ */
 const PLACEHOLDER =
-  "Tell us about your routine. For example: I go running early in the " +
-  "morning, study at night, and paint on Sunday afternoons.";
+  "For example: I go running early in the morning, study for two hours " +
+  "after dinner, and paint on Sunday afternoons.";
 
-export default function HobbyInput({ initialText, onAnalyze, busy, error, onSignOut }) {
+const EXAMPLES = [
+  "I go running every morning around 6.",
+  "I study for about two hours after dinner.",
+  "On Sunday evenings I like to sketch.",
+  "I practise guitar on Saturday afternoons.",
+  "I meditate for 20 minutes before bed.",
+  "I go to the gym on weekday evenings.",
+];
+
+const LIMIT = 5000;
+
+export default function HobbyInput({ initialText, onAnalyze, busy, error }) {
   const [text, setText] = useState(initialText || "");
+  const ready = text.trim().length >= 5;
+
+  const addExample = (sentence) => {
+    setText((current) => {
+      const base = current.trim();
+      return (base ? base + " " : "") + sentence;
+    });
+  };
 
   return (
     <>
-      <div className="topbar">
-        <h1>TuneMate</h1>
-        <div className="spacer" />
-        <button className="back" onClick={onSignOut}>Sign out</button>
+      <div className="page-head">
+        <p className="eyebrow">For your hobbies</p>
+        <h1>What does your week look like?</h1>
+        <p className="lede">
+          Write a few sentences about what you do and when. TuneMate picks
+          out each activity, works out its time and mood, and builds a
+          playlist for it. You check everything before anything is saved.
+        </p>
       </div>
 
-      <h2 style={{ margin: "0 0 4px" }}>What does your day look like?</h2>
-      <p className="lede">
-        Write a few sentences. We will pick out your hobbies, work out when
-        you do them, and build a playlist for each.
-      </p>
-
-      {/* The text is never cleared on failure - losing someone's paragraph
-          because the server hiccuped is the worst thing this screen can do. */}
+      {/* The text is never cleared on failure: losing a paragraph because
+          the server hiccuped is the worst thing this screen could do. */}
       {error && (
-        <div className={`notice ${error.kind === "offline" ? "offline" : "error"}`}>
+        <div className="notice warn" style={{ marginBottom: 18 }}>
           <strong>{error.title}</strong>
-          <div>{error.message}</div>
+          <p style={{ color: "var(--muted)", marginTop: 4 }}>{error.message}</p>
         </div>
       )}
 
-      <textarea
-        value={text}
-        placeholder={PLACEHOLDER}
-        onChange={(e) => setText(e.target.value)}
-        maxLength={5000}
-        aria-label="Your routine"
-      />
+      <div className="compose">
+        <textarea
+          className="field routine"
+          value={text}
+          placeholder={PLACEHOLDER}
+          onChange={(e) => setText(e.target.value.slice(0, LIMIT))}
+          maxLength={LIMIT}
+          rows={7}
+          aria-label="Your routine"
+          autoFocus
+        />
+        <div className="compose-foot">
+          <span className="counter">
+            {text.length.toLocaleString()} / {LIMIT.toLocaleString()}
+          </span>
+          <button
+            className="btn"
+            onClick={() => onAnalyze(text.trim())}
+            disabled={busy || !ready}
+          >
+            {busy ? "Analysing…" : "✦ Analyze my routine"}
+          </button>
+        </div>
+      </div>
 
-      <div className="row" style={{ marginTop: 12 }}>
-        <button
-          className="btn"
-          onClick={() => onAnalyze(text.trim())}
-          disabled={busy || text.trim().length < 5}
-        >
-          {busy ? "Analysing…" : "Analyze"}
-        </button>
-        <span className="pill">{text.length}/5000</span>
+      <div className="section" style={{ marginTop: 26 }}>
+        <p className="nav-label" style={{ padding: "0 0 10px" }}>
+          Need a start? Tap to add
+        </p>
+        <div className="chips">
+          {EXAMPLES.map((sentence) => (
+            <button key={sentence} className="chip"
+                    onClick={() => addExample(sentence)}>
+              + {sentence}
+            </button>
+          ))}
+        </div>
+      </div>
+
+      <div className="tips">
+        <div className="tip">
+          <span className="tip-ico" aria-hidden="true">&#9201;</span>
+          <span>
+            <strong>Say when.</strong> &ldquo;after dinner&rdquo;,
+            &ldquo;around 6&rdquo; or &ldquo;on Sunday evenings&rdquo; all work.
+          </span>
+        </div>
+        <div className="tip">
+          <span className="tip-ico" aria-hidden="true">&#9998;</span>
+          <span>
+            <strong>One activity per sentence</strong> gives the cleanest
+            results.
+          </span>
+        </div>
+        <div className="tip">
+          <span className="tip-ico" aria-hidden="true">&#10003;</span>
+          <span>
+            <strong>Nothing is saved yet.</strong> You review and fix every
+            hobby on the next screen.
+          </span>
+        </div>
       </div>
     </>
   );

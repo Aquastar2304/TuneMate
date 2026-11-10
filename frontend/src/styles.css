@@ -505,11 +505,29 @@ label.lbl {
 }
 .vol { width: 92px; }
 
-/* Range inputs, themed. */
+/* Range inputs, themed.
+ *
+ * The played part is drawn as a gradient stop at --fill, a percentage the
+ * component sets from the current position. Lavender for what has played,
+ * grey for what is left, brightening on hover like a streaming player.
+ */
 input[type="range"] {
   -webkit-appearance: none; appearance: none;
   width: 100%; height: 4px; border-radius: 99px;
-  background: #3a3a44; outline: none; cursor: pointer;
+  --fill: 0%;
+  --played: var(--accent);
+  background: linear-gradient(to right,
+    var(--played) 0%, var(--played) var(--fill),
+    #3a3a44 var(--fill), #3a3a44 100%);
+  outline: none; cursor: pointer;
+  transition: height 0.12s var(--ease);
+}
+input[type="range"]:hover:not(:disabled) {
+  --played: #c4b5fd;
+  height: 6px;
+}
+input[type="range"]::-moz-range-progress {
+  background: var(--played); height: 4px; border-radius: 99px;
 }
 input[type="range"]::-webkit-slider-thumb {
   -webkit-appearance: none; appearance: none;
@@ -645,6 +663,96 @@ input[type="range"]:disabled { opacity: 0.4; cursor: not-allowed; }
   background: none; border: 0; color: var(--accent); font-weight: 650;
 }
 
+/* -------------------------------------------- describe your routine */
+.compose {
+  background: var(--card); border: 1px solid var(--line);
+  border-radius: var(--radius-lg); padding: 6px;
+  transition: border-color 0.14s var(--ease);
+}
+.compose:focus-within { border-color: var(--accent-line); }
+textarea.routine {
+  border: 0; background: transparent; resize: vertical;
+  min-height: 160px; padding: 14px 16px;
+  font-size: 16px; line-height: 1.6;
+}
+textarea.routine:focus { border-color: transparent; }
+.compose-foot {
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 12px; padding: 8px 8px 8px 16px;
+  border-top: 1px solid var(--line);
+}
+.counter {
+  color: var(--dim); font-size: 12.5px; font-variant-numeric: tabular-nums;
+}
+
+.tips {
+  display: grid; gap: 12px; margin-top: 8px;
+  grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
+}
+.tip {
+  display: flex; gap: 12px; align-items: flex-start;
+  padding: 14px 16px; border-radius: var(--radius);
+  background: var(--elevated); color: var(--muted); font-size: 13.5px;
+}
+.tip strong { color: var(--text); }
+.tip-ico {
+  width: 30px; height: 30px; flex: none; border-radius: 50%;
+  display: grid; place-items: center;
+  background: var(--accent-soft); color: var(--accent);
+}
+
+/* ----------------------------------------------- review the hobbies */
+.review-list { display: flex; flex-direction: column; gap: 14px; }
+.review-card {
+  display: flex; gap: 18px; padding: 16px;
+  background: var(--card); border: 1px solid var(--line);
+  border-radius: var(--radius-lg);
+  transition: border-color 0.14s var(--ease);
+}
+.review-card:focus-within { border-color: var(--accent-line); }
+.review-art {
+  width: 88px; height: 88px; flex: none; border-radius: var(--radius);
+  display: grid; place-items: center;
+  box-shadow: 0 8px 22px rgba(0, 0, 0, 0.4);
+}
+.review-art span {
+  font-size: 30px; font-weight: 800; color: rgba(255, 255, 255, 0.92);
+}
+.review-body {
+  flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 14px;
+}
+.review-top { display: flex; gap: 10px; align-items: center; }
+input.field.review-title {
+  font-size: 19px; font-weight: 700; text-transform: capitalize;
+  background: transparent; border-color: transparent; padding-left: 8px;
+}
+input.field.review-title:hover { border-color: var(--line); }
+input.field.review-title:focus {
+  border-color: var(--accent-line); background: var(--elevated);
+}
+.review-grid {
+  display: grid; gap: 12px;
+  grid-template-columns: repeat(3, minmax(0, 1fr));
+}
+.review-source {
+  color: var(--dim); font-size: 13.5px; font-style: italic;
+  border-left: 2px solid var(--accent-line); padding-left: 10px;
+}
+.edited-tag {
+  align-self: flex-start; font-size: 12px; font-weight: 600;
+  color: var(--accent); background: var(--accent-soft);
+  border-radius: 99px; padding: 3px 10px;
+}
+.confirm-bar {
+  position: sticky; bottom: 0; z-index: 5;
+  display: flex; align-items: center; justify-content: space-between;
+  gap: 14px; margin-top: 22px; padding: 14px 0 6px;
+  background: linear-gradient(180deg, transparent, var(--panel) 30%);
+}
+
+/* Native date and time pickers drawn in the dark scheme, not white. */
+input[type="time"], input[type="date"], select.sel { color-scheme: dark; }
+
 /* mobile bottom navigation, desktop hides it */
 .tabbar { display: none; }
 
@@ -695,6 +803,12 @@ input[type="range"]:disabled { opacity: 0.4; cursor: not-allowed; }
 
   .grid { grid-template-columns: repeat(auto-fill, minmax(136px, 1fr)); gap: 12px; }
   .tiles { grid-template-columns: 1fr; }
+  .review-card { flex-direction: column; gap: 12px; }
+  .review-art { width: 52px; height: 52px; }
+  .review-art span { font-size: 20px; }
+  .review-grid { grid-template-columns: 1fr 1fr; }
+  .review-grid > div:first-child { grid-column: 1 / -1; }
+  .confirm-bar { flex-direction: column; align-items: stretch; }
   .cats { grid-template-columns: repeat(auto-fill, minmax(144px, 1fr)); gap: 12px; }
 
   /* Drop the genre and date columns; keep art, text, duration, actions. */
