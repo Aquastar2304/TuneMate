@@ -1,0 +1,8 @@
+# Cloudflare Pages response headers.
+#
+# Android checks this file to confirm the TuneMate app and this website
+# belong together. It must be served as JSON; without the proof, the app
+# shows a browser address bar at the top instead of opening full screen.
+/.well-known/assetlinks.json
+  Content-Type: application/json
+  Access-Control-Allow-Origin: *

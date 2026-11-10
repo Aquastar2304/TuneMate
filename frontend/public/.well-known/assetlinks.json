@@ -1,0 +1,8 @@
+[{
+      "relation": ["delegate_permission/common.handle_all_urls"],
+      "target": {
+        "namespace": "android_app",
+        "package_name": "dev.pages.tunemate_web.twa",
+        "sha256_cert_fingerprints": ["C7:B7:5B:21:9B:3E:D1:ED:81:73:A3:D1:8D:F9:55:66:DE:E5:5A:5D:FE:2C:79:77:E4:A2:24:9B:8B:7B:5E:4D"]
+      }
+    }]
