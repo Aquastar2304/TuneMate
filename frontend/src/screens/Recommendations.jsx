@@ -72,6 +72,7 @@ export default function Recommendations({ hobbies, playlists, onOpen,
                   hobby.start_time ? `${hobby.start_time} · ` : ""}${
                   formatGap(minutes)}`}
                 icon={<Sparkles size={34} strokeWidth={1.8} />}
+                cover={playlist?.cover_url}
                 onOpen={() => playlist && onOpen(playlist.id, hobby)}
               />
             );

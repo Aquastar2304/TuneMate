@@ -14,6 +14,8 @@ export default function HobbyPlaylist({ playlist, hobby, onBack, onRefresh,
     kind: "hobby", id: playlist.id, name: playlist.name,
     hobbyId: playlist.hobby_id,
   };
+  const heroCover = playlist.cover_url
+    || (playlist.tracks || []).find((t) => t.cover_url)?.cover_url;
 
   return (
     <>
@@ -24,7 +26,9 @@ export default function HobbyPlaylist({ playlist, hobby, onBack, onRefresh,
       </div>
 
       <div className="hero">
-        <span className="hero-art" aria-hidden="true"><Sparkles size={64} strokeWidth={1.6} /></span>
+        {heroCover
+          ? <img className="hero-art" src={heroCover} alt="" />
+          : <span className="hero-art" aria-hidden="true"><Sparkles size={64} strokeWidth={1.6} /></span>}
         <div className="hero-meta">
           <p className="eyebrow">AI playlist</p>
           <h1>{playlist.name}</h1>

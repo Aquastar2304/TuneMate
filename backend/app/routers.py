@@ -211,7 +211,8 @@ def confirm(payload: schemas.ConfirmRequest,
                                          [t.id for t in tracks])
         playlists.append(schemas.PlaylistOut(
             id=playlist_id, hobby_id=hobby_id, name=name,
-            track_count=len(tracks)))
+            track_count=len(tracks),
+            cover_url=next((t.cover_url for t in tracks if t.cover_url), None)))
 
     return schemas.ConfirmResponse(hobbies=saved, playlists=playlists)
 
@@ -246,10 +247,11 @@ def delete_hobby(hobby_id: int, user: dict = Depends(current_user)) -> Response:
 
 # ------------------------------------------------------------- playlists
 def _playlist_out(row) -> schemas.PlaylistOut:
+    track_ids = db.loads(row["track_ids"], [])
     return schemas.PlaylistOut(
         id=row["id"], hobby_id=row["hobby_id"], name=row["name"],
-        track_count=len(db.loads(row["track_ids"], [])),
-        generated_at=row["generated_at"])
+        track_count=len(track_ids), generated_at=row["generated_at"],
+        cover_url=db.first_cover(track_ids))
 
 
 def _column(row, name: str):

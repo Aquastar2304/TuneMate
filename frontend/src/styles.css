@@ -936,13 +936,13 @@ body.is-dragging, body.is-dragging * { user-select: none; cursor: grabbing; }
   .tracks-head { display: none; }
   /* Phones: the row itself is the play button, so the separate one goes
      and the heart gets a full-size touch target with room around it. */
-  .trow { grid-template-columns: minmax(0, 1fr) 48px 40px;
-          padding: 10px 8px; gap: 10px; }
+  .trow { grid-template-columns: minmax(0, 1fr) 44px 38px;
+          padding: 10px 0 10px 8px; gap: 8px; }
   .trow .row-play { display: none; }
   .trow .mini { width: 38px; height: 38px; font-size: 16px; }
-  .trow .t-acts { justify-content: center; }
+  .trow .t-acts { justify-content: flex-end; }
   .trow .t-index, .trow .t-genre, .trow .t-extra { display: none; }
-  .tracks.reorderable .trow { grid-template-columns: 30px minmax(0, 1fr) 48px 40px; }
+  .tracks.reorderable .trow { grid-template-columns: 30px minmax(0, 1fr) 44px 38px; }
   .tracks.reorderable .trow .t-index { display: block; }
   .public-shell { padding: 0; gap: 0; }
   .sleep-pop { bottom: calc(var(--player-h) + 64px); }

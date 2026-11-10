@@ -1,3 +1,4 @@
+import { FALLBACK_COVER } from "../cover.js";
 import { useRef, useState } from "react";
 import { formatDuration } from "../api.js";
 import { usePlayer } from "../player/PlayerProvider.jsx";
@@ -182,9 +183,8 @@ export default function TrackList({
             </span>
 
             <span className="t-main">
-              {item.cover_url
-                ? <img className="t-art" src={item.cover_url} alt="" loading="lazy" draggable="false" />
-                : <span className="t-art" aria-hidden="true" />}
+              <img className="t-art" src={item.cover_url || FALLBACK_COVER}
+                   alt="" loading="lazy" draggable="false" />
               <span className="t-text">
                 <span className="t-title" style={{ display: "block" }}>
                   {item.title}

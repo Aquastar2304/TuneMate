@@ -402,6 +402,18 @@ def playlists_for(user_id: int) -> list[sqlite3.Row]:
                  (user_id,))
 
 
+def first_cover(track_ids: list[int]) -> str | None:
+    """The cover of the first track, in playlist order, that has one."""
+    ids = [int(i) for i in (track_ids or [])[:25]]
+    if not ids:
+        return None
+    marks = ",".join("?" * len(ids))
+    rows = query(f"SELECT id, cover_url FROM tracks WHERE id IN ({marks}) "
+                 "AND cover_url IS NOT NULL AND cover_url <> ''", ids)
+    covers = {r["id"]: r["cover_url"] for r in rows}
+    return next((covers[i] for i in ids if i in covers), None)
+
+
 def playlist_by_id(playlist_id: int, user_id: int) -> sqlite3.Row | None:
     rows = query("SELECT * FROM playlists WHERE id = ? AND user_id = ?",
                  (playlist_id, user_id))

@@ -190,6 +190,8 @@ class PlaylistOut(BaseModel):
     name: str
     track_count: int
     generated_at: str | None = None
+    # The first song's artwork, used as the playlist cover.
+    cover_url: str | None = None
 
 
 class PlaylistDetail(PlaylistOut):

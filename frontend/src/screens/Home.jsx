@@ -20,7 +20,7 @@ export default function Home({ user, hobbies, hobbyPlaylists, myPlaylists,
                                onOpenHobbyPlaylist, onOpenPlaylist, onLiked,
                                onExplore, onBrowse, onOpenMood, onAddMore,
                                pushState, onEnableNotifications }) {
-  const { playTracks, playNow, likedCount } = usePlayer();
+  const { playTracks, likedCount } = usePlayer();
   const [recent, setRecent] = useState(null);
   const [fresh, setFresh] = useState(null);
   // The reminders card can be closed, and stays closed.
@@ -113,7 +113,8 @@ export default function Home({ user, hobbies, hobbyPlaylists, myPlaylists,
                 key={track.id}
                 title={track.title}
                 cover={track.cover_url}
-                onClick={() => playNow(track,
+                onClick={() => playTracks(recent.slice(0, 8),
+                  recent.slice(0, 8).findIndex((t) => t.id === track.id),
                   { kind: "recent", name: "Recently played" })}
               />
             ))}
@@ -138,6 +139,7 @@ export default function Home({ user, hobbies, hobbyPlaylists, myPlaylists,
                   subtitle={hobby.mood
                     + (hobby.start_time ? " · " + hobby.start_time : "")}
                   icon={<Sparkles size={34} strokeWidth={1.8} />}
+                  cover={playlist?.cover_url}
                   onOpen={() => playlist
                     && onOpenHobbyPlaylist(playlist.id, hobby)}
                 />
@@ -173,7 +175,9 @@ export default function Home({ user, hobbies, hobbyPlaylists, myPlaylists,
                 title={track.title}
                 subtitle={track.artist}
                 cover={track.cover_url}
-                onOpen={() => playNow(track,
+                onOpen={() => playTracks(
+                  fresh,
+                  fresh.findIndex((t) => t.id === track.id),
                   { kind: "catalogue", name: "Fresh in the catalogue" })}
                 onPlay={() => playTracks(
                   fresh,
