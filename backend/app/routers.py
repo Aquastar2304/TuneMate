@@ -265,6 +265,7 @@ def _track_out(row, liked_ids: set[int] | None = None) -> schemas.TrackOut:
         audio_url=audio, cover_url=row["cover_url"],
         # The client must never have to guess this from a truthy string.
         playable=bool(audio),
+        source=_column(row, "source"),
         liked=row["id"] in liked_ids if liked_ids is not None else False,
         liked_at=_column(row, "liked_at"),
         added_at=_column(row, "added_at"),

@@ -173,7 +173,7 @@ export function PlayerProvider({ children, onAuthError }) {
   const seek = useCallback((seconds) => {
     const audio = audioRef.current;
     if (!audio || !source) return;
-    audio.currentTime = seconds;          // Jamendo sends Accept-Ranges
+    audio.currentTime = seconds;          // Jamendo and Audius send Accept-Ranges
     setPosition(seconds);
   }, [source]);
 

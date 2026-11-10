@@ -175,6 +175,8 @@ class TrackOut(BaseModel):
     # such a row must never be offered as playable.
     playable: bool = False
     liked: bool = False
+    # Where the audio comes from: jamendo or audius, for attribution.
+    source: str | None = None
     # Only set where the listing carries it: liked_at on Liked Songs,
     # added_at inside a playlist, played_at on recently played.
     liked_at: str | None = None

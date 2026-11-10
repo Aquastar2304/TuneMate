@@ -51,7 +51,7 @@ export default function NowPlayingPanel({ onClose }) {
         <span>Length</span><span>{formatDuration(track.duration_ms)}</span>
       </div>
       <div className="fact">
-        <span>Source</span><span>Jamendo, Creative Commons</span>
+        <span>Source</span><span>{track.source === "audius" ? "Audius" : "Jamendo, Creative Commons"}</span>
       </div>
       {context?.name && (
         <div className="fact">

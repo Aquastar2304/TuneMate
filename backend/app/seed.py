@@ -10,7 +10,7 @@ booted with an empty `tracks` table, and every `POST /hobbies/confirm`
 failed when the recommender found nothing to score.
 
 So the catalogue ships with the code, as a gzipped CSV, and is loaded once
-on startup if - and only if - the table is empty. Re-running is harmless:
+on startup, topping up any rows the database lacks. Re-running is harmless:
 `insert_tracks` ignores rows whose (source, source_id) is already present.
 
 The seed is regenerated from a populated database with
@@ -77,17 +77,26 @@ def seed_tracks_if_empty() -> int:
         log.warning("could not count tracks; skipping seed")
         return 0
 
-    if existing:
-        return 0
-
     if not SEED_FILE.exists():
-        log.warning("tracks table is empty and no seed at %s", SEED_FILE)
+        log.warning("no catalogue seed at %s", SEED_FILE)
         return 0
 
     try:
         rows = read_seed()
-        added = db.insert_tracks(rows)
     except Exception as exc:                            # malformed seed
+        log.warning("could not read the track seed: %s", exc)
+        return 0
+
+    # Top up, not only fill: a database that already has the older
+    # catalogue still receives tracks added to the seed later (Audius, for
+    # one). insert_tracks skips (source, source_id) pairs already present,
+    # so this never duplicates, and it is skipped outright when nothing
+    # can be missing.
+    if existing >= len(rows):
+        return 0
+    try:
+        added = db.insert_tracks(rows)
+    except Exception as exc:
         log.warning("could not load the track seed: %s", exc)
         return 0
 
