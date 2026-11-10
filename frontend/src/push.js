@@ -32,7 +32,12 @@ export async function enableNotifications(token) {
 
   const permission = await Notification.requestPermission();
   if (permission !== "granted") {
-    return { ok: false, reason: "Notifications are blocked for this site." };
+    return {
+      ok: false,
+      reason: permission === "denied"
+        ? "Notifications are blocked. Allow them for TuneMate in your phone or browser settings, then try again."
+        : "Notifications were not turned on.",
+    };
   }
 
   const keyResponse = await fetch(`${BASE}/push/vapid-public-key`);

@@ -97,7 +97,7 @@ export default function Explore({ initialQuery = "", initialGenre = null,
       </div>
 
       {genres.length > 0 && (
-        <div className="chips" style={{ marginBottom: 20 }}>
+        <div className="chips swipe" style={{ marginBottom: 20 }}>
           <button className={`chip ${genre ? "" : "on"}`}
                   onClick={() => setGenre(null)}>
             All genres

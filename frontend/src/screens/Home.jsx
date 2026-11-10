@@ -22,6 +22,15 @@ export default function Home({ user, hobbies, hobbyPlaylists, myPlaylists,
   const { playTracks, playNow, likedCount } = usePlayer();
   const [recent, setRecent] = useState(null);
   const [fresh, setFresh] = useState(null);
+  // The reminders card can be closed, and stays closed.
+  const [hideReminders, setHideReminders] = useState(() => {
+    try { return localStorage.getItem("tunemate.hideReminders") === "1"; }
+    catch { return false; }
+  });
+  const closeReminders = () => {
+    setHideReminders(true);
+    try { localStorage.setItem("tunemate.hideReminders", "1"); } catch {}
+  };
 
   useEffect(() => {
     api.recent().then(setRecent).catch(() => setRecent([]));
@@ -49,8 +58,10 @@ export default function Home({ user, hobbies, hobbyPlaylists, myPlaylists,
         <h1>{greeting() + name}</h1>
       </div>
 
-      {pushState !== "granted" && "Notification" in window && (
-        <div className="notice" style={{ marginBottom: 22 }}>
+      {pushState !== "granted" && !hideReminders && "Notification" in window && (
+        <div className="notice reminder-card" style={{ marginBottom: 22 }}>
+          <button className="mini card-close" onClick={closeReminders}
+                  aria-label="Close" title="Close">&#10005;</button>
           <strong>Turn on reminders</strong>
           <p style={{ color: "var(--muted)", margin: "4px 0 10px" }}>
             TuneMate can nudge you when a hobby window opens.

@@ -51,7 +51,7 @@ export default function TrackList({
   // so the duration never sits under them and every row lines up.
   const buttons = 1 + (readOnly ? 0 : 1) + (onAddTo && !readOnly ? 1 : 0)
     + (onRemove ? 1 : 0);
-  const actionsWidth = buttons * 28 + (buttons - 1) * 2 + 6;
+  const actionsWidth = buttons * 32 + (buttons - 1) * 6 + 8;
 
   const extraLabel = extraColumn === "liked_at" ? "Date added"
     : extraColumn === "added_at" ? "Added"
@@ -105,6 +105,23 @@ export default function TrackList({
     window.addEventListener("pointercancel", onCancel);
   };
 
+  // A tap anywhere on a row plays it, as in any music app. Taps on a
+  // button inside the row (like, add, remove, the drag handle) are left
+  // to that button.
+  const playRow = (item, index) => (event) => {
+    if (event.target.closest("button, a, input")) return;
+    if (!(item.playable ?? Boolean(item.audio_url))) return;
+    playTracks(tracks, index, context);
+  };
+
+  const rowKey = (item, index) => (event) => {
+    if (event.target !== event.currentTarget) return;
+    if (event.key === "Enter" || event.key === " ") {
+      event.preventDefault();
+      playRow(item, index)(event);
+    }
+  };
+
   const nudge = (index) => (event) => {
     // Keyboard reordering, so the feature is not mouse-only.
     if (event.key !== "ArrowUp" && event.key !== "ArrowDown") return;
@@ -137,7 +154,12 @@ export default function TrackList({
         return (
           <div
             key={item.id}
-            className={`trow ${isCurrent ? "current" : ""} ${playable ? "" : "silent"} ${held ? "dragging" : ""}`}
+            className={`trow ${isCurrent ? "current" : ""} ${playable ? "playable" : "silent"} ${held ? "dragging" : ""}`}
+            onClick={playRow(item, realIndex)}
+            onKeyDown={rowKey(item, realIndex)}
+            role={playable ? "button" : undefined}
+            tabIndex={playable ? 0 : undefined}
+            aria-label={playable ? `Play ${item.title} by ${item.artist}` : undefined}
           >
             <span className="t-index">
               {reorderable ? (
@@ -184,7 +206,7 @@ export default function TrackList({
               )}
               {playable && (
                 <button
-                  className="mini"
+                  className="mini row-play"
                   onClick={() => playTracks(tracks, realIndex, context)}
                   aria-label={`Play ${item.title}`}
                   title="Play"

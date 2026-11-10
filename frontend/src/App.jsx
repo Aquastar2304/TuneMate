@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useState } from "react";
+import { useCallback, useEffect, useRef, useState } from "react";
 import { SESSION_ENDED, api, token, waitForServer } from "./api.js";
 
 import { PlayerProvider, usePlayer } from "./player/PlayerProvider.jsx";
@@ -92,6 +92,16 @@ function Workspace({ onSignOut }) {
   const [panelOpen, setPanelOpen] = useState(true);
   const [adding, setAdding] = useState(null);     // track pending "add to"
   const [pushState, setPushState] = useState(notificationState());
+  // A short message that appears above the player and goes away by itself,
+  // for news that needs no action: a setting turned on, a permission refused.
+  const [toast, setToast] = useState(null);
+  const toastTimer = useRef(null);
+  const showToast = useCallback((message, kind = "info") => {
+    clearTimeout(toastTimer.current);
+    setToast({ message, kind, id: Date.now() });
+    toastTimer.current = setTimeout(() => setToast(null), 4500);
+  }, []);
+  useEffect(() => () => clearTimeout(toastTimer.current), []);
 
   /* ------------------------------------------------------- loading */
   const reloadLibrary = useCallback(async () => {
@@ -336,7 +346,9 @@ function Workspace({ onSignOut }) {
                        const result = await enableNotifications(token.get());
                        setPushState(result.ok
                          ? "granted" : notificationState());
-                       if (!result.ok) setProblem(result.reason);
+                       showToast(result.ok
+                         ? "Reminders are on. TuneMate will nudge you when a hobby starts."
+                         : result.reason, result.ok ? "ok" : "warn");
                      }} />;
     }
   };
@@ -352,20 +364,22 @@ function Workspace({ onSignOut }) {
       <main className="main">
         <div className="wash" aria-hidden="true" />
         <div className="topbar">
-          <button className="icon-btn" onClick={() => window.history.back()}
+          <button className="icon-btn nav-arrow" onClick={() => window.history.back()}
                   aria-label="Back">&#8249;</button>
-          <button className="icon-btn" onClick={() => window.history.forward()}
+          <button className="icon-btn nav-arrow" onClick={() => window.history.forward()}
                   aria-label="Forward">&#8250;</button>
           <SearchBar onSubmit={(term) => go("explore", term)}
                      onOpenGenre={(genre) => go("genre", genre)} />
           <div className="spacer" />
           {track && (
-            <button className="icon-btn" onClick={() => setPanelOpen((o) => !o)}
+            <button className="icon-btn panel-toggle" onClick={() => setPanelOpen((o) => !o)}
                     aria-label="Toggle now playing panel"
                     title="Now playing panel">&#9776;</button>
           )}
-          <button className="btn ghost small" onClick={onSignOut}>
-            Sign out
+          <button className="btn ghost small sign-out" onClick={onSignOut}
+                  aria-label="Sign out" title="Sign out">
+            <span className="sign-out-ico" aria-hidden="true">&#9099;</span>
+            <span className="sign-out-text">Sign out</span>
           </button>
         </div>
 
@@ -383,6 +397,13 @@ function Workspace({ onSignOut }) {
 
       <Player />
       <TabBar route={route} onGo={go} />
+
+      {toast && (
+        <div key={toast.id} className={`toast ${toast.kind}`} role="status"
+             aria-live="polite" onClick={() => setToast(null)}>
+          {toast.message}
+        </div>
+      )}
 
       {adding && (
         <AddToPlaylist track={adding} onClose={() => setAdding(null)}
