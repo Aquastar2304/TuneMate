@@ -11,7 +11,7 @@ from __future__ import annotations
 import secrets
 import time
 
-from fastapi import APIRouter, Depends, Header, Query, Response, status
+from fastapi import APIRouter, Depends, Header, Path, Query, Response, status
 from fastapi.responses import RedirectResponse
 
 from . import config, db, schemas, scheduler
@@ -35,6 +35,9 @@ internal_router = APIRouter(tags=["internal"])
 # apart from playlists_router, which serves the hobby pipeline.
 catalogue_router = APIRouter(prefix="/catalogue", tags=["catalogue"])
 library_router = APIRouter(prefix="/library", tags=["library"])
+# The only routes that need no token: a share link is meant to be opened
+# by someone who does not have an account.
+shared_router = APIRouter(prefix="/shared", tags=["shared"])
 
 
 # ------------------------------------------------------------ dependency
@@ -474,7 +477,8 @@ def _user_playlist_detail(playlist_id: int,
         id=row["id"], name=row["name"], description=row["description"],
         cover_url=cover, track_count=len(tracks),
         created_at=row["created_at"], updated_at=row["updated_at"],
-        tracks=_tracks_out(tracks, user_id))
+        tracks=_tracks_out(tracks, user_id),
+        share_token=db.share_token_for(playlist_id))
 
 
 @library_router.get("/playlists/{playlist_id}",
@@ -540,6 +544,45 @@ def reorder_playlist(playlist_id: int, payload: schemas.TrackIds,
         raise ApiError("PLAYLIST_NOT_FOUND", "No playlist with that id", 404)
     db.reorder_playlist_tracks(playlist_id, payload.track_ids)
     return _user_playlist_detail(playlist_id, user["id"])
+
+
+# ------------------------------------------------------------- sharing
+@library_router.post("/playlists/{playlist_id}/share",
+                     response_model=schemas.ShareOut)
+def share_playlist(playlist_id: int, user: dict = Depends(current_user)):
+    """Make, or hand back, the read-only public link for a playlist."""
+    if db.user_playlist_by_id(playlist_id, user["id"]) is None:
+        raise ApiError("PLAYLIST_NOT_FOUND", "No playlist with that id", 404)
+    return schemas.ShareOut(token=db.create_share(playlist_id))
+
+
+@library_router.delete("/playlists/{playlist_id}/share", status_code=204)
+def unshare_playlist(playlist_id: int,
+                     user: dict = Depends(current_user)) -> Response:
+    """Stop sharing. The old link stops working at once."""
+    if db.user_playlist_by_id(playlist_id, user["id"]) is None:
+        raise ApiError("PLAYLIST_NOT_FOUND", "No playlist with that id", 404)
+    db.revoke_share(playlist_id)
+    return Response(status_code=204)
+
+
+@shared_router.get("/{token}", response_model=schemas.SharedPlaylistOut)
+def open_shared(token: str = Path(min_length=8, max_length=64)):
+    """A shared playlist, readable with no account. Read-only by design:
+    this router has no route that writes anything."""
+    row = db.shared_playlist(token)
+    if row is None:
+        raise ApiError("SHARE_NOT_FOUND",
+                       "This playlist is not shared, or the link was turned off",
+                       404)
+    tracks = db.user_playlist_tracks(row["id"])
+    cover = row["cover_url"] or next(
+        (t["cover_url"] for t in tracks if t["cover_url"]), None)
+    return schemas.SharedPlaylistOut(
+        name=row["name"], description=row["description"], cover_url=cover,
+        owner_name=row["owner_name"], track_count=len(tracks),
+        # No listener here, so no hearts: liked stays false for everyone.
+        tracks=[_track_out(t) for t in tracks])
 
 
 # ---------------------------------------------------- recently played

@@ -204,6 +204,27 @@ class UserPlaylistOut(BaseModel):
 
 class UserPlaylistDetail(UserPlaylistOut):
     tracks: list[TrackOut]
+    # Only the owner ever receives this, so they can copy or revoke it.
+    share_token: str | None = None
+
+
+class ShareOut(BaseModel):
+    token: str
+
+
+class SharedPlaylistOut(BaseModel):
+    """What a public link shows: the music, and the owner display name.
+
+    Deliberately no email, no user id and no likes: a share link is read
+    by people who are not signed in, and should reveal nothing else.
+    """
+
+    name: str
+    description: str | None = None
+    cover_url: str | None = None
+    owner_name: str | None = None
+    track_count: int
+    tracks: list[TrackOut]
 
 
 class TrackIds(BaseModel):

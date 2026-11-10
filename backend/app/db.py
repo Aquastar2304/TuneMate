@@ -9,6 +9,7 @@ import atexit
 import functools
 import json
 import re
+import secrets
 import sqlite3
 import threading
 from pathlib import Path
@@ -717,6 +718,47 @@ def reorder_playlist_tracks(playlist_id: int,
         conn.commit()
     finally:
         conn.close()
+
+
+# ==================================================================
+# Sharing a playlist
+# ==================================================================
+def share_token_for(playlist_id: int) -> str | None:
+    rows = query("SELECT token FROM playlist_shares WHERE playlist_id = ?",
+                 (playlist_id,))
+    return rows[0]["token"] if rows else None
+
+
+def create_share(playlist_id: int) -> str:
+    """The playlist link, made on first request and reused after.
+
+    Sharing twice hands back the same link rather than a second one, so a
+    link already sent to someone keeps working.
+    """
+    existing = share_token_for(playlist_id)
+    if existing:
+        return existing
+    execute("INSERT OR IGNORE INTO playlist_shares (token, playlist_id) "
+            "VALUES (?, ?)", (secrets.token_urlsafe(16), playlist_id))
+    # Read back rather than trust our own token: if two requests raced,
+    # the UNIQUE on playlist_id kept only one, and that is the real link.
+    return share_token_for(playlist_id)
+
+
+def revoke_share(playlist_id: int) -> int:
+    return execute("DELETE FROM playlist_shares WHERE playlist_id = ?",
+                   (playlist_id,))
+
+
+def shared_playlist(token: str):
+    """A shared playlist with the owner display name, and nothing else of
+    theirs: no email, no user id leaves through a public link."""
+    rows = query(
+        "SELECT p.id, p.name, p.description, p.cover_url, "
+        "u.display_name AS owner_name FROM playlist_shares s "
+        "JOIN user_playlists p ON p.id = s.playlist_id "
+        "JOIN users u ON u.id = p.user_id WHERE s.token = ?", (token,))
+    return rows[0] if rows else None
 
 
 # ==================================================================

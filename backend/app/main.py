@@ -150,6 +150,7 @@ for _router in (routers.auth_router, routers.hobbies_router,
                 routers.playlists_router, routers.tracks_router,
                 routers.feedback_router,
                 routers.catalogue_router, routers.library_router,
+                routers.shared_router,
                 routers.internal_router):
     app.include_router(_router, prefix=API_PREFIX)
 

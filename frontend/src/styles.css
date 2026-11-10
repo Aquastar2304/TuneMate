@@ -312,7 +312,7 @@ p  { margin: 0; }
 .tracks { display: flex; flex-direction: column; }
 .tracks-head {
   display: grid; align-items: center; gap: 12px;
-  grid-template-columns: 28px 1fr 148px 92px 40px 56px;
+  grid-template-columns: 28px minmax(0, 1fr) 148px 92px 44px var(--acts, 92px);
   padding: 0 12px 8px;
   border-bottom: 1px solid var(--line);
   font-size: 11px; font-weight: 700; letter-spacing: 0.08em;
@@ -322,7 +322,7 @@ p  { margin: 0; }
 
 .trow {
   display: grid; align-items: center; gap: 12px;
-  grid-template-columns: 28px 1fr 148px 92px 40px 56px;
+  grid-template-columns: 28px minmax(0, 1fr) 148px 92px 44px var(--acts, 92px);
   padding: 7px 12px; border: 0; border-radius: 7px;
   background: none; text-align: left; width: 100%;
   transition: background 0.12s var(--ease);
@@ -753,6 +753,76 @@ input.field.review-title:focus {
 /* Native date and time pickers drawn in the dark scheme, not white. */
 input[type="time"], input[type="date"], select.sel { color-scheme: dark; }
 
+/* ------------------------------------------------ drag to reorder */
+body.is-dragging, body.is-dragging * { user-select: none; cursor: grabbing; }
+.trow .grip {
+  display: none; border: 0; background: none; padding: 0;
+  width: 22px; height: 28px; margin-left: auto;
+  color: var(--dim); font-size: 15px; line-height: 1;
+  cursor: grab; touch-action: none;       /* a drag, not a page scroll */
+}
+.trow .grip:hover { color: var(--text); }
+.trow .grip:focus-visible { display: block; outline: 2px solid var(--accent); border-radius: 4px; }
+.tracks.reorderable .trow:hover .grip { display: block; }
+.tracks.reorderable .trow:hover .t-num { display: none; }
+.tracks.reorderable .trow.dragging {
+  background: var(--card-hover); opacity: 0.92;
+  box-shadow: 0 10px 24px rgba(0, 0, 0, 0.45);
+  outline: 1px solid var(--accent-line);
+}
+.tracks.reorderable .trow.dragging .grip { display: block; cursor: grabbing; }
+.tracks.reorderable .trow.dragging .t-num { display: none; }
+/* Touch screens have no hover, so the handle is always there. */
+@media (hover: none) {
+  .tracks.reorderable .trow .grip { display: block; }
+  .tracks.reorderable .trow .t-num { display: none; }
+}
+
+/* --------------------------------------------------------- sleep timer */
+.sleep-btn {
+  display: inline-flex; align-items: center; gap: 5px;
+  height: 28px; padding: 0 8px; border: 0; border-radius: 99px;
+  background: none; color: var(--dim); font-size: 14px;
+  transition: color 0.13s var(--ease), background 0.13s var(--ease);
+}
+.sleep-btn:hover { color: var(--text); background: rgba(255, 255, 255, 0.07); }
+.sleep-btn.on { color: var(--accent); background: var(--accent-soft); }
+.sleep-left {
+  font-size: 11.5px; font-weight: 700; font-variant-numeric: tabular-nums;
+}
+.sleep-pop {
+  position: fixed; right: 14px; bottom: calc(var(--player-h) + 16px);
+  width: 220px; z-index: 70; padding: 6px;
+  background: var(--elevated); border: 1px solid var(--line);
+  border-radius: var(--radius); box-shadow: var(--shadow);
+}
+.sleep-head {
+  padding: 8px 10px 6px; font-size: 11px; font-weight: 700;
+  letter-spacing: 0.08em; text-transform: uppercase; color: var(--dim);
+}
+.sleep-opt {
+  display: flex; justify-content: space-between; align-items: center;
+  width: 100%; padding: 9px 10px; border: 0; border-radius: 7px;
+  background: none; text-align: left; font-size: 14px;
+}
+.sleep-opt:hover { background: var(--card-hover); }
+.sleep-opt.on { color: var(--accent); }
+.sleep-opt.off { color: var(--danger); border-top: 1px solid var(--line);
+                 border-radius: 0 0 7px 7px; margin-top: 4px; }
+
+/* ------------------------------------------------------------ sharing */
+.share-row { display: flex; gap: 8px; }
+.share-row .field { flex: 1; font-size: 13px; }
+
+/* A share link opens outside the signed-in shell: content and player. */
+.public-shell {
+  display: grid; height: 100vh; height: 100dvh; gap: 8px; padding: 8px;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: minmax(0, 1fr) var(--player-h);
+  grid-template-areas: "main" "player";
+}
+.public-shell:not(:has(.player)) { grid-template-rows: minmax(0, 1fr); }
+
 /* mobile bottom navigation, desktop hides it */
 .tabbar { display: none; }
 
@@ -815,6 +885,10 @@ input[type="time"], input[type="date"], select.sel { color-scheme: dark; }
   .tracks-head { display: none; }
   .trow { grid-template-columns: 1fr 40px 34px; padding: 8px 6px; gap: 8px; }
   .trow .t-index, .trow .t-genre, .trow .t-extra { display: none; }
+  .tracks.reorderable .trow { grid-template-columns: 26px 1fr 40px 34px; }
+  .tracks.reorderable .trow .t-index { display: block; }
+  .public-shell { padding: 0; gap: 0; }
+  .sleep-pop { bottom: calc(var(--player-h) + 64px); }
   .trow .t-acts .only-wide { display: none; }
 
   .player { grid-template-columns: 1fr auto; gap: 8px; padding: 0 10px; }

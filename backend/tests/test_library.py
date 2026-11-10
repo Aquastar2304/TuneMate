@@ -400,3 +400,101 @@ def test_library_endpoints_all_require_a_token(client):
     ):
         response = getattr(client, method)(f"{API}{path}")
         assert response.status_code == 401, f"{method} {path} was not guarded"
+
+
+# ============================================================= sharing
+def _playlist_with_a_track(client, auth, name="Shared List") -> dict:
+    track = _a_playable_track(client, auth)
+    return client.post(f"{API}/library/playlists", headers=auth, json={
+        "name": name, "description": "for friends",
+        "track_ids": [track["id"]]}).json()
+
+
+def test_share_makes_a_link_and_reuses_it(client, auth):
+    playlist = _playlist_with_a_track(client, auth)
+    first = client.post(f"{API}/library/playlists/{playlist['id']}/share",
+                        headers=auth)
+    assert first.status_code == 200, first.text
+    token = first.json()["token"]
+    assert len(token) >= 16
+
+    again = client.post(f"{API}/library/playlists/{playlist['id']}/share",
+                        headers=auth).json()["token"]
+    assert again == token, "sharing twice must not break a link already sent"
+
+    detail = client.get(f"{API}/library/playlists/{playlist['id']}",
+                        headers=auth).json()
+    assert detail["share_token"] == token
+
+
+def test_a_shared_link_opens_without_any_account(client, auth):
+    playlist = _playlist_with_a_track(client, auth, "Public One")
+    token = client.post(f"{API}/library/playlists/{playlist['id']}/share",
+                        headers=auth).json()["token"]
+
+    public = client.get(f"{API}/shared/{token}")      # no Authorization
+    assert public.status_code == 200, public.text
+    body = public.json()
+    assert body["name"] == "Public One"
+    assert body["track_count"] == 1
+    assert body["tracks"][0]["playable"] is True
+    assert body["owner_name"] == "library"
+
+
+def test_a_shared_link_reveals_nothing_private(client, auth):
+    playlist = _playlist_with_a_track(client, auth, "Private Bits")
+    track_id = playlist["tracks"][0]["id"]
+    client.put(f"{API}/library/likes/{track_id}", headers=auth)
+    token = client.post(f"{API}/library/playlists/{playlist['id']}/share",
+                        headers=auth).json()["token"]
+
+    raw = client.get(f"{API}/shared/{token}").text
+    assert "@tunemate.dev" not in raw, "the owner email must never leak"
+    body = client.get(f"{API}/shared/{token}").json()
+    assert "user_id" not in body and "email" not in body
+    assert all(t["liked"] is False for t in body["tracks"]), (
+        "the owner likes are not public")
+
+
+def test_revoking_kills_the_link(client, auth):
+    playlist = _playlist_with_a_track(client, auth, "Short Lived")
+    token = client.post(f"{API}/library/playlists/{playlist['id']}/share",
+                        headers=auth).json()["token"]
+    assert client.delete(f"{API}/library/playlists/{playlist['id']}/share",
+                         headers=auth).status_code == 204
+
+    gone = client.get(f"{API}/shared/{token}")
+    assert gone.status_code == 404
+    assert gone.json()["error"]["code"] == "SHARE_NOT_FOUND"
+
+
+def test_deleting_a_playlist_kills_its_link(client, auth):
+    playlist = _playlist_with_a_track(client, auth, "Doomed Share")
+    token = client.post(f"{API}/library/playlists/{playlist['id']}/share",
+                        headers=auth).json()["token"]
+    client.delete(f"{API}/library/playlists/{playlist['id']}", headers=auth)
+    assert client.get(f"{API}/shared/{token}").status_code == 404
+
+
+def test_only_the_owner_can_share_or_unshare(client, auth, other):
+    playlist = _playlist_with_a_track(client, auth, "Mine To Share")
+    assert client.post(f"{API}/library/playlists/{playlist['id']}/share",
+                       headers=other).status_code == 404
+    token = client.post(f"{API}/library/playlists/{playlist['id']}/share",
+                        headers=auth).json()["token"]
+    assert client.delete(f"{API}/library/playlists/{playlist['id']}/share",
+                         headers=other).status_code == 404
+    assert client.get(f"{API}/shared/{token}").status_code == 200
+
+
+def test_a_made_up_token_is_a_plain_404(client):
+    assert client.get(f"{API}/shared/notarealtokenatall").status_code == 404
+    assert client.get(f"{API}/shared/x").status_code == 422     # too short
+
+
+def test_the_shared_router_has_no_write_routes():
+    """Read-only by construction, not by convention."""
+    from app.routers import shared_router
+    methods = {m for route in shared_router.routes for m in route.methods}
+    assert methods <= {"GET", "HEAD"}
+

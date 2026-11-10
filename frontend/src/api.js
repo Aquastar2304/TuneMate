@@ -173,6 +173,14 @@ export const api = {
     request(`/library/playlists/${id}/order`,
             { method: "PUT", body: { track_ids: trackIds } }),
 
+  sharePlaylist: (id) =>
+    request(`/library/playlists/${id}/share`, { method: "POST" }),
+  unsharePlaylist: (id) =>
+    request(`/library/playlists/${id}/share`, { method: "DELETE" }),
+  // Public: works with no account, which is the point of a share link.
+  sharedPlaylist: (token) =>
+    request(`/shared/${encodeURIComponent(token)}`),
+
   recent: () => request("/library/recent"),
   logPlay: (trackId) =>
     request(`/library/recent/${trackId}`, { method: "POST" }),

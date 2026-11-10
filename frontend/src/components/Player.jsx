@@ -54,14 +54,56 @@ function Queue({ onClose }) {
   );
 }
 
+const SLEEP_CHOICES = [
+  { value: 15, label: "15 minutes" },
+  { value: 30, label: "30 minutes" },
+  { value: 45, label: "45 minutes" },
+  { value: 60, label: "1 hour" },
+  { value: "track", label: "End of this track" },
+];
+
+function clock(seconds) {
+  const m = Math.floor(seconds / 60);
+  return `${m}:${String(seconds % 60).padStart(2, "0")}`;
+}
+
+/* Sleep timer: stop after a while, fading out rather than cutting off. */
+function SleepMenu({ onClose }) {
+  const { sleep, setSleepTimer } = usePlayer();
+  const chosen = sleep ? (sleep.mode === "track" ? "track" : sleep.minutes) : null;
+
+  return (
+    <div className="sleep-pop" role="dialog" aria-label="Sleep timer">
+      <p className="sleep-head">Sleep timer</p>
+      {SLEEP_CHOICES.map((choice) => (
+        <button
+          key={choice.value}
+          className={`sleep-opt ${chosen === choice.value ? "on" : ""}`}
+          onClick={() => { setSleepTimer(choice.value); onClose(); }}
+        >
+          {choice.label}
+          {chosen === choice.value && <span aria-hidden="true">&#10003;</span>}
+        </button>
+      ))}
+      {sleep && (
+        <button className="sleep-opt off"
+                onClick={() => { setSleepTimer(null); onClose(); }}>
+          Turn off timer
+        </button>
+      )}
+    </div>
+  );
+}
+
 export default function Player() {
   const {
     track, playing, position, duration, volume, muted, shuffle, repeat,
     problem, hasAudio, queue,
     toggle, next, previous, seek, setVolume, setMuted,
-    toggleShuffle, cycleRepeat, isLiked, toggleLike,
+    toggleShuffle, cycleRepeat, isLiked, toggleLike, sleep, sleepLeft,
   } = usePlayer();
   const [queueOpen, setQueueOpen] = useState(false);
+  const [sleepOpen, setSleepOpen] = useState(false);
 
   if (!track) return null;
 
@@ -71,6 +113,7 @@ export default function Player() {
   return (
     <>
       {queueOpen && <Queue onClose={() => setQueueOpen(false)} />}
+      {sleepOpen && <SleepMenu onClose={() => setSleepOpen(false)} />}
 
       <div className="player">
         {/* ------------------------------------------- what is playing */}
@@ -105,7 +148,8 @@ export default function Player() {
             >
               &#10802;
             </button>
-            <button className="mini" onClick={previous} aria-label="Previous">
+            <button className="mini" onClick={previous} aria-label="Previous"
+                    title="Previous (Shift + Left)">
               &#9198;
             </button>
             <button
@@ -113,10 +157,12 @@ export default function Player() {
               onClick={toggle}
               disabled={!hasAudio}
               aria-label={playing ? "Pause" : "Play"}
+              title={playing ? "Pause (Space)" : "Play (Space)"}
             >
               {playing ? "\u275A\u275A" : "\u25B6"}
             </button>
-            <button className="mini" onClick={next} aria-label="Next">
+            <button className="mini" onClick={next} aria-label="Next"
+                    title="Next (Shift + Right)">
               &#9197;
             </button>
             <button
@@ -150,8 +196,21 @@ export default function Player() {
         {/* ------------------------------------------ queue + volume */}
         <div className="p-right">
           <button
+            className={`sleep-btn ${sleep ? "on" : ""}`}
+            onClick={() => { setSleepOpen((open) => !open); setQueueOpen(false); }}
+            aria-pressed={Boolean(sleep)}
+            aria-label="Sleep timer"
+            title={sleep ? "Sleep timer on" : "Sleep timer"}
+          >
+            <span aria-hidden="true">&#9790;</span>
+            {sleep?.mode === "minutes" && sleepLeft !== null && (
+              <span className="sleep-left">{clock(sleepLeft)}</span>
+            )}
+            {sleep?.mode === "track" && <span className="sleep-left">end</span>}
+          </button>
+          <button
             className={`mini ${queueOpen ? "on" : ""}`}
-            onClick={() => setQueueOpen((open) => !open)}
+            onClick={() => { setQueueOpen((open) => !open); setSleepOpen(false); }}
             aria-pressed={queueOpen}
             aria-label="Queue"
             title="Queue"
@@ -162,6 +221,7 @@ export default function Player() {
             className="mini"
             onClick={() => setMuted(!muted)}
             aria-label={muted ? "Unmute" : "Mute"}
+            title={muted ? "Unmute (M)" : "Mute (M)"}
           >
             {muted || volume === 0 ? "\u{1F507}" : volume < 0.5 ? "\u{1F508}" : "\u{1F50A}"}
           </button>

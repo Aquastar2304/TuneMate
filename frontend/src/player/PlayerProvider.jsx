@@ -53,6 +53,9 @@ export function PlayerProvider({ children, onAuthError }) {
   const [repeat, setRepeat] = useState(REPEAT.OFF);
   const [problem, setProblem] = useState(null);
   const [likedIds, setLikedIds] = useState(() => new Set());
+  // Sleep timer: {mode: "minutes", endsAt, minutes} | {mode: "track"} | null
+  const [sleep, setSleep] = useState(null);
+  const [sleepLeft, setSleepLeft] = useState(null);       // seconds
 
   const track = cursor >= 0 && order[cursor] !== undefined
     ? queue[order[cursor]] || null
@@ -214,6 +217,97 @@ export function PlayerProvider({ children, onAuthError }) {
     setPlaying(false); setContext(null); setProblem(null);
   }, []);
 
+  /* ---------------------------------------------------- sleep timer */
+  // What the volume should return to after a fade, read without making
+  // the fade depend on every volume change.
+  const levelRef = useRef(volume);
+  useEffect(() => { levelRef.current = muted ? 0 : volume; }, [volume, muted]);
+
+  // Fade over four seconds and then pause, rather than cutting the sound
+  // dead: someone falling asleep should not be woken by the silence.
+  const fadeOutAndPause = useCallback(() => new Promise((resolve) => {
+    const audio = audioRef.current;
+    if (!audio || audio.paused) { resolve(); return; }
+    const start = audio.volume;
+    const steps = 20;
+    let step = 0;
+    const timer = setInterval(() => {
+      step += 1;
+      audio.volume = Math.max(0, start * (1 - step / steps));
+      if (step >= steps) {
+        clearInterval(timer);
+        audio.pause();
+        audio.volume = levelRef.current;   // ready for the next play
+        setPlaying(false);
+        resolve();
+      }
+    }, 200);
+  }), []);
+
+  const setSleepTimer = useCallback((choice) => {
+    if (!choice) { setSleep(null); setSleepLeft(null); return; }
+    if (choice === "track") { setSleep({ mode: "track" }); setSleepLeft(null); return; }
+    setSleep({ mode: "minutes", minutes: choice,
+               endsAt: Date.now() + choice * 60 * 1000 });
+  }, []);
+
+  useEffect(() => {
+    if (!sleep || sleep.mode !== "minutes") return undefined;
+    let fading = false;
+    const tick = () => {
+      const left = Math.max(0, Math.round((sleep.endsAt - Date.now()) / 1000));
+      setSleepLeft(left);
+      if (left <= 0 && !fading) {
+        fading = true;
+        fadeOutAndPause().then(() => { setSleep(null); setSleepLeft(null); });
+      }
+    };
+    tick();
+    const timer = setInterval(tick, 1000);
+    return () => clearInterval(timer);
+  }, [sleep, fadeOutAndPause]);
+
+  /* ------------------------------------------------------- keyboard */
+  // The latest handlers, so the listener is bound once and never stale.
+  const keys = useRef({});
+  keys.current = { toggle, next, previous, seek, setMuted, muted,
+                   hasAudio: Boolean(source) };
+
+  useEffect(() => {
+    const onKey = (event) => {
+      if (event.defaultPrevented || event.ctrlKey || event.metaKey
+          || event.altKey) return;
+      // Typing a playlist name or a routine must never pause the music.
+      const el = event.target;
+      const tag = el && el.tagName;
+      if (el && (el.isContentEditable || tag === "INPUT"
+                 || tag === "TEXTAREA" || tag === "SELECT")) return;
+
+      const k = keys.current;
+      const audio = audioRef.current;
+      if (!k.hasAudio || !audio) return;
+
+      if (event.code === "Space") {
+        event.preventDefault();             // and do not scroll the page
+        k.toggle();
+      } else if (event.key === "ArrowRight" && event.shiftKey) {
+        event.preventDefault(); k.next();
+      } else if (event.key === "ArrowLeft" && event.shiftKey) {
+        event.preventDefault(); k.previous();
+      } else if (event.key === "ArrowRight") {
+        event.preventDefault();
+        k.seek(Math.min(audio.duration || 0, audio.currentTime + 5));
+      } else if (event.key === "ArrowLeft") {
+        event.preventDefault();
+        k.seek(Math.max(0, audio.currentTime - 5));
+      } else if (event.key === "m" || event.key === "M") {
+        k.setMuted(!k.muted);
+      }
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
+
   /* -------------------------------------------- element side-effects */
   useEffect(() => {
     const audio = audioRef.current;
@@ -225,8 +319,9 @@ export function PlayerProvider({ children, onAuthError }) {
 
   useEffect(() => {
     const audio = audioRef.current;
-    if (audio) audio.loop = repeat === REPEAT.ONE;
-  }, [repeat]);
+    // With "end of track" set, the track has to be allowed to end.
+    if (audio) audio.loop = repeat === REPEAT.ONE && sleep?.mode !== "track";
+  }, [repeat, sleep]);
 
   // Start the new track, and record the play once it is really playing.
   useEffect(() => {
@@ -284,11 +379,12 @@ export function PlayerProvider({ children, onAuthError }) {
     toggle, next, previous, seek, setVolume,
     setMuted, toggleShuffle, cycleRepeat,
     isLiked, toggleLike, refreshLikes, likedCount: likedIds.size,
+    sleep, sleepLeft, setSleepTimer,
   }), [track, queue, order, cursor, context, playing, position, duration,
        volume, muted, shuffle, repeat, problem, source, playTracks, playNow,
        addToQueue, jumpTo, clear, toggle, next, previous, seek, setVolume,
        toggleShuffle, cycleRepeat, isLiked, toggleLike, refreshLikes,
-       likedIds.size]);
+       likedIds.size, sleep, sleepLeft, setSleepTimer]);
 
   return (
     <PlayerContext.Provider value={value}>
@@ -304,7 +400,12 @@ export function PlayerProvider({ children, onAuthError }) {
         onPlay={() => setPlaying(true)}
         onPause={() => setPlaying(false)}
         onEnded={() => {
-          // repeat-one is handled by the element's own loop flag.
+          if (sleep?.mode === "track") {     // the sleep timer wins
+            setSleep(null);
+            setPlaying(false);
+            return;
+          }
+          // repeat-one is handled by the element loop flag.
           if (repeat !== REPEAT.ONE) next();
         }}
         onError={() => {

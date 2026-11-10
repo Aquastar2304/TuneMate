@@ -9,6 +9,106 @@ import { Confirm, Empty, Loading, PlayBar } from "../components/Bits.jsx";
  * order to the server, which rewrites positions, so a refresh or another
  * device shows the same order.
  */
+function shareUrl(token) {
+  return `${window.location.origin}${window.location.pathname}#/shared/${token}`;
+}
+
+/* Make, copy or turn off the public link for one playlist. */
+function ShareDialog({ playlist, onClose, onChange }) {
+  const [token, setToken] = useState(playlist.share_token || null);
+  const [busy, setBusy] = useState(false);
+  const [copied, setCopied] = useState(false);
+  const [problem, setProblem] = useState(null);
+
+  const create = async () => {
+    setBusy(true); setProblem(null);
+    try {
+      const result = await api.sharePlaylist(playlist.id);
+      setToken(result.token);
+      onChange(result.token);
+    } catch (error) {
+      setProblem(error.message);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const stop = async () => {
+    setBusy(true); setProblem(null);
+    try {
+      await api.unsharePlaylist(playlist.id);
+      setToken(null);
+      onChange(null);
+    } catch (error) {
+      setProblem(error.message);
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const copy = async () => {
+    const link = shareUrl(token);
+    try {
+      await navigator.clipboard.writeText(link);
+    } catch {
+      // Clipboard access can be refused; select the text instead.
+      document.getElementById("share-link")?.select();
+    }
+    setCopied(true);
+    setTimeout(() => setCopied(false), 1800);
+  };
+
+  return (
+    <div className="scrim" role="dialog" aria-modal="true" aria-label="Share playlist"
+         onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}>
+      <div className="modal">
+        <h3>Share &ldquo;{playlist.name}&rdquo;</h3>
+        <p style={{ color: "var(--muted)", fontSize: 13.5, marginTop: 6 }}>
+          Anyone with the link can see and play this playlist, without an
+          account. They cannot change it, and they never see your email.
+        </p>
+
+        {problem && (
+          <div className="notice warn" style={{ marginTop: 14 }}>{problem}</div>
+        )}
+
+        <div className="mbody">
+          {token ? (
+            <div className="share-row">
+              <input id="share-link" className="field" readOnly
+                     value={shareUrl(token)}
+                     onFocus={(e) => e.target.select()}
+                     aria-label="Share link" />
+              <button className="btn small" onClick={copy}>
+                {copied ? "Copied" : "Copy"}
+              </button>
+            </div>
+          ) : (
+            <p style={{ color: "var(--dim)", fontSize: 13.5 }}>
+              This playlist is private. Make a link to share it.
+            </p>
+          )}
+        </div>
+
+        <div className="mfoot">
+          {token && (
+            <button className="btn ghost small" disabled={busy} onClick={stop}
+                    style={{ marginRight: "auto" }}>
+              Stop sharing
+            </button>
+          )}
+          <button className="btn ghost small" onClick={onClose}>Close</button>
+          {!token && (
+            <button className="btn small" disabled={busy} onClick={create}>
+              {busy ? "Making link…" : "Make a link"}
+            </button>
+          )}
+        </div>
+      </div>
+    </div>
+  );
+}
+
 export default function UserPlaylist({ playlistId, onBack, onChanged,
                                        onDeleted, onExplore, onAddTo }) {
   const [playlist, setPlaylist] = useState(null);
@@ -18,6 +118,7 @@ export default function UserPlaylist({ playlistId, onBack, onChanged,
   const [description, setDescription] = useState("");
   const [confirming, setConfirming] = useState(false);
   const [busy, setBusy] = useState(false);
+  const [sharing, setSharing] = useState(false);
 
   const load = () => {
     api.myPlaylist(playlistId)
@@ -60,18 +161,17 @@ export default function UserPlaylist({ playlistId, onBack, onChanged,
     }
   };
 
-  const move = async (index, offset) => {
-    const ids = playlist.tracks.map((t) => t.id);
-    const target = index + offset;
-    if (target < 0 || target >= ids.length) return;
-    [ids[index], ids[target]] = [ids[target], ids[index]];
-    setBusy(true);
+  // Optimistic: the list moves the instant the row is dropped, then the
+  // server confirms. If it refuses, the old order comes back.
+  const reorder = async (ids) => {
+    const before = playlist;
+    const byId = new Map(playlist.tracks.map((t) => [t.id, t]));
+    setPlaylist({ ...playlist, tracks: ids.map((id) => byId.get(id)) });
     try {
       setPlaylist(await api.reorderPlaylist(playlistId, ids));
     } catch (error) {
+      setPlaylist(before);
       setProblem(error.message);
-    } finally {
-      setBusy(false);
     }
   };
 
@@ -95,6 +195,14 @@ export default function UserPlaylist({ playlistId, onBack, onChanged,
 
   return (
     <>
+      {sharing && (
+        <ShareDialog
+          playlist={playlist}
+          onClose={() => setSharing(false)}
+          onChange={(token) => setPlaylist({ ...playlist, share_token: token })}
+        />
+      )}
+
       {confirming && (
         <Confirm
           title={`Delete "${playlist.name}"?`}
@@ -162,6 +270,9 @@ export default function UserPlaylist({ playlistId, onBack, onChanged,
           <button className="btn ghost small" onClick={() => setEditing(true)}>
             Rename
           </button>
+          <button className="btn ghost small" onClick={() => setSharing(true)}>
+            {playlist.share_token ? <>&#128279; Shared</> : "Share"}
+          </button>
           <button className="btn ghost small" onClick={() => setConfirming(true)}>
             Delete
           </button>
@@ -179,33 +290,14 @@ export default function UserPlaylist({ playlistId, onBack, onChanged,
           Add songs from Explore Music using the plus on any row.
         </Empty>
       ) : (
-        <>
-          <TrackList
-            tracks={playlist.tracks}
-            context={context}
-            extraColumn="added_at"
-            onAddTo={onAddTo}
-            onRemove={remove}
-          />
-          <div className="row" style={{ marginTop: 18, gap: 8 }}>
-            <span style={{ color: "var(--dim)", fontSize: 13 }}>Reorder:</span>
-            {playlist.tracks.map((track, index) => (
-              <span key={track.id} className="chips" style={{ gap: 2 }}>
-                <button className="mini" disabled={busy || index === 0}
-                        onClick={() => move(index, -1)}
-                        aria-label={`Move ${track.title} up`}>
-                  &#9650;
-                </button>
-                <button className="mini"
-                        disabled={busy || index === playlist.tracks.length - 1}
-                        onClick={() => move(index, 1)}
-                        aria-label={`Move ${track.title} down`}>
-                  &#9660;
-                </button>
-              </span>
-            ))}
-          </div>
-        </>
+        <TrackList
+          tracks={playlist.tracks}
+          context={context}
+          extraColumn="added_at"
+          onAddTo={onAddTo}
+          onRemove={remove}
+          onReorder={reorder}
+        />
       )}
     </>
   );

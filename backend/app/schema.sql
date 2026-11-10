@@ -182,3 +182,16 @@ CREATE TABLE IF NOT EXISTS recently_played (
 );
 CREATE INDEX IF NOT EXISTS idx_recent_user_time
     ON recently_played(user_id, played_at DESC);
+
+-- ------------------------------------------------------ shared playlists
+-- One public, read-only link per hand-made playlist. A separate table
+-- rather than a new column on user_playlists, because CREATE TABLE IF NOT
+-- EXISTS reaches databases that already exist and ALTER TABLE does not.
+-- Deleting the playlist deletes its link; the token is random, so a link
+-- cannot be guessed from a playlist id.
+CREATE TABLE IF NOT EXISTS playlist_shares (
+    token       TEXT    PRIMARY KEY,
+    playlist_id INTEGER NOT NULL UNIQUE
+                REFERENCES user_playlists(id) ON DELETE CASCADE,
+    created_at  TEXT    NOT NULL DEFAULT (datetime('now'))
+);

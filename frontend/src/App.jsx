@@ -21,6 +21,7 @@ import HobbyPlaylist from "./screens/HobbyPlaylist.jsx";
 import Library from "./screens/Library.jsx";
 import LikedSongs from "./screens/LikedSongs.jsx";
 import UserPlaylist from "./screens/UserPlaylist.jsx";
+import SharedPlaylist from "./screens/SharedPlaylist.jsx";
 
 import {
   enableNotifications, notificationState, registerServiceWorker,
@@ -391,6 +392,13 @@ function Workspace({ onSignOut }) {
   );
 }
 
+/* A share link: #/shared/{token}. Read outside the workspace router,
+ * because it has to work for someone who is not signed in. */
+function readSharedToken() {
+  const match = window.location.hash.match(/^#\/shared\/([^/?#]+)/);
+  return match ? decodeURIComponent(match[1]) : null;
+}
+
 /* -------------------------------------------------- waking screen */
 function Waking({ slow }) {
   return (
@@ -423,6 +431,13 @@ export default function App() {
   const [error, setError] = useState(null);
   // "checking" -> "waking" (only if slow) -> "ready" | "down"
   const [server, setServer] = useState("checking");
+  const [sharedToken, setSharedToken] = useState(readSharedToken);
+
+  useEffect(() => {
+    const onChange = () => setSharedToken(readSharedToken());
+    window.addEventListener("hashchange", onChange);
+    return () => window.removeEventListener("hashchange", onChange);
+  }, []);
 
   // Nothing talks to the API until it answers /health, so a cold start
   // shows a waiting screen instead of a timeout or a token error.
@@ -480,6 +495,15 @@ export default function App() {
           </button>
         </div>
       </div>
+    );
+  }
+
+  // A share link opens for anyone, signed in or not.
+  if (sharedToken) {
+    return (
+      <PlayerProvider onAuthError={() => {}}>
+        <SharedPlaylist token={sharedToken} signedIn={signedIn} />
+      </PlayerProvider>
     );
   }
 

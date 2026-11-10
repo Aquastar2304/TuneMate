@@ -186,3 +186,12 @@ CREATE TABLE IF NOT EXISTS recently_played (
 );
 CREATE INDEX IF NOT EXISTS idx_recent_user_time
     ON recently_played(user_id, played_at DESC);
+
+-- ------------------------------------------------------ shared playlists
+CREATE TABLE IF NOT EXISTS playlist_shares (
+    token       TEXT    PRIMARY KEY,
+    playlist_id INTEGER NOT NULL UNIQUE
+                REFERENCES user_playlists(id) ON DELETE CASCADE,
+    created_at  TEXT    NOT NULL
+        DEFAULT to_char(now() AT TIME ZONE 'UTC', 'YYYY-MM-DD HH24:MI:SS')
+);
