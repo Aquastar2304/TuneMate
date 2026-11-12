@@ -1,0 +1,15 @@
+{
+  "appId": "com.tunemate.app",
+  "appName": "TuneMate",
+  "webDir": "www",
+  "server": {
+    "url": "https://tunemate-web.pages.dev",
+    "androidScheme": "https",
+    "errorPath": "offline.html"
+  },
+  "android": {
+    "backgroundColor": "#09090b",
+    "allowMixedContent": false,
+    "webContentsDebuggingEnabled": false
+  }
+}

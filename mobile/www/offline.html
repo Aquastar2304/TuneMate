@@ -1,0 +1,29 @@
+<!doctype html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, user-scalable=no">
+<title>TuneMate</title>
+<style>
+  html, body { height: 100%; margin: 0; background: #09090b; color: #f4f4f6;
+               font: 15px/1.5 system-ui, sans-serif; -webkit-tap-highlight-color: transparent; }
+  body { display: grid; place-items: center; text-align: center; padding: 24px; box-sizing: border-box; }
+  .ball { width: 22px; height: 22px; border-radius: 50%; background: #a78bfa; margin: 0 auto 22px;
+          animation: hop 1.1s cubic-bezier(.3,0,.7,1) infinite alternate; }
+  @keyframes hop { from { transform: translateY(0); } to { transform: translateY(-26px); } }
+  h1 { font-size: 22px; margin: 0 0 6px; }
+  p { color: #a1a1aa; margin: 0 0 22px; }
+  button { background: #a78bfa; color: #1b1030; border: 0; border-radius: 999px;
+           padding: 12px 26px; font-weight: 700; font-size: 15px; }
+  button:active { transform: scale(.96); }
+</style>
+</head>
+<body>
+  <div>
+    <div class="ball"></div>
+    <h1>You're offline</h1>
+    <p>TuneMate needs the internet to stream music.</p>
+    <button onclick="location.href='https://tunemate-web.pages.dev'">Try again</button>
+  </div>
+</body>
+</html>

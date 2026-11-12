@@ -2,15 +2,53 @@
 <html lang="en">
   <head>
     <meta charset="UTF-8" />
-    <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover" />
-    <meta name="theme-color" content="#121016" />
+    <!-- An app does not pinch-zoom; the layout is built for phone widths. -->
+    <meta name="viewport" content="width=device-width, initial-scale=1, maximum-scale=1, user-scalable=no, viewport-fit=cover" />
+    <meta name="theme-color" content="#09090b" />
+    <meta name="color-scheme" content="dark" />
+    <meta name="format-detection" content="telephone=no" />
     <link rel="manifest" href="/manifest.webmanifest" />
-    <link rel="apple-touch-icon" href="/icon-192.png" />
+    <link rel="icon" type="image/png" href="/favicon.png" />
+    <link rel="apple-touch-icon" href="/apple-touch-icon.png" />
     <meta name="apple-mobile-web-app-capable" content="yes" />
     <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <link rel="stylesheet" href="/src/intro.css" />
     <title>TuneMate</title>
   </head>
   <body>
+    <!-- Launch intro (src/intro.css). Plain markup so it paints before
+         any JavaScript loads; removed once it has faded out. -->
+    <div id="intro" aria-hidden="true">
+      <svg viewBox="0 0 420 180" xmlns="http://www.w3.org/2000/svg">
+        <defs>
+          <filter id="intro-goo" x="-20%" y="-40%" width="140%" height="180%">
+            <feGaussianBlur in="SourceGraphic" stdDeviation="6" result="blur" />
+            <feColorMatrix in="blur" mode="matrix"
+              values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 22 -10" />
+          </filter>
+        </defs>
+        <g filter="url(#intro-goo)">
+          <text class="word word-goo" x="200" y="112" text-anchor="middle">tunemate</text>
+          <g class="ball-x"><circle class="ball" cx="0" cy="0" r="14" /></g>
+        </g>
+        <text class="word word-crisp" x="200" y="112" text-anchor="middle">tunemate</text>
+        <!-- The ball comes back as the full stop: the same mark as the app icon. -->
+        <circle class="dot" cx="372" cy="103" r="9" />
+        <text class="tagline" x="210" y="150" text-anchor="middle">MUSIC FOR EVERY MOMENT</text>
+      </svg>
+    </div>
+    <script>
+      // Once per launch: an app start (or a new browser tab) plays it,
+      // reloads and in-app navigation do not.
+      (function () {
+        var intro = document.getElementById("intro");
+        var seen = false;
+        try { seen = sessionStorage.getItem("tm-intro") === "1";
+              sessionStorage.setItem("tm-intro", "1"); } catch (e) {}
+        if (seen) { intro.remove(); return; }
+        setTimeout(function () { intro.remove(); }, 3000);
+      })();
+    </script>
     <div id="root"></div>
     <script type="module" src="/src/main.jsx"></script>
   </body>

@@ -40,3 +40,22 @@ dist/
 
 # --- Evaluation set: raw replies stay local (see docs/annotation-guidelines.md) ---
 backend/data/eval/responses.txt
+
+# --- Signing keys and app packages (never commit) ---
+*.keystore
+*.jks
+keystore.properties
+signing-key-info.txt
+*Google Play package*/
+*.apk
+*.aab
+
+# --- Mobile shell build output ---
+mobile/node_modules/
+mobile/android/local.properties
+mobile/android/.gradle/
+mobile/android/build/
+mobile/android/app/build/
+mobile/android/capacitor-cordova-android-plugins/build/
+
+# --- Local tool config ---

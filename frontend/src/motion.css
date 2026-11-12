@@ -65,6 +65,9 @@
 .card:hover .art { box-shadow: 0 10px 24px rgba(0, 0, 0, 0.5); }
 .cat:hover { transform: translateY(-3px) scale(1.01); filter: brightness(1.08); }
 .cat:active { transform: scale(0.97); }
+/* Everything else that can be tapped gets the same soft press. */
+.btn:active, .icon-btn:active, .pill:active, .profile-btn:active,
+.tabbar a:active, [role="button"]:not(.trow):active { transform: scale(0.96); }
 
 /* The chosen tab bounces. */
 .tabbar button.active .ico { animation: tabBounce 0.35s var(--ease); }

@@ -1,3 +1,4 @@
+import { nativePlayer } from "./native.js";
 import {
   createContext, useCallback, useContext, useEffect, useMemo, useRef, useState,
 } from "react";
@@ -370,6 +371,29 @@ export function PlayerProvider({ children, onAuthError }) {
     bind("nexttrack", next);
     bind("previoustrack", previous);
   }, [track, toggle, next, previous]);
+
+  // Inside the Android app: the native service mirrors the play state, so
+  // music keeps going in the background with notification controls.
+  const native = useMemo(() => nativePlayer(), []);
+  useEffect(() => {
+    if (!native || !track) return;
+    native.update({
+      playing, title: track.title, artist: track.artist,
+      cover: track.cover_url || null,
+    });
+  }, [native, track, playing]);
+
+  // Presses on the notification, lock screen or headset.
+  const remote = useRef({});
+  remote.current = {
+    toggle, next, previous,
+    pause: () => { if (playing) toggle(); },
+  };
+  useEffect(() => {
+    if (!native) return undefined;
+    const listener = native.onRemote((action) => remote.current[action]?.());
+    return () => { listener?.remove?.(); };
+  }, [native]);
 
   const value = useMemo(() => ({
     track, queue, order, cursor, context,

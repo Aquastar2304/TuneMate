@@ -1,0 +1,7 @@
+<?xml version='1.0' encoding='utf-8'?>
+<resources>
+    <string name="app_name">TuneMate</string>
+    <string name="title_activity_main">TuneMate</string>
+    <string name="package_name">com.tunemate.app</string>
+    <string name="custom_url_scheme">com.tunemate.app</string>
+</resources>

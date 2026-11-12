@@ -64,6 +64,24 @@ p  { margin: 0; }
 
 ::selection { background: var(--accent-soft); }
 
+/* ------------------------------------------------------- native feel
+ * Behave like an installed app, not a web page: no blue flash on tap,
+ * no text-selection or image menus on long-press, no pull-to-refresh
+ * or rubber-band scroll, and no focus ring after a tap (keyboard focus
+ * still shows one). Presses give a small scale instead (motion.css). */
+* { -webkit-tap-highlight-color: transparent; }
+html, body { overscroll-behavior: none; }
+body {
+  -webkit-user-select: none; user-select: none;
+  -webkit-touch-callout: none;
+  touch-action: manipulation;          /* no double-tap zoom delay */
+}
+input, textarea, select, [contenteditable] {
+  -webkit-user-select: text; user-select: text; -webkit-touch-callout: default;
+}
+img { -webkit-user-drag: none; }
+:focus:not(:focus-visible) { outline: none; }
+
 /* Scrollbars, so the dark theme does not get a light gutter. */
 *::-webkit-scrollbar { width: 11px; height: 11px; }
 *::-webkit-scrollbar-track { background: transparent; }

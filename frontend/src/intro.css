@@ -1,0 +1,100 @@
+/* The launch intro: a ball bounces in, lands, and the wordmark oozes out
+ * of it, then the whole thing fades into the app.
+ *
+ * Lives in index.html, not in React, so it is on screen the moment the
+ * page paints, before any JavaScript has loaded. The "goo" filter (blur,
+ * then a hard alpha threshold) is what makes the ball and the letters
+ * melt into each other while they move; once they settle, a crisp copy
+ * of the wordmark fades in over the gooey one.
+ */
+@import "@fontsource/fredoka/600.css";
+
+#intro {
+  position: fixed; inset: 0; z-index: 1000;
+  display: grid; place-items: center;
+  background:
+    radial-gradient(60% 45% at 50% 46%, rgba(139, 92, 246, 0.16), transparent 70%),
+    #09090b;
+  animation: intro-out 0.45s cubic-bezier(0.4, 0, 0.2, 1) 2.45s forwards;
+  pointer-events: none;
+}
+#intro svg { width: min(78vw, 420px); height: auto; overflow: visible;
+             animation: intro-zoom 0.45s cubic-bezier(0.4, 0, 0.2, 1) 2.45s forwards; }
+
+#intro .word {
+  font-family: "Fredoka", "Inter", system-ui, sans-serif;
+  font-weight: 600; font-size: 72px; letter-spacing: 0;
+  fill: #f4f4f6;
+}
+#intro .word-goo {
+  opacity: 0;
+  transform-box: fill-box; transform-origin: 50% 70%;
+  animation:
+    intro-ooze 0.7s cubic-bezier(0.2, 0.8, 0.2, 1) 1.12s forwards,
+    intro-hide 0.3s ease 1.8s forwards;
+}
+#intro .word-crisp { opacity: 0; animation: intro-show 0.3s ease 1.8s forwards; }
+#intro .dot {
+  fill: #a78bfa; transform-box: fill-box; transform-origin: 50% 50%;
+  transform: scale(0);
+  animation: intro-pop 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) 1.95s forwards;
+}
+@keyframes intro-pop { to { transform: scale(1); } }
+#intro .tagline {
+  font: 500 15px "Inter", system-ui, sans-serif; letter-spacing: 0.24em;
+  fill: #a1a1aa; opacity: 0;
+  animation: intro-rise 0.5s cubic-bezier(0.2, 0.8, 0.2, 1) 1.9s forwards;
+}
+
+#intro .ball-x { animation: intro-travel 1.25s cubic-bezier(0.3, 0.6, 0.5, 1) forwards; }
+#intro .ball {
+  fill: #a78bfa;
+  transform-box: fill-box; transform-origin: 50% 100%;
+  animation:
+    intro-bounce 1.25s linear forwards,
+    intro-melt 0.5s cubic-bezier(0.5, 0, 0.75, 0) 1.28s forwards;
+}
+
+/* Left to centre while it bounces. */
+@keyframes intro-travel {
+  from { transform: translateX(40px); }
+  to   { transform: translateX(200px); }
+}
+
+/* Falls from the top, three bounces, each lower, squashing on landing.
+ * Ground is y = 98: a radius-14 ball resting on the text baseline (112). */
+@keyframes intro-bounce {
+  0%   { transform: translateY(14px) scale(0.92, 1.08); animation-timing-function: cubic-bezier(0.55, 0, 1, 0.45); }
+  30%  { transform: translateY(98px) scale(1.3, 0.7);  animation-timing-function: cubic-bezier(0, 0.55, 0.45, 1); }
+  52%  { transform: translateY(46px) scale(0.94, 1.06); animation-timing-function: cubic-bezier(0.55, 0, 1, 0.45); }
+  70%  { transform: translateY(98px) scale(1.2, 0.8);  animation-timing-function: cubic-bezier(0, 0.55, 0.45, 1); }
+  83%  { transform: translateY(74px) scale(0.97, 1.03); animation-timing-function: cubic-bezier(0.55, 0, 1, 0.45); }
+  93%  { transform: translateY(98px) scale(1.1, 0.9); }
+  100% { transform: translateY(98px) scale(1, 1); }
+}
+
+/* The ball sinks into the letters as they spread out of it. */
+@keyframes intro-melt { to { r: 0; } }
+
+/* Letters start piled up under the ball and spread to their places. */
+@keyframes intro-ooze {
+  0%   { opacity: 0; letter-spacing: -0.62em; transform: scale(0.55); }
+  25%  { opacity: 1; }
+  100% { opacity: 1; letter-spacing: 0; transform: scale(1); }
+}
+@keyframes intro-hide { to { opacity: 0; } }
+@keyframes intro-show { to { opacity: 1; } }
+@keyframes intro-rise {
+  from { opacity: 0; transform: translateY(8px); }
+  to   { opacity: 1; transform: translateY(0); }
+}
+@keyframes intro-zoom { to { transform: scale(1.06); } }
+@keyframes intro-out  { to { opacity: 0; visibility: hidden; } }
+
+/* Reduced motion: no bounce, just the wordmark, then into the app. */
+@media (prefers-reduced-motion: reduce) {
+  #intro, #intro svg { animation-delay: 0.9s; }
+  #intro .ball, #intro .word-goo, #intro .ball-x { display: none; }
+  #intro .word-crisp, #intro .tagline { animation: intro-show 0.3s ease forwards; }
+  #intro .dot { transform: none; animation: none; }
+}
