@@ -1000,3 +1000,30 @@ body.is-dragging, body.is-dragging * { user-select: none; cursor: grabbing; }
     transition-duration: 0.01ms !important;
   }
 }
+
+/* ============================================ phone status & gesture bars
+ * Android 15+ draws apps edge to edge: the page runs under the status bar
+ * at the top and the gesture bar at the bottom. The app (Capacitor) passes
+ * their heights as --safe-area-inset-*; browsers and iOS use env(). Both
+ * resolve to 0 where there is no bar, so desktop is unchanged. */
+:root {
+  --sat: var(--safe-area-inset-top, env(safe-area-inset-top, 0px));
+  --sab: var(--safe-area-inset-bottom, env(safe-area-inset-bottom, 0px));
+}
+@media (max-width: 700px) {
+  .shell, .shell.with-panel {
+    padding-top: var(--sat);
+    grid-template-rows: minmax(0, 1fr) var(--player-h) calc(58px + var(--sab));
+  }
+  .shell.no-player, .shell.no-player.with-panel {
+    grid-template-rows: minmax(0, 1fr) calc(58px + var(--sab));
+  }
+  .tabbar { padding-bottom: var(--sab); }
+  .toast { bottom: calc(var(--player-h) + 58px + 16px + var(--sab)); }
+}
+/* Full-screen views outside the shell: a transparent border adds the gap
+ * without disturbing their own padding. */
+.auth-page, .center, .public-shell, .full-player {
+  border-top: var(--sat) solid transparent;
+  border-bottom: var(--sab) solid transparent;
+}

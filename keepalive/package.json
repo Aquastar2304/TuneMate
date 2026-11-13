@@ -1,0 +1,11 @@
+{
+  "name": "tunemate-keepalive",
+  "private": true,
+  "scripts": {
+    "deploy": "wrangler deploy",
+    "login": "wrangler login"
+  },
+  "devDependencies": {
+    "wrangler": "4.161.0"
+  }
+}
