@@ -20,7 +20,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
-from . import config, db, routers
+from . import config, db, mailer, routers
 from .recommend import EmptyCatalogue
 from .security import ApiError
 
@@ -165,4 +165,6 @@ def health() -> dict:
         # Surfaced so a deploy check can spot the cold-start logout trap
         # without reading the logs. Never the value, only whether it is set.
         "jwt_secret_set": getattr(app.state, "jwt_secret_set", False),
+        # Whether sign-up asks for an emailed code. Never any mail settings.
+        "email_verification": mailer.enabled(),
     }

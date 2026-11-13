@@ -580,6 +580,20 @@ input[type="range"]:disabled { opacity: 0.4; cursor: not-allowed; }
 }
 .qitem:hover { background: var(--card-hover); }
 .qitem.current { background: var(--accent-soft); }
+.qitem { cursor: pointer; }
+.qgrip {
+  flex: none; display: grid; place-items: center; width: 28px; height: 32px;
+  margin-right: -4px; border: 0; background: none; color: var(--dim);
+  cursor: grab; touch-action: none;       /* a drag, not a scroll */
+}
+.qgrip:hover { color: var(--text); }
+.qitem.dragging {
+  position: relative; z-index: 2;
+  background: var(--card-hover); outline: 1px solid var(--accent-line);
+  box-shadow: 0 12px 28px rgba(0, 0, 0, 0.5); transform: scale(1.02);
+}
+/* A row lifted by long-press, in a playlist: the same raised look. */
+.trow.dragging { transform: scale(1.015); }
 .qitem img, .qitem .ph {
   width: 34px; height: 34px; flex: none; border-radius: 5px; object-fit: cover;
   background: linear-gradient(145deg, #2b2142, #171225);
@@ -965,6 +979,9 @@ body.is-dragging, body.is-dragging * { user-select: none; cursor: grabbing; }
   .trow .t-index, .trow .t-genre, .trow .t-extra { display: none; }
   .tracks.reorderable .trow { grid-template-columns: 30px minmax(0, 1fr) 44px 38px; }
   .tracks.reorderable .trow .t-index { display: block; }
+  /* Phone layout: the handle is always shown, mouse or finger. */
+  .tracks.reorderable .trow .grip { display: block; }
+  .tracks.reorderable .trow .t-num { display: none; }
   .public-shell { padding: 0; gap: 0; }
   .sleep-pop { bottom: calc(var(--player-h) + 64px); }
   .trow .t-acts .only-wide { display: none; }

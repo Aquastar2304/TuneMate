@@ -8,13 +8,15 @@ correction the user makes on the review screen becomes labelled data.
 
 from __future__ import annotations
 
+import hashlib
+import hmac
 import secrets
 import time
 
 from fastapi import APIRouter, Depends, Header, Path, Query, Response, status
 from fastapi.responses import RedirectResponse
 
-from . import config, db, schemas, scheduler
+from . import config, db, mailer, schemas, scheduler
 from .pipeline import get_pipeline
 from .recommend import get_recommender, update_target_vector
 from .security import (
@@ -22,6 +24,7 @@ from .security import (
     create_access_token,
     decode_token,
     hash_password,
+    jwt_secret,
     verify_password,
 )
 
@@ -61,9 +64,146 @@ def _user_out(user: dict) -> schemas.UserOut:
 
 
 # ------------------------------------------------------------------ auth
+# Sign-up email verification. A code is 6 digits, valid for CODE_MINUTES,
+# with MAX_ATTEMPTS tries; a new one can be asked for after RESEND_SECONDS.
+CODE_MINUTES = 10
+MAX_ATTEMPTS = 5
+RESEND_SECONDS = 30
+
+
+def _code_hash(email: str, code: str) -> str:
+    """An HMAC, so a leaked table row does not reveal the code."""
+    message = f"{email.lower().strip()}:{code}".encode("utf-8")
+    return hmac.new(jwt_secret().encode("utf-8"), message,
+                    hashlib.sha256).hexdigest()
+
+
+def _new_code() -> str:
+    return f"{secrets.randbelow(1_000_000):06d}"
+
+
+def _send_code(email: str, name: str, code: str) -> None:
+    try:
+        mailer.send_code(email, name, code, CODE_MINUTES)
+    except mailer.MailError as exc:
+        raise ApiError("EMAIL_NOT_SENT",
+                       "We could not send the code just now. Try again in a "
+                       "minute.", 502) from exc
+
+
+def _token_for(user_id: int) -> schemas.TokenResponse:
+    user = dict(db.user_by_id(user_id))
+    return schemas.TokenResponse(access_token=create_access_token(user_id),
+                                 user=_user_out(user))
+
+
+@auth_router.post("/register/start", response_model=schemas.SignupStarted)
+def register_start(payload: schemas.RegisterRequest,
+                   response: Response) -> schemas.SignupStarted:
+    """Step one of sign-up: email a code. Without a mail service configured
+    (local development), the account is created straight away instead."""
+    email = str(payload.email).lower().strip()
+    if db.user_by_email(email) is not None:
+        raise ApiError("EMAIL_TAKEN", "That email is already registered", 409)
+
+    if not mailer.enabled():
+        token = register(payload)
+        response.status_code = 201
+        return schemas.SignupStarted(
+            verification_required=False, email=email,
+            access_token=token.access_token, user=token.user)
+
+    now = time.time()
+    pending = db.pending_signup(email)
+    if pending is not None and now - pending["sent_at"] < RESEND_SECONDS:
+        wait = int(RESEND_SECONDS - (now - pending["sent_at"])) + 1
+        raise ApiError("TOO_SOON", f"Wait {wait} seconds before asking for "
+                       "another code.", 429)
+
+    code = _new_code()
+    db.save_pending_signup(
+        email=email, display_name=payload.display_name,
+        timezone=payload.timezone,
+        password_hash=hash_password(payload.password),
+        code_hash=_code_hash(email, code),
+        expires_at=now + CODE_MINUTES * 60, sent_at=now)
+    try:
+        _send_code(email, payload.display_name, code)
+    except ApiError:
+        db.delete_pending_signup(email)
+        raise
+    response.status_code = 202
+    return schemas.SignupStarted(
+        verification_required=True, email=email,
+        expires_in=CODE_MINUTES * 60, resend_after=RESEND_SECONDS)
+
+
+@auth_router.post("/register/verify", response_model=schemas.TokenResponse,
+                  status_code=201)
+def register_verify(payload: schemas.VerifyRequest) -> schemas.TokenResponse:
+    """Step two: the code from the email creates the account."""
+    email = str(payload.email).lower().strip()
+    pending = db.pending_signup(email)
+    if pending is None or pending["expires_at"] < time.time():
+        raise ApiError("CODE_EXPIRED", "That code has expired. Ask for a "
+                       "new one.", 400)
+    if pending["attempts"] >= MAX_ATTEMPTS:
+        db.delete_pending_signup(email)
+        raise ApiError("TOO_MANY_ATTEMPTS", "Too many wrong codes. Start "
+                       "sign-up again.", 429)
+
+    if not hmac.compare_digest(pending["code_hash"],
+                               _code_hash(email, payload.code)):
+        db.count_failed_code(email)
+        left = MAX_ATTEMPTS - pending["attempts"] - 1
+        if left <= 0:
+            db.delete_pending_signup(email)
+            raise ApiError("TOO_MANY_ATTEMPTS", "Too many wrong codes. "
+                           "Start sign-up again.", 429)
+        raise ApiError("CODE_INVALID", "That code is not right. "
+                       f"{left} {'try' if left == 1 else 'tries'} left.", 400)
+
+    if db.user_by_email(email) is not None:          # finished elsewhere
+        db.delete_pending_signup(email)
+        raise ApiError("EMAIL_TAKEN", "That email is already registered", 409)
+    user_id = db.create_user(
+        email=email, password_hash=pending["password_hash"],
+        display_name=pending["display_name"], timezone=pending["timezone"])
+    db.delete_pending_signup(email)
+    return _token_for(user_id)
+
+
+@auth_router.post("/register/resend", response_model=schemas.SignupStarted,
+                  status_code=202)
+def register_resend(payload: schemas.ResendRequest) -> schemas.SignupStarted:
+    """A fresh code for a sign-up already under way."""
+    email = str(payload.email).lower().strip()
+    pending = db.pending_signup(email)
+    if pending is None:
+        raise ApiError("CODE_EXPIRED", "That sign-up has expired. Start "
+                       "again.", 400)
+    now = time.time()
+    if now - pending["sent_at"] < RESEND_SECONDS:
+        wait = int(RESEND_SECONDS - (now - pending["sent_at"])) + 1
+        raise ApiError("TOO_SOON", f"Wait {wait} seconds before asking for "
+                       "another code.", 429)
+    code = _new_code()
+    _send_code(email, pending["display_name"], code)
+    db.renew_pending_code(email, _code_hash(email, code),
+                          now + CODE_MINUTES * 60, now)
+    return schemas.SignupStarted(
+        verification_required=True, email=email,
+        expires_in=CODE_MINUTES * 60, resend_after=RESEND_SECONDS)
+
+
 @auth_router.post("/register", response_model=schemas.TokenResponse,
                   status_code=201)
 def register(payload: schemas.RegisterRequest) -> schemas.TokenResponse:
+    """One-step sign-up, for when email verification is off. With it on,
+    this would skip the code, so it is closed."""
+    if mailer.enabled():
+        raise ApiError("VERIFICATION_REQUIRED", "Sign up through "
+                       "/auth/register/start to verify your email.", 403)
     if db.user_by_email(payload.email) is not None:
         raise ApiError("EMAIL_TAKEN", "That email is already registered", 409)
 

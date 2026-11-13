@@ -1,6 +1,7 @@
-import { useState } from "react";
+import { useRef, useState } from "react";
+import { moved, useDragReorder } from "../useDragReorder.js";
 import {
-  Check, ListMusic, Maximize2, Moon, PanelRight, Pause, Play, Repeat, Repeat1, Shuffle,
+  Check, GripVertical, ListMusic, Maximize2, Moon, PanelRight, Pause, Play, Repeat, Repeat1, Shuffle,
   SkipBack, SkipForward, Volume1, Volume2, VolumeX, X,
 } from "lucide-react";
 import { formatDuration } from "../api.js";
@@ -47,18 +48,36 @@ export function SleepMenu({ onClose, className = "sleep-pop" }) {
 }
 
 export function QueueList({ onPick }) {
-  const { queue, order, cursor, jumpTo, playing } = usePlayer();
+  const { queue, order, cursor, jumpTo, playing, moveInQueue } = usePlayer();
+  const listRef = useRef(null);
+  const { drag, handleProps, rowProps, wasDragged } = useDragReorder({
+    listRef, rowSelector: ".qitem", onDrop: moveInQueue,
+  });
   const current = order[cursor];
+  // Positions in the play order, previewed in their new order mid-drag.
+  const positions = order.map((_, pos) => pos);
+  const shown = drag ? moved(positions, drag.from, drag.to) : positions;
+
   return (
-    <div className="qlist">
-      {order.map((queueIndex) => {
+    <div className="qlist" ref={listRef}>
+      {shown.map((pos) => {
+        const queueIndex = order[pos];
         const item = queue[queueIndex];
         if (!item) return null;
         const isCurrent = queueIndex === current;
+        const held = drag && pos === drag.from;
+        const pick = () => {
+          if (wasDragged()) return;
+          jumpTo(queueIndex);
+          onPick?.();
+        };
         return (
-          <button key={`${item.id}-${queueIndex}`} className={`qitem ${isCurrent ? "current" : ""}`}
-                  onClick={() => { jumpTo(queueIndex); onPick?.(); }}>
-            {item.cover_url ? <img src={item.cover_url} alt="" loading="lazy" />
+          <div key={`${item.id}-${queueIndex}`} role="button" tabIndex={0}
+               className={`qitem ${isCurrent ? "current" : ""} ${held ? "dragging" : ""}`}
+               onClick={pick}
+               onKeyDown={(e) => { if (e.key === "Enter") pick(); }}
+               {...rowProps(pos)}>
+            {item.cover_url ? <img src={item.cover_url} alt="" loading="lazy" draggable="false" />
                             : <span className="ph" aria-hidden="true" />}
             <span style={{ minWidth: 0, flex: 1 }}>
               <span className="qt" style={{ display: "block" }}>{item.title}</span>
@@ -67,7 +86,12 @@ export function QueueList({ onPick }) {
             {isCurrent && (
               <span className={`eq ${playing ? "" : "paused"}`} aria-hidden="true"><i /><i /><i /></span>
             )}
-          </button>
+            <button type="button" className="qgrip" title="Drag to reorder"
+                    aria-label={`Drag to move ${item.title}`} {...handleProps(pos)}
+                    onClick={(e) => e.stopPropagation()}>
+              <GripVertical size={16} />
+            </button>
+          </div>
         );
       })}
     </div>

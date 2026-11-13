@@ -1,4 +1,5 @@
 import { nativePlayer } from "./native.js";
+import { moved } from "../useDragReorder.js";
 import {
   createContext, useCallback, useContext, useEffect, useMemo, useRef, useState,
 } from "react";
@@ -207,6 +208,19 @@ export function PlayerProvider({ children, onAuthError }) {
       : mode === REPEAT.ALL ? REPEAT.ONE : REPEAT.OFF));
   }, []);
 
+  // Rearranging "Up next". Positions are places in the play order; the
+  // cursor follows the song that is playing, wherever it lands.
+  const moveInQueue = useCallback((from, to) => {
+    if (from === to) return;
+    setOrder((o) => moved(o, from, to));
+    setCursor((c) => {
+      if (c === from) return to;
+      if (from < c && to >= c) return c - 1;
+      if (from > c && to <= c) return c + 1;
+      return c;
+    });
+  }, []);
+
   const jumpTo = useCallback((queueIndex) => {
     const at = order.indexOf(queueIndex);
     if (at >= 0) setCursor(at);
@@ -399,14 +413,14 @@ export function PlayerProvider({ children, onAuthError }) {
     track, queue, order, cursor, context,
     playing, position, duration, volume, muted, shuffle, repeat, problem,
     hasAudio: Boolean(source),
-    playTracks, playNow, addToQueue, jumpTo, clear,
+    playTracks, playNow, addToQueue, jumpTo, moveInQueue, clear,
     toggle, next, previous, seek, setVolume,
     setMuted, toggleShuffle, cycleRepeat,
     isLiked, toggleLike, refreshLikes, likedCount: likedIds.size,
     sleep, sleepLeft, setSleepTimer,
   }), [track, queue, order, cursor, context, playing, position, duration,
        volume, muted, shuffle, repeat, problem, source, playTracks, playNow,
-       addToQueue, jumpTo, clear, toggle, next, previous, seek, setVolume,
+       addToQueue, jumpTo, moveInQueue, clear, toggle, next, previous, seek, setVolume,
        toggleShuffle, cycleRepeat, isLiked, toggleLike, refreshLikes,
        likedIds.size, sleep, sleepLeft, setSleepTimer]);
 

@@ -294,6 +294,50 @@ def user_by_email(email: str) -> sqlite3.Row | None:
     return rows[0] if rows else None
 
 
+def save_pending_signup(email: str, display_name: str, timezone: str,
+                        password_hash: str, code_hash: str,
+                        expires_at: float, sent_at: float) -> None:
+    """Start (or restart) a sign-up waiting on its email code. Also clears
+    out sign-ups abandoned more than a day ago."""
+    email = email.lower().strip()
+    conn = connect()
+    try:
+        conn.execute("DELETE FROM pending_signups WHERE email = ? "
+                     "OR expires_at < ?", (email, sent_at - 86400))
+        conn.execute(
+            "INSERT INTO pending_signups (email, display_name, timezone, "
+            "password_hash, code_hash, expires_at, sent_at, attempts) "
+            "VALUES (?, ?, ?, ?, ?, ?, ?, 0)",
+            (email, display_name, timezone, password_hash, code_hash,
+             expires_at, sent_at))
+        conn.commit()
+    finally:
+        conn.close()
+
+
+def pending_signup(email: str):
+    rows = query("SELECT * FROM pending_signups WHERE email = ?",
+                 (email.lower().strip(),))
+    return rows[0] if rows else None
+
+
+def renew_pending_code(email: str, code_hash: str, expires_at: float,
+                       sent_at: float) -> None:
+    execute("UPDATE pending_signups SET code_hash = ?, expires_at = ?, "
+            "sent_at = ?, attempts = 0 WHERE email = ?",
+            (code_hash, expires_at, sent_at, email.lower().strip()))
+
+
+def count_failed_code(email: str) -> None:
+    execute("UPDATE pending_signups SET attempts = attempts + 1 "
+            "WHERE email = ?", (email.lower().strip(),))
+
+
+def delete_pending_signup(email: str) -> None:
+    execute("DELETE FROM pending_signups WHERE email = ?",
+            (email.lower().strip(),))
+
+
 def user_by_id(user_id: int) -> sqlite3.Row | None:
     rows = query("SELECT * FROM users WHERE id = ?", (user_id,))
     return rows[0] if rows else None

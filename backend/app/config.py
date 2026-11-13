@@ -38,6 +38,16 @@ VAPID_PRIVATE_KEY = os.getenv("VAPID_PRIVATE_KEY", "")
 VAPID_CONTACT = os.getenv("VAPID_CONTACT", "admin@example.com")
 ALLOWED_ORIGINS = os.getenv("ALLOWED_ORIGINS", "http://localhost:5173")
 
+# Sign-up verification email (app/mailer.py). Unset means sign-up needs no
+# code, which is how local development and the tests run.
+BREVO_API_KEY = os.getenv("BREVO_API_KEY", "")
+MAIL_FROM = os.getenv("MAIL_FROM", "")
+MAIL_FROM_NAME = os.getenv("MAIL_FROM_NAME", "TuneMate")
+SMTP_HOST = os.getenv("SMTP_HOST", "smtp.gmail.com")
+SMTP_PORT = int(os.getenv("SMTP_PORT", "465"))
+SMTP_USER = os.getenv("SMTP_USER", "")
+SMTP_PASSWORD = os.getenv("SMTP_PASSWORD", "")
+
 
 def sqlite_path() -> Path:
     """Resolve DATABASE_URL to a concrete SQLite file path."""

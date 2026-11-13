@@ -108,6 +108,15 @@ export const api = {
   // Often the first call of a visit, so they get room for a cold start.
   register: (body) =>
     request("/auth/register", { method: "POST", body, timeout: 70000 }),
+  // Sign-up in two steps when the server verifies email: start sends a
+  // 6-digit code, verify creates the account. Without verification, start
+  // answers with the token straight away.
+  registerStart: (body) =>
+    request("/auth/register/start", { method: "POST", body, timeout: 70000 }),
+  registerVerify: (email, code) =>
+    request("/auth/register/verify", { method: "POST", body: { email, code }, timeout: 70000 }),
+  registerResend: (email) =>
+    request("/auth/register/resend", { method: "POST", body: { email }, timeout: 70000 }),
   login: (body) =>
     request("/auth/login", { method: "POST", body, timeout: 70000 }),
   me: () => request("/auth/me"),

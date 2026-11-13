@@ -22,6 +22,9 @@ in a public student repo is the avoidable mistake section 12 names.
 | --- | --- | --- |
 | `DATABASE_URL` | `sqlite:///./tunemate.db` | Swap for a Postgres/Mongo URI if you want the hosted-database line in the report |
 | `JWT_SECRET` | 48 random chars | Rotating it signs every user out |
+| `BREVO_API_KEY` | from Brevo, SMTP & API, API keys | Turns on sign-up email codes. Works on Render free (HTTPS, not SMTP) |
+| `MAIL_FROM` | your Gmail address | Must be a verified sender in Brevo |
+| `SMTP_USER` / `SMTP_PASSWORD` | Gmail + app password | Alternative to Brevo; Render free blocks SMTP, so local or paid hosts only |
 | `JWT_EXPIRY_HOURS` | `168` | One week |
 | `VAPID_PRIVATE_KEY` | base64url | Signs every push |
 | `VAPID_PUBLIC_KEY` | base64url | Served to the client at `/api/v1/push/vapid-public-key` |

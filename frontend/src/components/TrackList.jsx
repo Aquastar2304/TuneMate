@@ -1,5 +1,6 @@
 import { FALLBACK_COVER } from "../cover.js";
-import { useRef, useState } from "react";
+import { useRef } from "react";
+import { moved, useDragReorder } from "../useDragReorder.js";
 import { formatDuration } from "../api.js";
 import { usePlayer } from "../player/PlayerProvider.jsx";
 import { GripVertical, ListPlus, Minus, Play } from "lucide-react";
@@ -28,13 +29,6 @@ function shortDate(value) {
     { day: "numeric", month: "short", year: "numeric" });
 }
 
-function moved(list, from, to) {
-  const next = [...list];
-  const [item] = next.splice(from, 1);
-  next.splice(to, 0, item);
-  return next;
-}
-
 export default function TrackList({
   tracks, context = null, extraColumn = null,
   onAddTo = null, onRemove = null, onReorder = null,
@@ -42,8 +36,12 @@ export default function TrackList({
 }) {
   const { track: current, playing, playTracks } = usePlayer();
   const listRef = useRef(null);
-  // {from, to}: the row being held, and the slot it would drop into.
-  const [drag, setDrag] = useState(null);
+  // {from, to} while a row is held: by its handle, or on a phone by a long
+  // press anywhere on the row (useDragReorder.js).
+  const { drag, handleProps, rowProps, wasDragged } = useDragReorder({
+    listRef, rowSelector: ".trow",
+    onDrop: (from, to) => onReorder?.(moved(tracks, from, to).map((t) => t.id)),
+  });
 
   if (!tracks.length) return null;
 
@@ -59,59 +57,12 @@ export default function TrackList({
     : extraColumn === "added_at" ? "Added"
     : extraColumn === "played_at" ? "Last played" : "";
 
-  /* -------------------------------------------------------- dragging */
-  // The drop slot is the number of other rows whose middle is above the
-  // pointer. Measured against the rows as currently previewed, this is
-  // stable: the held row never flickers between two slots.
-  const slotFor = (clientY) => {
-    const rows = [...listRef.current.querySelectorAll(".trow")]
-      .filter((row) => !row.classList.contains("dragging"));
-    return rows.filter((row) => {
-      const box = row.getBoundingClientRect();
-      return box.top + box.height / 2 < clientY;
-    }).length;
-  };
-
-  // The move and release are heard on the window, not on the handle.
-  // Previewing the new order moves the held row within the page, and
-  // moving an element drops its pointer capture, so a handle-only
-  // listener lost the release and the drop never happened.
-  const startDrag = (index) => (event) => {
-    event.preventDefault();
-    let state = { from: index, to: index };
-    setDrag(state);
-    document.body.classList.add("is-dragging");
-
-    const onMove = (e) => {
-      const to = slotFor(e.clientY);
-      if (to !== state.to) {
-        state = { ...state, to };
-        setDrag(state);
-      }
-    };
-    const finish = (commit) => {
-      window.removeEventListener("pointermove", onMove);
-      window.removeEventListener("pointerup", onUp);
-      window.removeEventListener("pointercancel", onCancel);
-      document.body.classList.remove("is-dragging");
-      setDrag(null);
-      if (commit && state.from !== state.to) {
-        onReorder(moved(tracks, state.from, state.to).map((t) => t.id));
-      }
-    };
-    const onUp = () => finish(true);
-    const onCancel = () => finish(false);
-
-    window.addEventListener("pointermove", onMove);
-    window.addEventListener("pointerup", onUp);
-    window.addEventListener("pointercancel", onCancel);
-  };
-
   // A tap anywhere on a row plays it, as in any music app. Taps on a
   // button inside the row (like, add, remove, the drag handle) are left
   // to that button.
   const playRow = (item, index) => (event) => {
     if (event.target.closest("button, a, input")) return;
+    if (wasDragged()) return;            // the release of a drag, not a tap
     if (!(item.playable ?? Boolean(item.audio_url))) return;
     playTracks(tracks, index, context);
   };
@@ -158,6 +109,7 @@ export default function TrackList({
             className={`trow ${isCurrent ? "current" : ""} ${playable ? "playable" : "silent"} ${held ? "dragging" : ""}`}
             onClick={playRow(item, realIndex)}
             onKeyDown={rowKey(item, realIndex)}
+            {...(reorderable ? rowProps(realIndex) : {})}
             role={playable ? "button" : undefined}
             tabIndex={playable ? 0 : undefined}
             aria-label={playable ? `Play ${item.title} by ${item.artist}` : undefined}
@@ -173,7 +125,7 @@ export default function TrackList({
                     className="grip"
                     aria-label={`Drag to move ${item.title}, or use the up and down arrow keys`}
                     title="Drag to reorder"
-                    onPointerDown={startDrag(realIndex)}
+                    {...handleProps(realIndex)}
                     onKeyDown={nudge(realIndex)}
                   >
                     <GripVertical size={16} />

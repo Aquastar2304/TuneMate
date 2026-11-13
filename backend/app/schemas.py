@@ -99,6 +99,31 @@ class TokenResponse(BaseModel):
     user: UserOut
 
 
+class SignupStarted(BaseModel):
+    """The answer to POST /auth/register/start.
+
+    With email verification on, a code has been sent and the client asks
+    for it. With it off, the account already exists and the token is here.
+    """
+
+    verification_required: bool
+    email: str
+    expires_in: int | None = None       # seconds the code stays valid
+    resend_after: int | None = None     # seconds before another code
+    access_token: str | None = None
+    token_type: str = "bearer"
+    user: UserOut | None = None
+
+
+class VerifyRequest(BaseModel):
+    email: EmailStr
+    code: str = Field(min_length=6, max_length=6, pattern=r"^[0-9]{6}$")
+
+
+class ResendRequest(BaseModel):
+    email: EmailStr
+
+
 class PushSubscriptionRequest(BaseModel):
     subscription: dict
 

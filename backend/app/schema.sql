@@ -195,3 +195,19 @@ CREATE TABLE IF NOT EXISTS playlist_shares (
                 REFERENCES user_playlists(id) ON DELETE CASCADE,
     created_at  TEXT    NOT NULL DEFAULT (datetime('now'))
 );
+
+-- ------------------------------------------------------ pending sign-ups
+-- An account waiting for its email to be confirmed. Holds the bcrypt
+-- password hash and an HMAC of the 6-digit code, never the code itself.
+-- Times are Unix seconds. The row becomes a users row once the code is
+-- right, and is deleted after too many wrong tries.
+CREATE TABLE IF NOT EXISTS pending_signups (
+    email         TEXT    PRIMARY KEY,
+    display_name  TEXT    NOT NULL,
+    timezone      TEXT    NOT NULL,
+    password_hash TEXT    NOT NULL,
+    code_hash     TEXT    NOT NULL,
+    expires_at    REAL    NOT NULL,
+    sent_at       REAL    NOT NULL,
+    attempts      INTEGER NOT NULL DEFAULT 0
+);

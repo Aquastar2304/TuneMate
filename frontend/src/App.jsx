@@ -483,26 +483,47 @@ export default function App() {
     window.location.hash = "";
   }, []);
 
-  const authenticate = async (mode, form) => {
+  // Every auth call shares the same waking, busy and error handling.
+  // Returns the server's answer, or null when it failed.
+  const authCall = async (call) => {
     setBusy(true);
     setError(null);
     try {
       // The server may have gone back to sleep while the form was open.
       await waitForServer({ maxMs: 90000 });
-      const body = mode === "register"
-        ? form : { email: form.email, password: form.password };
-      const result = await (mode === "register"
-        ? api.register(body) : api.login(body));
-      token.set(result.access_token);
-      setSignedIn(true);
+      return await call();
     } catch (problem) {
       setError(problem.code === "TIMEOUT"
         ? "The server is still starting. Give it a few seconds and try again."
         : problem.message);
+      return null;
     } finally {
       setBusy(false);
     }
   };
+
+  const signedInWith = (result) => {
+    token.set(result.access_token);
+    setSignedIn(true);
+  };
+
+  // Sign in, or start sign-up. When the server emails a code, the answer
+  // goes back to the Auth screen, which then asks for it.
+  const authenticate = async (mode, form) => {
+    const result = await authCall(() => (mode === "register"
+      ? api.registerStart(form)
+      : api.login({ email: form.email, password: form.password })));
+    if (result?.access_token) signedInWith(result);
+    return result;
+  };
+
+  const verifyCode = async (email, code) => {
+    const result = await authCall(() => api.registerVerify(email, code));
+    if (result?.access_token) signedInWith(result);
+    return result;
+  };
+
+  const resendCode = (email) => authCall(() => api.registerResend(email));
 
   if (server === "checking" || server === "waking") {
     return <Waking slow={server === "waking"} />;
@@ -535,7 +556,9 @@ export default function App() {
   }
 
   if (!signedIn) {
-    return <Auth busy={busy} error={error} onSubmit={authenticate} />;
+    return <Auth busy={busy} error={error} onSubmit={authenticate}
+                 onVerify={verifyCode} onResend={resendCode}
+                 onClearError={() => setError(null)} />;
   }
 
   return (

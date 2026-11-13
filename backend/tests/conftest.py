@@ -10,6 +10,11 @@ sys.path.insert(0, str(BACKEND_DIR))
 
 _TMP = Path(tempfile.mkdtemp(prefix="tunemate-test-"))
 
+# Never send real email from a test run, whatever backend/.env holds: blank
+# values win over the .env file, which only fills variables that are unset.
+for _key in ("BREVO_API_KEY", "MAIL_FROM", "SMTP_USER", "SMTP_PASSWORD"):
+    os.environ[_key] = ""
+
 # The suite runs on a throwaway SQLite file by default. Set
 # TUNEMATE_TEST_POSTGRES_URL to run the very same tests against Postgres,
 # which is how the hosted-database path is proven equivalent.
