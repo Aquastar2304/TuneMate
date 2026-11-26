@@ -42,9 +42,7 @@ export default function HobbyInput({ initialText, onAnalyze, busy, error }) {
         <p className="eyebrow">For your hobbies</p>
         <h1>What does your week look like?</h1>
         <p className="lede">
-          Write a few sentences about what you do and when. TuneMate picks
-          out each activity, works out its time and mood, and builds a
-          playlist for it. You check everything before anything is saved.
+          Describe your week: what you do and when.
         </p>
       </div>
 
@@ -114,8 +112,7 @@ export default function HobbyInput({ initialText, onAnalyze, busy, error }) {
         <div className="tip">
           <span className="tip-ico" aria-hidden="true"><Check size={16} /></span>
           <span>
-            <strong>Nothing is saved yet.</strong> You review and fix every
-            hobby on the next screen.
+            <strong>Nothing is saved yet.</strong> You can review it next.
           </span>
         </div>
       </div>

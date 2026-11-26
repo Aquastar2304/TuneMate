@@ -119,6 +119,21 @@ def _sent_today(user_id: int, local_now: dt.datetime) -> int:
     return total
 
 
+def _handled_recently(hobby_id: int, now_utc: dt.datetime) -> bool:
+    """Whether this hobby's window was already dealt with by an earlier tick.
+
+    The tick runs every minute but looks back TICK_MINUTES, so a missed tick
+    is caught up; this stops the following ticks sending it again.
+    """
+    rows = db.query(
+        "SELECT sent_at FROM notification_log WHERE hobby_id = ? "
+        "ORDER BY sent_at DESC LIMIT 1", (hobby_id,))
+    if not rows:
+        return False
+    stamp = _parse(rows[0]["sent_at"])
+    return stamp is not None and (now_utc - stamp) < dt.timedelta(minutes=TICK_MINUTES * 2)
+
+
 def _recently_dismissed(user_id: int, hobby_id: int,
                         now_utc: dt.datetime) -> bool:
     rows = db.query(
@@ -152,10 +167,14 @@ def suppression_reason(user: dict, hobby: dict, local_now: dt.datetime,
 
 # -------------------------------------------------------------- payload
 def build_payload(hobby: dict, playlist: dict | None) -> dict:
-    name = playlist["name"] if playlist else "your mix"
+    """Short on purpose: the hobby, one line, and the playlist's cover."""
+    image = None
+    if playlist:
+        image = db.first_cover(db.loads(playlist.get("track_ids"), []))
     return {
-        "title": f"{hobby['activity'].capitalize()} time",
-        "body": f"Your {name} is ready. Play it?",
+        "title": hobby["activity"].capitalize(),
+        "body": "Your mix is ready",
+        "image": image,
         "data": {
             "hobby_id": hobby["id"],
             "playlist_id": playlist["id"] if playlist else None,
@@ -204,6 +223,8 @@ def tick(now_utc: dt.datetime | None = None, deliver: bool = True,
         if not day_matches(local_now, db.loads(hobby["days"], ["DAILY"])):
             continue
         if not window_just_opened(local_now, hobby["start_time"]):
+            continue
+        if _handled_recently(hobby["id"], moment):
             continue
 
         hobby["quiet_hours"] = db.loads(hobby["quiet_hours"], None)

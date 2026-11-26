@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { Heart, Music, Sparkles, X } from "lucide-react";
 import { api, formatGap, minutesUntil } from "../api.js";
 import useNow from "../useNow.js";
+import { useDragToBin } from "../components/DragToBin.jsx";
 import { Card, Empty, Loading, Section, Tile } from "../components/Bits.jsx";
 import { usePlayer } from "../player/PlayerProvider.jsx";
 import { ACTIVITIES } from "./Browse.jsx";
@@ -20,7 +21,7 @@ function greeting() {
 export default function Home({ user, hobbies, hobbyPlaylists, myPlaylists,
                                onOpenHobbyPlaylist, onOpenPlaylist, onLiked,
                                onExplore, onBrowse, onOpenMood, onAddMore,
-                               pushState, onEnableNotifications }) {
+                               pushState, onEnableNotifications, onDeleteHobby }) {
   const { playTracks, likedCount } = usePlayer();
   const [recent, setRecent] = useState(null);
   const [fresh, setFresh] = useState(null);
@@ -53,6 +54,16 @@ export default function Home({ user, hobbies, hobbyPlaylists, myPlaylists,
 
   const playlistFor = (hobbyId) =>
     hobbyPlaylists.find((p) => p.hobby_id === hobbyId);
+  // Long-press a hobby playlist and drag it to the bin to delete it.
+  const bin = useDragToBin({ onDrop: (hobby) => onDeleteHobby?.(hobby), ghost: (hobby) => {
+      const pl = playlistFor(hobby.id);
+      return (
+        <div className="ghost-card">
+          {pl?.cover_url ? <img src={pl.cover_url} alt="" /> : <span className="ghost-art" />}
+          <span>{pl ? pl.name : hobby.activity}</span>
+        </div>
+      );
+    } });
 
   const name = user && user.display_name ? ", " + user.display_name : "";
 
@@ -136,16 +147,18 @@ export default function Home({ user, hobbies, hobbyPlaylists, myPlaylists,
             {hobbies.map((hobby) => {
               const playlist = playlistFor(hobby.id);
               return (
-                <Card
-                  key={hobby.id}
-                  title={playlist ? playlist.name : hobby.activity}
-                  subtitle={hobby.mood
-                    + (hobby.start_time ? " · " + hobby.start_time : "")}
-                  icon={<Sparkles size={34} strokeWidth={1.8} />}
-                  cover={playlist?.cover_url}
-                  onOpen={() => playlist
-                    && onOpenHobbyPlaylist(playlist.id, hobby)}
-                />
+                <div key={hobby.id} {...bin.bind(hobby)}
+                     className={`bin-item ${bin.lifted(hobby) ? "lifting" : ""}`}>
+                  <Card
+                    title={playlist ? playlist.name : hobby.activity}
+                    subtitle={hobby.mood
+                      + (hobby.start_time ? " · " + hobby.start_time : "")}
+                    icon={<Sparkles size={34} strokeWidth={1.8} />}
+                    cover={playlist?.cover_url}
+                    onOpen={() => playlist
+                      && onOpenHobbyPlaylist(playlist.id, hobby)}
+                  />
+                </div>
               );
             })}
           </div>
@@ -163,8 +176,7 @@ export default function Home({ user, hobbies, hobbyPlaylists, myPlaylists,
               </button>
             }
           >
-            Write a few sentences about your week and TuneMate will build a
-            playlist for each activity.
+            Describe your week to get playlists.
           </Empty>
         </Section>
       )}
@@ -242,6 +254,7 @@ export default function Home({ user, hobbies, hobbyPlaylists, myPlaylists,
           </div>
         </Section>
       )}
+      {bin.layer}
     </>
   );
 }

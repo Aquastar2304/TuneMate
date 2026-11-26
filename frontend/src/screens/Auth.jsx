@@ -177,11 +177,9 @@ export default function Auth({ busy, error, onSubmit, onVerify, onResend,
                 </button>
               )}
 
-              <p className="auth-fine">
-                {registering
-                  ? "We'll email you a 6-digit code to confirm it's you."
-                  : "Tell TuneMate about your week, and it plays the right music at the right time."}
-              </p>
+              {registering && (
+                <p className="auth-fine">We'll email you a code to confirm it's you.</p>
+              )}
             </div>
           )}
         </div>

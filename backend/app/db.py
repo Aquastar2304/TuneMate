@@ -338,6 +338,26 @@ def delete_pending_signup(email: str) -> None:
             (email.lower().strip(),))
 
 
+def avatar_for(user_id: int) -> str | None:
+    rows = query("SELECT image FROM user_avatars WHERE user_id = ?", (user_id,))
+    return rows[0]["image"] if rows else None
+
+
+def set_avatar(user_id: int, image: str) -> None:
+    conn = connect()
+    try:
+        conn.execute("DELETE FROM user_avatars WHERE user_id = ?", (user_id,))
+        conn.execute("INSERT INTO user_avatars (user_id, image) VALUES (?, ?)",
+                     (user_id, image))
+        conn.commit()
+    finally:
+        conn.close()
+
+
+def remove_avatar(user_id: int) -> None:
+    execute("DELETE FROM user_avatars WHERE user_id = ?", (user_id,))
+
+
 def phone_for(user_id: int) -> str | None:
     rows = query("SELECT phone FROM user_phones WHERE user_id = ?", (user_id,))
     return rows[0]["phone"] if rows else None

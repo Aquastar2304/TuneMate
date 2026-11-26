@@ -1,9 +1,10 @@
 import { useEffect, useRef, useState } from "react";
 import {
-  Bell, BellRing, Check, Clock, Heart, Library, ListMusic, LogOut, MessageSquare,
+  Bell, BellRing, Camera, Check, Clock, Heart, Library, ListMusic, LogOut, MessageSquare,
   Pencil, PhoneCall, Smartphone, Sparkles, User, X,
 } from "lucide-react";
 import { api } from "../api.js";
+import ImageCrop from "../components/ImageCrop.jsx";
 import { usePlayer } from "../player/PlayerProvider.jsx";
 
 /* The listener as a person: an avatar menu in the top bar, and a profile
@@ -17,6 +18,11 @@ export function initials(user) {
 }
 
 export function Avatar({ user, size = 36 }) {
+  // The uploaded picture if there is one, round; otherwise the initials.
+  if (user?.avatar) {
+    return <img className="avatar avatar-img" src={user.avatar} alt=""
+                style={{ width: size, height: size }} aria-hidden="true" />;
+  }
   return (
     <span className="avatar" style={{ width: size, height: size, fontSize: size * 0.4 }}
           aria-hidden="true">
@@ -93,6 +99,24 @@ export default function Profile({ user, onUserChange, onGo, onSignOut, hobbies,
   const [name, setName] = useState(user?.display_name || "");
   const [busy, setBusy] = useState(false);
   const [recent, setRecent] = useState(null);
+  const [photoFile, setPhotoFile] = useState(null);
+
+  const savePhoto = async (image) => {
+    setPhotoFile(null);
+    setBusy(true);
+    try {
+      onUserChange(image ? await api.setAvatar(image) : await api.removeAvatar());
+      toast(image ? "Photo updated" : "Photo removed", "ok");
+    } catch (error) {
+      toast(error.message, "warn");
+    } finally {
+      setBusy(false);
+    }
+  };
+  const pickPhoto = (e) => {
+    if (e.target.files?.[0]) setPhotoFile(e.target.files[0]);
+    e.target.value = "";
+  };
 
   useEffect(() => { api.recent().then((r) => setRecent(r.length)).catch(() => setRecent(0)); }, []);
   useEffect(() => { setName(user?.display_name || ""); }, [user]);
@@ -121,8 +145,19 @@ export default function Profile({ user, onUserChange, onGo, onSignOut, hobbies,
 
   return (
     <>
+      {photoFile && (
+        <ImageCrop file={photoFile} round size={256} title="Profile photo"
+                   onCancel={() => setPhotoFile(null)} onDone={savePhoto} />
+      )}
       <div className="profile-hero">
-        <Avatar user={user} size={132} />
+        <div className="avatar-edit">
+          <Avatar user={user} size={132} />
+          <label className="avatar-cam" title={user?.avatar ? "Change photo" : "Add photo"}>
+            <Camera size={18} />
+            <input type="file" accept="image/*" hidden onChange={pickPhoto}
+                   aria-label={user?.avatar ? "Change photo" : "Add photo"} />
+          </label>
+        </div>
         <div style={{ minWidth: 0 }}>
           <p className="eyebrow">Profile</p>
           {editing ? (
@@ -144,6 +179,17 @@ export default function Profile({ user, onUserChange, onGo, onSignOut, hobbies,
           <p className="hero-sub">
             {user?.email}{since(user?.created_at) ? ` · Member since ${since(user.created_at)}` : ""}
           </p>
+          <div className="photo-actions">
+            <label className="btn ghost small">
+              <Camera size={15} /> {user?.avatar ? "Change photo" : "Add photo"}
+              <input type="file" accept="image/*" hidden onChange={pickPhoto} />
+            </label>
+            {user?.avatar && (
+              <button className="btn ghost small" disabled={busy} onClick={() => savePhoto(null)}>
+                Remove photo
+              </button>
+            )}
+          </div>
         </div>
       </div>
 

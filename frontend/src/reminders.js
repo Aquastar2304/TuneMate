@@ -2,22 +2,19 @@
  *
  * The app's web view has no web push, and a server-sent reminder needs the
  * server awake at the right minute. So inside the app, each hobby's times
- * are handed to Android's own notification scheduler: at 6:00 every
- * running day the phone shows "Time for running" with the first songs of
- * that hobby's playlist and a Play now button, even with the app closed,
- * the server asleep or the phone offline.
+ * go to the app's own native scheduler (ReminderPlugin.java): an exact
+ * alarm per reminder, a notification with the hobby's name, one short line
+ * and the playlist's cover, and a Play now button. It works with the app
+ * closed, the server asleep or the phone offline, and after a reboot.
  *
- * Uses the official Capacitor LocalNotifications plugin through the bridge
- * Capacitor injects into the page, so the website needs no Capacitor code.
- * In a normal browser none of this exists and every call is a no-op; the
- * browser gets server push instead (push.js).
+ * Talks to it through the bridge Capacitor injects into the page, so the
+ * website needs no Capacitor code. In a normal browser none of this exists
+ * and every call is a no-op; browsers get server push instead (push.js).
  */
 
-const PLUGIN = "LocalNotifications";
-const CHANNEL = "hobby-reminders";
-const ACTION_TYPE = "HOBBY_REMINDER";
-const ID_BASE = 700000;                 // our notifications: 700000 and up
-// Capacitor numbers weekdays from Sunday = 1.
+const PLUGIN = "Reminders";
+const ID_BASE = 700000;
+// Weekdays numbered from Sunday = 1, as Android's calendar does.
 const WEEKDAY = { SUN: 1, MON: 2, TUE: 3, WED: 4, THU: 5, FRI: 6, SAT: 7 };
 const WEEKEND = ["SAT", "SUN"];
 const WEEKDAYS = ["MON", "TUE", "WED", "THU", "FRI"];
@@ -37,29 +34,19 @@ export const nativeReminders = () => Boolean(bridge());
 /* "granted" | "denied" | "default", like Notification.permission. */
 export async function nativePermission() {
   if (!bridge()) return "unsupported";
-  try {
-    const { display } = await call("checkPermissions");
-    return display === "granted" ? "granted" : display === "denied" ? "denied" : "default";
-  } catch {
-    return "default";
-  }
+  try { return (await call("permission")).state || "default"; } catch { return "default"; }
 }
 
 export async function requestNativePermission() {
   if (!bridge()) return "unsupported";
-  try {
-    const { display } = await call("requestPermissions");
-    return display === "granted" ? "granted" : "denied";
-  } catch {
-    return "denied";
-  }
+  try { return (await call("requestPermission")).state || "denied"; } catch { return "denied"; }
 }
 
-/* Which weekdays a hobby's `days` list means. */
+/* Which weekdays a hobby's `days` list means; null for every day. */
 function weekdaysFor(days = []) {
   const set = new Set();
   for (const day of days) {
-    if (day === "DAILY") return null;                  // every day
+    if (day === "DAILY") return null;
     if (day === "WEEKDAYS") WEEKDAYS.forEach((d) => set.add(d));
     else if (day === "WEEKENDS") WEEKEND.forEach((d) => set.add(d));
     else if (WEEKDAY[day]) set.add(day);
@@ -67,82 +54,48 @@ function weekdaysFor(days = []) {
   return set.size ? [...set] : null;
 }
 
-function message(hobby, playlist, songs) {
-  const activity = hobby.activity.charAt(0).toUpperCase() + hobby.activity.slice(1);
-  const up = songs.length ? ` Up first: ${songs.join(" · ")}.` : "";
-  return {
-    title: `Time for ${hobby.activity}`,
-    body: `${playlist ? playlist.name : `${activity} mix`} is ready.${up}`,
-  };
-}
-
 /* Replace every scheduled reminder with one set built from `hobbies`.
- * `loadPlaylist(id)` fetches a playlist with its tracks, for the titles. */
+ * `loadPlaylist(id)` fetches a playlist with its tracks, for the cover. */
 export async function scheduleHobbyReminders(hobbies, playlists, loadPlaylist) {
   if (!bridge()) return { scheduled: 0 };
   if ((await nativePermission()) !== "granted") return { scheduled: 0 };
 
-  try {
-    await call("createChannel", {
-      id: CHANNEL, name: "Hobby reminders",
-      description: "When a hobby starts, with music for it",
-      importance: 4, visibility: 1, vibration: true,
-    });
-  } catch { /* Android 7 and older have no channels */ }
-  try {
-    await call("registerActionTypes", {
-      types: [{ id: ACTION_TYPE, actions: [{ id: "play", title: "Play now", foreground: true }] }],
-    });
-  } catch { /* the notification still works without the button */ }
-
-  // Clear ours, then schedule afresh: hobbies may have changed.
-  try {
-    const { notifications = [] } = await call("getPending");
-    const ours = notifications.filter((n) => n.id >= ID_BASE).map((n) => ({ id: n.id }));
-    if (ours.length) await call("cancel", { notifications: ours });
-  } catch { /* nothing pending */ }
-
-  const notifications = [];
+  const reminders = [];
   for (const hobby of hobbies) {
     if (!hobby.start_time || hobby.notifications_on === false || !hobby.id) continue;
     const [hour, minute] = hobby.start_time.split(":").map(Number);
     const playlist = playlists.find((p) => p.hobby_id === hobby.id) || null;
-    let songs = [];
-    if (playlist) {
+    let cover = playlist?.cover_url || "";
+    if (!cover && playlist) {
       try {
         const detail = await loadPlaylist(playlist.id);
-        songs = (detail.tracks || [])
-          .filter((t) => t.playable ?? Boolean(t.audio_url))
-          .slice(0, 2).map((t) => t.title);
-      } catch { /* the reminder still goes, without titles */ }
+        cover = (detail.tracks || []).find((t) => t.cover_url)?.cover_url || "";
+      } catch { /* no cover, still a reminder */ }
     }
-    const { title, body } = message(hobby, playlist, songs);
     const base = {
-      title, body, largeBody: body,
-      channelId: CHANNEL, actionTypeId: ACTION_TYPE,
-      smallIcon: "ic_stat_tunemate", iconColor: "#a78bfa",
-      extra: { playlistId: playlist?.id ?? null, hobbyId: hobby.id },
+      title: hobby.activity.charAt(0).toUpperCase() + hobby.activity.slice(1),
+      body: "Your mix is ready",
+      cover: cover.startsWith("http") ? cover : "",
+      playlistId: playlist?.id ?? 0,
+      hour, minute,
     };
     const days = weekdaysFor(hobby.days);
     if (!days) {
-      notifications.push({ ...base, id: ID_BASE + hobby.id * 10,
-        schedule: { on: { hour, minute }, allowWhileIdle: true } });
+      reminders.push({ ...base, id: ID_BASE + hobby.id * 10, weekday: 0 });
     } else {
       for (const day of days) {
-        notifications.push({ ...base, id: ID_BASE + hobby.id * 10 + WEEKDAY[day],
-          schedule: { on: { weekday: WEEKDAY[day], hour, minute }, allowWhileIdle: true } });
+        reminders.push({ ...base, id: ID_BASE + hobby.id * 10 + WEEKDAY[day], weekday: WEEKDAY[day] });
       }
     }
   }
-  if (notifications.length) await call("schedule", { notifications });
-  return { scheduled: notifications.length };
+  return call("schedule", { reminders });
 }
 
-/* A reminder was tapped, or its Play now button. */
+/* A reminder was tapped ("open") or its Play now button ("play"). */
 export function onReminderOpened(handler) {
   const cap = bridge();
   if (!cap || !cap.addListener) return () => {};
-  const listener = cap.addListener(PLUGIN, "localNotificationActionPerformed",
-    (event) => handler(event?.notification?.extra || {}, event?.actionId));
+  const listener = cap.addListener(PLUGIN, "reminderOpened",
+    (event) => handler({ playlistId: event?.playlistId ?? null }, event?.action));
   return () => listener?.remove?.();
 }

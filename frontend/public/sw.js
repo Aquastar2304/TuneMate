@@ -54,7 +54,9 @@ self.addEventListener("push", (event) => {
       data: d.data,
       tag: `hobby-${d.data.hobby_id}`,
       badge: "/icon-192.png",
-      icon: "/icon-192.png",
+      // The playlist's cover where the platform shows one; else the app icon.
+      icon: d.image || "/icon-192.png",
+      image: d.image || undefined,
       actions: [
         { action: "play", title: "Play" },
         { action: "skip", title: "Not now" },

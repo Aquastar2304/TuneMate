@@ -11,7 +11,8 @@ import Player from "./components/Player.jsx";
 import NowPlayingPanel from "./components/NowPlayingPanel.jsx";
 import SearchBar from "./components/SearchBar.jsx";
 import AddToPlaylist from "./components/AddToPlaylist.jsx";
-import { Loading } from "./components/Bits.jsx";
+import { Loading, NameDialog } from "./components/Bits.jsx";
+import { Bell } from "lucide-react";
 
 import Auth from "./screens/Auth.jsx";
 import HobbyInput from "./screens/HobbyInput.jsx";
@@ -87,7 +88,14 @@ function useHashRoute() {
     return () => window.removeEventListener("hashchange", onChange);
   }, []);
 
+  // In-app history depth, so "Back" returns to the screen you came from
+  // (the phone's back button and swipe do the same through history) and
+  // only falls back to a fixed screen when there is nothing to go back to.
   const go = useCallback((name, id, extra) => {
+    try {
+      const depth = Number(sessionStorage.getItem("tm-depth") || 0);
+      sessionStorage.setItem("tm-depth", String(depth + 1));
+    } catch { /* storage blocked */ }
     const parts = [name];
     if (id !== undefined && id !== null) parts.push(encodeURIComponent(id));
     if (extra !== undefined && extra !== null) {
@@ -96,12 +104,35 @@ function useHashRoute() {
     window.location.hash = "#/" + parts.join("/");
   }, []);
 
-  return [route, go];
+  const back = useCallback((fallback = "home") => {
+    let depth = 0;
+    try { depth = Number(sessionStorage.getItem("tm-depth") || 0); } catch { /* blocked */ }
+    if (depth > 0 && window.history.length > 1) {
+      try { sessionStorage.setItem("tm-depth", String(depth - 1)); } catch { /* blocked */ }
+      window.history.back();
+    } else {
+      window.location.hash = "#/" + fallback;
+    }
+  }, []);
+
+  // The phone's back button or swipe goes back through history too.
+  useEffect(() => {
+    const onPop = () => {
+      try {
+        const depth = Number(sessionStorage.getItem("tm-depth") || 0);
+        if (depth > 0) sessionStorage.setItem("tm-depth", String(depth - 1));
+      } catch { /* blocked */ }
+    };
+    window.addEventListener("popstate", onPop);
+    return () => window.removeEventListener("popstate", onPop);
+  }, []);
+
+  return [route, go, back];
 }
 
 /* ------------------------------------------------------- signed in */
 function Workspace({ onSignOut }) {
-  const [route, go] = useHashRoute();
+  const [route, go, back] = useHashRoute();
   const { track, refreshLikes, playTracks } = usePlayer();
 
   const [user, setUser] = useState(null);
@@ -186,6 +217,21 @@ function Workspace({ onSignOut }) {
     return () =>
       navigator.serviceWorker?.removeEventListener("message", onMessage);
   }, [go]);
+
+  // First open after sign-up: ask once about reminders, then never again;
+  // they can still be turned on from Profile.
+  const [askNotify, setAskNotify] = useState(false);
+  useEffect(() => {
+    if (!loaded || pushState !== "default") return;
+    try { if (localStorage.getItem("tm-notify-asked")) return; } catch { return; }
+    const timer = setTimeout(() => setAskNotify(true), 900);
+    return () => clearTimeout(timer);
+  }, [loaded, pushState]);
+  const answerNotify = async (enable) => {
+    setAskNotify(false);
+    try { localStorage.setItem("tm-notify-asked", "1"); } catch { /* blocked */ }
+    if (enable) await enableReminders();
+  };
 
   /* ------------------------------------------------ hobby reminders */
   // In the Android app, reminders are scheduled on the phone (reminders.js):
@@ -302,16 +348,40 @@ function Workspace({ onSignOut }) {
     }
   };
 
-  const createPlaylist = async () => {
-    const name = window.prompt("Name your playlist");
-    if (!name || !name.trim()) return;
+  // A new playlist: name it in the app's own dialog, then go straight to
+  // picking songs for it.
+  const [naming, setNaming] = useState(null);       // null | {busy, error}
+  const createPlaylist = () => setNaming({ busy: false, error: null });
+  const finishCreate = async (name) => {
+    setNaming({ busy: true, error: null });
     try {
-      const created = await api.createPlaylist({ name: name.trim() });
+      const created = await api.createPlaylist({ name });
       await reloadLibrary();
-      go("playlist", created.id);
+      setNaming(null);
+      go("playlist", created.id, "add");
     } catch (error) {
-      setProblem(error.message);
+      setNaming({ busy: false, error: error.message });
     }
+  };
+
+  // Delete a hobby and the playlist made for it (button or bin).
+  const deleteHobby = async (hobby) => {
+    const name = hobbyPlaylists.find((p) => p.hobby_id === hobby.id)?.name || hobby.activity;
+    try {
+      await api.deleteHobby(hobby.id);
+      if (route.name === "hobby" && openHobbyPlaylist?.hobby_id === hobby.id) back("ai");
+      await reloadHobbies();
+      showToast(`Deleted ${name}`, "ok");
+    } catch (error) {
+      showToast(error.message, "warn");
+    }
+  };
+
+  // Reminders: one switch, used by Home, Profile and the first-run prompt.
+  const enableReminders = async () => {
+    const result = await enableNotifications(token.get());
+    setPushState(result.ok ? "granted" : notificationState());
+    showToast(result.ok ? "Reminders on" : result.reason, result.ok ? "ok" : "warn");
   };
 
   // Resolve a hobby playlist the listener reached by reload or by a
@@ -348,18 +418,22 @@ function Workspace({ onSignOut }) {
                        onOpenMood={(mood, label) => go("mood", mood, label)} />;
       case "mood":
         return <MoodView mood={String(route.id)} label={route.extra}
-                         onBack={() => go("browse")} onAddTo={setAdding} />;
+                         onBack={() => back("browse")} onAddTo={setAdding} />;
       case "ai":
         return <Recommendations
                  hobbies={hobbies} playlists={hobbyPlaylists} busy={busy}
                  onOpen={openHobbyPlaylistById}
                  onAddMore={() => go("input")}
+                 onDeleteHobby={deleteHobby}
                  onRegenerate={regenerateAll} />;
       case "hobby":
         return openHobbyPlaylist
           ? <HobbyPlaylist playlist={openHobbyPlaylist} hobby={openHobby}
-                           busy={busy} onBack={() => go("ai")}
+                           busy={busy} onBack={() => back("ai")}
                            onRefresh={refreshHobbyPlaylist}
+                           onDelete={() => deleteHobby(openHobby
+                             || hobbies.find((h) => h.id === openHobbyPlaylist.hobby_id)
+                             || { id: openHobbyPlaylist.hobby_id, activity: openHobbyPlaylist.name })}
                            onAddTo={setAdding} />
           : <Loading label="Loading playlist" />;
       case "library":
@@ -373,7 +447,8 @@ function Workspace({ onSignOut }) {
                            onExplore={() => go("explore")} />;
       case "playlist":
         return <UserPlaylist key={route.id} playlistId={route.id}
-                             onBack={() => go("library")}
+                             openAdd={route.extra === "add"}
+                             onBack={() => back("library")}
                              onChanged={reloadLibrary}
                              onDeleted={() => go("library")}
                              onExplore={() => go("explore")}
@@ -382,13 +457,7 @@ function Workspace({ onSignOut }) {
         return <Profile user={user} onUserChange={setUser} onGo={go} onSignOut={onSignOut}
                         hobbies={hobbies} myPlaylists={myPlaylists} pushState={pushState}
                         toast={showToast}
-                        onEnableNotifications={async () => {
-                          const result = await enableNotifications(token.get());
-                          setPushState(result.ok ? "granted" : notificationState());
-                          showToast(result.ok
-                            ? "Reminders are on. TuneMate will nudge you when a hobby starts."
-                            : result.reason, result.ok ? "ok" : "warn");
-                        }} />;
+                        onEnableNotifications={enableReminders} />;
       case "input":
         return <HobbyInput initialText={rawText} busy={busy}
                            error={typeof problem === "object" ? problem : null}
@@ -412,24 +481,39 @@ function Workspace({ onSignOut }) {
                      onOpenMood={(mood, label) => go("mood", mood, label)}
                      onAddMore={() => go("input")}
                      pushState={pushState}
-                     onEnableNotifications={async () => {
-                       const result = await enableNotifications(token.get());
-                       setPushState(result.ok
-                         ? "granted" : notificationState());
-                       showToast(result.ok
-                         ? "Reminders are on. TuneMate will nudge you when a hobby starts."
-                         : result.reason, result.ok ? "ok" : "warn");
-                     }} />;
+                     onDeleteHobby={deleteHobby}
+                     onEnableNotifications={enableReminders} />;
     }
   };
 
   const showPanel = Boolean(track) && panelOpen;
+
 
   return (
     <div className={"shell " + (showPanel ? "with-panel " : "")
                     + (track ? "" : "no-player")}>
       <Sidebar route={route} onGo={go} playlists={myPlaylists}
                onCreate={createPlaylist} />
+
+      {naming && (
+        <NameDialog title="New playlist" confirmLabel="Create"
+                    busy={naming.busy} error={naming.error}
+                    onSubmit={finishCreate} onCancel={() => setNaming(null)} />
+      )}
+
+      {askNotify && (
+        <div className="scrim" role="dialog" aria-modal="true" aria-label="Turn on reminders">
+          <div className="modal notify-ask">
+            <span className="notify-ask-icon" aria-hidden="true"><Bell size={26} /></span>
+            <h3>Get hobby reminders?</h3>
+            <p>Music when each hobby starts.</p>
+            <div className="mfoot">
+              <button className="btn ghost small" onClick={() => answerNotify(false)}>Not now</button>
+              <button className="btn small" onClick={() => answerNotify(true)}>Enable notifications</button>
+            </div>
+          </div>
+        </div>
+      )}
 
       <main className="main">
         <div className="wash" aria-hidden="true" />
@@ -491,8 +575,7 @@ function Waking({ slow }) {
       <p className="waking-title">{slow ? "Waking up the server" : "Connecting"}</p>
       {slow && (
         <p className="waking-note">
-          TuneMate's server sleeps when nobody is using it. Starting it again
-          takes up to a minute, and only after a quiet spell.
+          This can take up to a minute.
         </p>
       )}
     </div>
@@ -592,8 +675,7 @@ export default function App() {
         <div className="auth-card" style={{ textAlign: "center" }}>
           <h2 style={{ fontSize: 18 }}>The server is not answering</h2>
           <p style={{ color: "var(--muted)", fontSize: 13.5, margin: "10px 0 18px" }}>
-            It has been more than two minutes. Check your connection, then
-            try again.
+            Check your connection and try again.
           </p>
           <button className="btn" onClick={() => window.location.reload()}>
             Try again

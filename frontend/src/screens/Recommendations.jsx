@@ -2,6 +2,7 @@ import { Card, Empty, Section } from "../components/Bits.jsx";
 import { Plus, Sparkles } from "lucide-react";
 import { formatGap, minutesUntil } from "../api.js";
 import useNow from "../useNow.js";
+import { useDragToBin } from "../components/DragToBin.jsx";
 
 /* AI Recommendations: the feature that is TuneMate rather than a
  * generic music app.
@@ -12,10 +13,20 @@ import useNow from "../useNow.js";
  * shown as chips rather than hidden.
  */
 export default function Recommendations({ hobbies, playlists, onOpen,
-                                          onAddMore, onRegenerate, busy }) {
+                                          onAddMore, onRegenerate, onDeleteHobby, busy }) {
   const now = useNow();
   const playlistFor = (hobbyId) =>
     playlists.find((p) => p.hobby_id === hobbyId);
+  // Long-press a hobby playlist and drag it to the bin to delete it.
+  const bin = useDragToBin({ onDrop: (hobby) => onDeleteHobby?.(hobby), ghost: (hobby) => {
+      const pl = playlistFor(hobby.id);
+      return (
+        <div className="ghost-card">
+          {pl?.cover_url ? <img src={pl.cover_url} alt="" /> : <span className="ghost-art" />}
+          <span>{pl ? pl.name : hobby.activity}</span>
+        </div>
+      );
+    } });
 
   if (!hobbies.length) {
     return (
@@ -31,9 +42,7 @@ export default function Recommendations({ hobbies, playlists, onOpen,
             Describe my routine
           </button>}
         >
-          Write a few sentences about what you do and when. TuneMate finds
-          the activities, works out their times, and builds a playlist for
-          each one.
+          Describe your week to get playlists.
         </Empty>
       </>
     );
@@ -45,9 +54,7 @@ export default function Recommendations({ hobbies, playlists, onOpen,
         <p className="eyebrow">For your hobbies</p>
         <h1>AI Recommendations</h1>
         <p className="lede">
-          Built from your own description of your week. Each playlist is
-          matched to the mood of that activity, and refreshes as you rate
-          the music.
+          Made from your week.
         </p>
         <div className="row" style={{ marginTop: 16 }}>
           <button className="btn" onClick={onAddMore}>
@@ -67,8 +74,9 @@ export default function Recommendations({ hobbies, playlists, onOpen,
             const playlist = playlistFor(hobby.id);
             const minutes = minutesUntil(hobby, now);
             return (
+              <div key={hobby.id} {...bin.bind(hobby)}
+                   className={`bin-item ${bin.lifted(hobby) ? "lifting" : ""}`}>
               <Card
-                key={hobby.id}
                 title={playlist ? playlist.name : hobby.activity}
                 subtitle={`${hobby.mood} · ${
                   hobby.start_time ? `${hobby.start_time} · ` : ""}${
@@ -77,6 +85,7 @@ export default function Recommendations({ hobbies, playlists, onOpen,
                 cover={playlist?.cover_url}
                 onOpen={() => playlist && onOpen(playlist.id, hobby)}
               />
+              </div>
             );
           })}
         </div>
@@ -112,6 +121,7 @@ export default function Recommendations({ hobbies, playlists, onOpen,
           ))}
         </div>
       </Section>
+      {bin.layer}
     </>
   );
 }

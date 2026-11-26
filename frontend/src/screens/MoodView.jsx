@@ -50,8 +50,7 @@ export default function MoodView({ mood, label, onBack, onAddTo }) {
 
       {tracks && tracks.length === 0 && !problem && (
         <Empty title="Nothing scored for this mood yet">
-          The catalogue needs more playable tracks before this category
-          can fill up.
+          Nothing here yet.
         </Empty>
       )}
 

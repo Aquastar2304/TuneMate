@@ -54,8 +54,7 @@ export default function Library({ playlists, onOpen, onCreate, onLiked,
             </div>
           }
         >
-          Build one from scratch, or add songs to a new playlist straight
-          from Explore Music.
+          Create one and add songs.
         </Empty>
       )}
     </>

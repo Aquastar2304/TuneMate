@@ -24,6 +24,19 @@
 
         </activity>
 
+        <!-- Hobby reminders: fires each reminder's alarm, and sets them all
+             again after a reboot, an app update or a clock change. -->
+        <receiver
+            android:name=".ReminderReceiver"
+            android:exported="false">
+            <intent-filter>
+                <action android:name="android.intent.action.BOOT_COMPLETED" />
+                <action android:name="android.intent.action.MY_PACKAGE_REPLACED" />
+                <action android:name="android.intent.action.TIME_SET" />
+                <action android:name="android.intent.action.TIMEZONE_CHANGED" />
+            </intent-filter>
+        </receiver>
+
         <!-- Keeps music playing in the background, with media controls. -->
         <service
             android:name=".PlaybackService"
@@ -50,4 +63,5 @@
     <!-- Hobby reminders are alarms the listener set: exact, not batched.
          Granted at install on Android 13+, so they fire on the minute. -->
     <uses-permission android:name="android.permission.USE_EXACT_ALARM" />
+    <uses-permission android:name="android.permission.RECEIVE_BOOT_COMPLETED" />
 </manifest>

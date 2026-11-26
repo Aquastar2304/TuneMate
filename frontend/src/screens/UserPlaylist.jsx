@@ -1,5 +1,7 @@
 import { useEffect, useState } from "react";
-import { ArrowLeft, Link, Music, Plus } from "lucide-react";
+import { ArrowLeft, ImagePlus, Link, ListPlus, Music, Plus } from "lucide-react";
+import AddSongs from "../components/AddSongs.jsx";
+import ImageCrop from "../components/ImageCrop.jsx";
 import { api } from "../api.js";
 import TrackList from "../components/TrackList.jsx";
 import { Confirm, Empty, Loading, PlayBar } from "../components/Bits.jsx";
@@ -65,8 +67,7 @@ function ShareDialog({ playlist, onClose, onChange }) {
       <div className="modal">
         <h3>Share &ldquo;{playlist.name}&rdquo;</h3>
         <p style={{ color: "var(--muted)", fontSize: 13.5, marginTop: 6 }}>
-          Anyone with the link can see and play this playlist, without an
-          account. They cannot change it, and they never see your email.
+          Anyone with the link can listen. They can't change it.
         </p>
 
         {problem && (
@@ -111,7 +112,10 @@ function ShareDialog({ playlist, onClose, onChange }) {
 }
 
 export default function UserPlaylist({ playlistId, onBack, onChanged,
-                                       onDeleted, onExplore, onAddTo }) {
+                                       onDeleted, onExplore, onAddTo, openAdd = false }) {
+  const [adding, setAdding] = useState(false);
+  const [coverFile, setCoverFile] = useState(null);
+  const [openedAdd, setOpenedAdd] = useState(false);
   const [playlist, setPlaylist] = useState(null);
   const [problem, setProblem] = useState(null);
   const [editing, setEditing] = useState(false);
@@ -132,6 +136,24 @@ export default function UserPlaylist({ playlistId, onBack, onChanged,
   };
 
   useEffect(() => { setPlaylist(null); load(); }, [playlistId]);
+
+  // Straight after creating a playlist, open the song picker once.
+  useEffect(() => {
+    if (openAdd && playlist && !openedAdd) { setOpenedAdd(true); setAdding(true); }
+  }, [openAdd, playlist, openedAdd]);
+
+  const setCover = async (image) => {
+    setCoverFile(null);
+    setBusy(true);
+    try {
+      setPlaylist(await api.updatePlaylist(playlistId, { cover_image: image }));
+      onChanged?.();
+    } catch (error) {
+      setProblem(error.message);
+    } finally {
+      setBusy(false);
+    }
+  };
 
   const save = async (event) => {
     event.preventDefault();
@@ -194,8 +216,21 @@ export default function UserPlaylist({ playlistId, onBack, onChanged,
 
   const context = { kind: "playlist", id: playlist.id, name: playlist.name };
 
+  const ownCover = playlist.cover_url?.startsWith("data:");
+
   return (
     <>
+      {adding && (
+        <AddSongs
+          playlist={playlist}
+          onClose={() => setAdding(false)}
+          onAdded={(updated) => { setPlaylist(updated); setAdding(false); onChanged?.(); }}
+        />
+      )}
+      {coverFile && (
+        <ImageCrop file={coverFile} size={400} title="Playlist cover"
+                   onCancel={() => setCoverFile(null)} onDone={setCover} />
+      )}
       {sharing && (
         <ShareDialog
           playlist={playlist}
@@ -207,8 +242,7 @@ export default function UserPlaylist({ playlistId, onBack, onChanged,
       {confirming && (
         <Confirm
           title={`Delete "${playlist.name}"?`}
-          body="The playlist goes for good. The songs stay in the catalogue
-                and in any other playlist they are in."
+          body="This can't be undone."
           confirmLabel="Delete playlist"
           onConfirm={destroy}
           onCancel={() => setConfirming(false)}
@@ -217,14 +251,20 @@ export default function UserPlaylist({ playlistId, onBack, onChanged,
 
       <div className="row" style={{ paddingTop: 14 }}>
         <button className="btn ghost small" onClick={onBack}>
-          <ArrowLeft size={16} /> Your Library
+          <ArrowLeft size={16} /> Back
         </button>
       </div>
 
       <div className="hero">
-        {playlist.cover_url
-          ? <img className="hero-art" src={playlist.cover_url} alt="" />
-          : <span className="hero-art" aria-hidden="true"><Music size={64} strokeWidth={1.6} /></span>}
+        {/* Tap the cover to choose your own picture. */}
+        <label className="hero-art cover-pick" title="Change cover">
+          {playlist.cover_url
+            ? <img src={playlist.cover_url} alt="" />
+            : <Music size={64} strokeWidth={1.6} aria-hidden="true" />}
+          <span className="cover-pick-badge" aria-hidden="true"><ImagePlus size={18} /></span>
+          <input type="file" accept="image/*" hidden aria-label="Change cover"
+                 onChange={(e) => { if (e.target.files?.[0]) setCoverFile(e.target.files[0]); e.target.value = ""; }} />
+        </label>
         <div className="hero-meta">
           <p className="eyebrow">Your playlist</p>
           {editing ? (
@@ -241,6 +281,12 @@ export default function UserPlaylist({ playlistId, onBack, onChanged,
                 <button className="btn small" disabled={busy || !name.trim()}>
                   Save
                 </button>
+                {ownCover && (
+                  <button type="button" className="btn ghost small" disabled={busy}
+                          onClick={() => setCover("")}>
+                    Use song artwork
+                  </button>
+                )}
                 <button type="button" className="btn ghost small"
                         onClick={() => setEditing(false)}>
                   Cancel
@@ -268,8 +314,11 @@ export default function UserPlaylist({ playlistId, onBack, onChanged,
 
       {!editing && (
         <PlayBar tracks={playlist.tracks} context={context}>
+          <button className="btn small" onClick={() => setAdding(true)}>
+            <ListPlus size={16} /> Add songs
+          </button>
           <button className="btn ghost small" onClick={() => setEditing(true)}>
-            Rename
+            Edit
           </button>
           <button className="btn ghost small" onClick={() => setSharing(true)}>
             {playlist.share_token ? <><Link size={16} /> Shared</> : "Share"}
@@ -282,14 +331,14 @@ export default function UserPlaylist({ playlistId, onBack, onChanged,
 
       {playlist.tracks.length === 0 ? (
         <Empty
-          icon={<Plus size={34} strokeWidth={1.8} />}
-          title="Nothing in here yet"
-          action={<button className="btn" onClick={onExplore}>
-            Find songs to add
+          icon={<button className="empty-plus" onClick={() => setAdding(true)} aria-label="Add songs">
+            <Plus size={34} strokeWidth={1.8} />
           </button>}
-        >
-          Add songs from Explore Music using the plus on any row.
-        </Empty>
+          title="No songs yet"
+          action={<button className="btn" onClick={() => setAdding(true)}>
+            <ListPlus size={16} /> Add songs
+          </button>}
+        />
       ) : (
         <TrackList
           tracks={playlist.tracks}

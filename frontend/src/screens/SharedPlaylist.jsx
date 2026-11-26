@@ -120,8 +120,7 @@ export default function SharedPlaylist({ token, signedIn }) {
                 <div className="notice" style={{ marginTop: 28 }}>
                   <strong>Make playlists like this from your own week.</strong>
                   <p style={{ color: "var(--muted)", margin: "4px 0 12px" }}>
-                    Describe your routine in plain words and TuneMate builds a
-                    playlist for each activity.
+                    Playlists for every part of your day.
                   </p>
                   <a className="btn small" href="#/">Try TuneMate</a>
                 </div>

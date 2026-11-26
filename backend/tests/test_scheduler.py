@@ -123,9 +123,11 @@ def test_no_quiet_hours_never_suppresses():
 def test_the_payload_carries_what_the_service_worker_needs():
     payload = build_payload(
         {"id": 7, "activity": "jogging"},
-        {"id": 3, "name": "High Energy Jogging"})
-    assert payload["title"] == "Jogging time"
-    assert "High Energy Jogging" in payload["body"]
+        {"id": 3, "name": "High Energy Jogging", "track_ids": "[]"})
+    # Short on purpose: the hobby name, one line, the cover if there is one.
+    assert payload["title"] == "Jogging"
+    assert payload["body"] == "Your mix is ready"
+    assert "image" in payload
     assert payload["data"] == {"hobby_id": 7, "playlist_id": 3,
                                "action": "OPEN_PLAYLIST"}
 
@@ -133,7 +135,8 @@ def test_the_payload_carries_what_the_service_worker_needs():
 def test_a_hobby_with_no_playlist_still_notifies():
     payload = build_payload({"id": 7, "activity": "yoga"}, None)
     assert payload["data"]["playlist_id"] is None
-    assert payload["title"] == "Yoga time"
+    assert payload["title"] == "Yoga"
+    assert payload["image"] is None
 
 
 # ------------------------------------------------------- the full tick
@@ -239,7 +242,9 @@ def test_an_old_dismissal_does_not_suppress(seeded):
 def test_the_daily_cap_stops_the_seventh_notification(seeded):
     """A user with eight hobbies would otherwise be pinged all day."""
     user_id, hobby_id = seeded
-    stamp = AT_SIX_IN_KOLKATA.strftime("%Y-%m-%d %H:%M:%S")
+    # Earlier the same day: six sent already. (Not at this very minute, which
+    # would read as this window already handled, a different rule.)
+    stamp = (AT_SIX_IN_KOLKATA - dt.timedelta(hours=3)).strftime("%Y-%m-%d %H:%M:%S")
     for _ in range(DAILY_CAP):
         db.execute(
             "INSERT INTO notification_log (user_id, hobby_id, sent_at, status) "
@@ -281,3 +286,15 @@ def test_a_hobby_with_no_window_is_never_due(seeded):
         moment = dt.datetime(2026, 3, 2, moment_hour, 0, tzinfo=UTC)
         assert [d for d in tick(moment, deliver=False)
                 if d.hobby_id == quiet_id] == []
+
+
+def test_a_window_is_handled_once_even_with_a_tick_every_minute(seeded):
+    """The tick runs every minute but looks back several, so a missed tick
+    is caught up; the minutes after must not send it again."""
+    _, hobby_id = seeded
+    first = [d for d in tick(AT_SIX_IN_KOLKATA, deliver=False) if d.hobby_id == hobby_id]
+    assert first and first[0].status == "sent"
+    for minute in (1, 2, 3, 4):
+        later = AT_SIX_IN_KOLKATA + dt.timedelta(minutes=minute)
+        again = [d for d in tick(later, deliver=False) if d.hobby_id == hobby_id]
+        assert again == []

@@ -61,7 +61,8 @@ def _user_out(user: dict) -> schemas.UserOut:
                            display_name=user["display_name"],
                            timezone=user["timezone"],
                            created_at=user.get("created_at"),
-                           phone=db.phone_for(user["id"]))
+                           phone=db.phone_for(user["id"]),
+                           avatar=db.avatar_for(user["id"]))
 
 
 # ------------------------------------------------------------------ auth
@@ -396,6 +397,20 @@ def phone_verify(payload: schemas.PhoneVerify,
         raise ApiError("PHONE_TAKEN", "That number is on another account.", 409)
     db.set_phone(user["id"], phone)
     db.delete_login_code(key)
+    return _user_out(dict(db.user_by_id(user["id"])))
+
+
+@auth_router.put("/me/avatar", response_model=schemas.UserOut)
+def avatar_set(payload: schemas.AvatarIn,
+               user: dict = Depends(current_user)) -> schemas.UserOut:
+    """Set or replace the profile picture."""
+    db.set_avatar(user["id"], payload.image)
+    return _user_out(dict(db.user_by_id(user["id"])))
+
+
+@auth_router.delete("/me/avatar", response_model=schemas.UserOut)
+def avatar_remove(user: dict = Depends(current_user)) -> schemas.UserOut:
+    db.remove_avatar(user["id"])
     return _user_out(dict(db.user_by_id(user["id"])))
 
 
@@ -836,6 +851,9 @@ def rename_playlist(playlist_id: int, payload: schemas.UserPlaylistPatch,
         raise ApiError("PLAYLIST_NOT_FOUND", "No playlist with that id", 404)
 
     fields = payload.model_dump(exclude_none=True)
+    if "cover_image" in fields:
+        # "" clears it, and the cover falls back to the first song's art.
+        fields["cover_url"] = fields.pop("cover_image") or None
     if fields:
         db.update_user_playlist(playlist_id, user["id"], **fields)
     return _user_playlist_detail(playlist_id, user["id"])

@@ -2,6 +2,7 @@ name = "tunemate-keepalive"
 main = "src/index.js"
 compatibility_date = "2026-10-01"
 
-# Every 5 minutes: inside the 15-minute idle limit, and the reminder tick's pace.
+# Every minute: reminders go out within a minute of their time (the
+# server skips a window it already handled), and the API never sleeps.
 [triggers]
-crons = ["*/5 * * * *"]
+crons = ["* * * * *"]

@@ -1,3 +1,4 @@
+import { useState } from "react";
 import { usePlayer } from "../player/PlayerProvider.jsx";
 import { Play, Shuffle } from "lucide-react";
 
@@ -72,7 +73,7 @@ export function Tile({ title, cover, icon, onClick }) {
 export function Empty({ icon = "\u266B", title, children, action }) {
   return (
     <div className="empty">
-      <div className="big" aria-hidden="true">{icon}</div>
+      <div className="big" aria-hidden={icon?.type === "button" ? undefined : "true"}>{icon}</div>
       <h3 style={{ marginBottom: 8 }}>{title}</h3>
       {children && <p style={{ color: "var(--dim)" }}>{children}</p>}
       {action && <div style={{ marginTop: 18 }}>{action}</div>}
@@ -105,6 +106,40 @@ export function Confirm({ title, body, confirmLabel = "Delete",
           </button>
         </div>
       </div>
+    </div>
+  );
+}
+
+/* Ask for a name: a new playlist, or renaming one. Same look as every
+ * other dialog; an empty name is refused with a short note. */
+export function NameDialog({ title, initial = "", placeholder = "My playlist",
+                            confirmLabel = "Create", busy = false, error = null,
+                            onSubmit, onCancel }) {
+  const [value, setValue] = useState(initial);
+  const [tried, setTried] = useState(false);
+  const empty = !value.trim();
+  const submit = (event) => {
+    event.preventDefault();
+    setTried(true);
+    if (!empty) onSubmit(value.trim());
+  };
+  return (
+    <div className="scrim" role="dialog" aria-modal="true" aria-label={title}
+         onClick={(e) => { if (e.target === e.currentTarget) onCancel(); }}>
+      <form className="modal" onSubmit={submit} noValidate>
+        <h3>{title}</h3>
+        <div className="mbody">
+          <input className={`field ${tried && empty ? "invalid" : ""}`} value={value}
+                 maxLength={120} autoFocus placeholder={placeholder} aria-label="Name"
+                 onChange={(e) => setValue(e.target.value)} />
+          {tried && empty && <small className="field-error">Give it a name</small>}
+          {error && <div className="notice warn">{error}</div>}
+        </div>
+        <div className="mfoot">
+          <button type="button" className="btn ghost small" onClick={onCancel}>Cancel</button>
+          <button className="btn small" disabled={busy}>{busy ? "Saving…" : confirmLabel}</button>
+        </div>
+      </form>
     </div>
   );
 }

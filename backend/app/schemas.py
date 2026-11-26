@@ -62,6 +62,8 @@ class UserOut(BaseModel):
     created_at: str | None = None
     # A verified phone for signing in by text or call, if one is added.
     phone: str | None = None
+    # The profile picture as a data URL, or None for the initials avatar.
+    avatar: str | None = None
 
 
 class UserUpdate(BaseModel):
@@ -294,9 +296,35 @@ class UserPlaylistCreate(BaseModel):
     track_ids: list[int] = Field(default_factory=list)
 
 
+IMAGE_DATA_URL = r"^data:image/(jpeg|png|webp);base64,[A-Za-z0-9+/]+={0,2}$"
+
+
 class UserPlaylistPatch(BaseModel):
     name: str | None = Field(default=None, min_length=1, max_length=120)
     description: str | None = Field(default=None, max_length=500)
+    # A picture of the listener's own for the cover (a small data URL), or
+    # "" to go back to the first song's artwork.
+    cover_image: str | None = Field(default=None, max_length=400_000)
+
+    @field_validator("cover_image")
+    @classmethod
+    def cover_is_an_image(cls, value: str | None) -> str | None:
+        if value and not __import__("re").match(IMAGE_DATA_URL, value):
+            raise ValueError("cover_image must be a JPEG, PNG or WebP data URL")
+        return value
+
+
+class AvatarIn(BaseModel):
+    """A profile picture, already cropped square and shrunk by the client."""
+
+    image: str = Field(min_length=32, max_length=400_000)
+
+    @field_validator("image")
+    @classmethod
+    def is_an_image(cls, value: str) -> str:
+        if not __import__("re").match(IMAGE_DATA_URL, value):
+            raise ValueError("image must be a JPEG, PNG or WebP data URL")
+        return value
 
 
 class UserPlaylistOut(BaseModel):

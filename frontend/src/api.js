@@ -128,6 +128,9 @@ export const api = {
   phoneVerify: (phone, code) =>
     request("/auth/me/phone/verify", { method: "POST", body: { phone, code } }),
   phoneRemove: () => request("/auth/me/phone", { method: "DELETE" }),
+  setAvatar: (image) => request("/auth/me/avatar", { method: "PUT", body: { image } }),
+  removeAvatar: () => request("/auth/me/avatar", { method: "DELETE" }),
+  deleteHobby: (id) => request(`/hobbies/${id}`, { method: "DELETE" }),
   login: (body) =>
     request("/auth/login", { method: "POST", body, timeout: 70000 }),
   me: () => request("/auth/me"),
