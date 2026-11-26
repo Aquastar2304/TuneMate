@@ -338,6 +338,61 @@ def delete_pending_signup(email: str) -> None:
             (email.lower().strip(),))
 
 
+def phone_for(user_id: int) -> str | None:
+    rows = query("SELECT phone FROM user_phones WHERE user_id = ?", (user_id,))
+    return rows[0]["phone"] if rows else None
+
+
+def user_by_phone(phone: str):
+    rows = query("SELECT u.* FROM users u JOIN user_phones p ON p.user_id = u.id "
+                 "WHERE p.phone = ?", (phone,))
+    return rows[0] if rows else None
+
+
+def set_phone(user_id: int, phone: str) -> None:
+    conn = connect()
+    try:
+        conn.execute("DELETE FROM user_phones WHERE user_id = ?", (user_id,))
+        conn.execute("INSERT INTO user_phones (user_id, phone) VALUES (?, ?)",
+                     (user_id, phone))
+        conn.commit()
+    finally:
+        conn.close()
+
+
+def remove_phone(user_id: int) -> None:
+    execute("DELETE FROM user_phones WHERE user_id = ?", (user_id,))
+
+
+def save_login_code(key: str, user_id: int, code_hash: str | None,
+                    expires_at: float, sent_at: float) -> None:
+    """Start (or restart) a code for `key`; clears day-old leftovers."""
+    conn = connect()
+    try:
+        conn.execute("DELETE FROM login_codes WHERE key = ? OR expires_at < ?",
+                     (key, sent_at - 86400))
+        conn.execute(
+            "INSERT INTO login_codes (key, user_id, code_hash, expires_at, "
+            "sent_at, attempts) VALUES (?, ?, ?, ?, ?, 0)",
+            (key, user_id, code_hash, expires_at, sent_at))
+        conn.commit()
+    finally:
+        conn.close()
+
+
+def login_code(key: str):
+    rows = query("SELECT * FROM login_codes WHERE key = ?", (key,))
+    return rows[0] if rows else None
+
+
+def count_failed_login_code(key: str) -> None:
+    execute("UPDATE login_codes SET attempts = attempts + 1 WHERE key = ?", (key,))
+
+
+def delete_login_code(key: str) -> None:
+    execute("DELETE FROM login_codes WHERE key = ?", (key,))
+
+
 def user_by_id(user_id: int) -> sqlite3.Row | None:
     rows = query("SELECT * FROM users WHERE id = ?", (user_id,))
     return rows[0] if rows else None

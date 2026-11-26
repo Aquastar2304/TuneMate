@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState } from "react";
 import {
-  ArrowLeft, ArrowRight, Eye, EyeOff, Lock, Mail, MailCheck, User,
+  ArrowLeft, ArrowRight, Eye, EyeOff, KeyRound, Lock, Mail, MailCheck,
+  MessageSquare, PhoneCall, Smartphone, User,
 } from "lucide-react";
-import { browserTimezone } from "../api.js";
+import { api, browserTimezone } from "../api.js";
 import Logo from "../components/Logo.jsx";
 import "./auth.css";
 
@@ -19,9 +20,16 @@ const MOMENTS = [
 ];
 
 export default function Auth({ busy, error, onSubmit, onVerify, onResend,
-                               onClearError }) {
+                               onCodeStart, onCodeVerify, onClearError }) {
   const [mode, setMode] = useState("login");            // login | register
   const [pending, setPending] = useState(null);         // {email, resendAfter}
+  // Sign in with a code: null, "choose", or the code sent {target, ...}.
+  const [codeFlow, setCodeFlow] = useState(null);
+  const [methods, setMethods] = useState(null);         // what the server offers
+  useEffect(() => {
+    api.authMethods().then(setMethods).catch(() => setMethods(null));
+  }, []);
+  const codesOffered = Boolean(methods && (methods.email_code || methods.phone_code));
   const [showPassword, setShowPassword] = useState(false);
   const [form, setForm] = useState({
     email: "", password: "", display_name: "",
@@ -75,6 +83,46 @@ export default function Auth({ busy, error, onSubmit, onVerify, onResend,
               }}
               onBack={() => { onClearError?.(); setPending(null); }}
             />
+          ) : codeFlow && codeFlow !== "choose" ? (
+            <CodeStep
+              key={`code-${codeFlow.target}`}
+              resendAfter={codeFlow.resendAfter}
+              busy={busy}
+              error={error}
+              icon={codeFlow.channel === "email" ? <MailCheck size={26} />
+                : codeFlow.channel === "call" ? <PhoneCall size={26} /> : <MessageSquare size={26} />}
+              title={codeFlow.channel === "email" ? "Check your email"
+                : codeFlow.channel === "call" ? "Answer the call" : "Check your messages"}
+              detail={codeFlow.channel === "call"
+                ? <>We're calling <strong>{codeFlow.sentTo}</strong> to read out a 6-digit code</>
+                : <>If <strong>{codeFlow.sentTo}</strong> has an account, a 6-digit code is on its way</>}
+              fine={codeFlow.channel === "email"
+                ? "Check your spam folder too. The code works for 10 minutes."
+                : "Phone sign-in works once your number is added in Profile."}
+              onVerify={(code) => onCodeVerify({ ...codeFlow.body, code })}
+              onResend={async () => {
+                const result = await onCodeStart(codeFlow.request);
+                return result?.resend_after;
+              }}
+              onBack={() => { onClearError?.(); setCodeFlow("choose"); }}
+            />
+          ) : codeFlow === "choose" ? (
+            <CodeChooser
+              key="choose"
+              methods={methods}
+              busy={busy}
+              error={error}
+              defaultEmail={form.email}
+              onSend={async (request, body) => {
+                const result = await onCodeStart(request);
+                if (result) {
+                  setCodeFlow({ request, body, channel: request.channel,
+                                target: body.email || body.phone,
+                                sentTo: result.sent_to, resendAfter: result.resend_after });
+                }
+              }}
+              onBack={() => { onClearError?.(); setCodeFlow(null); }}
+            />
           ) : (
             <div className="auth-view" key="form">
               <div className="seg" role="tablist" data-mode={mode}>
@@ -121,6 +169,13 @@ export default function Auth({ busy, error, onSubmit, onVerify, onResend,
                     : <>{registering ? "Create account" : "Sign in"} <ArrowRight size={18} /></>}
                 </button>
               </form>
+
+              {!registering && codesOffered && (
+                <button type="button" className="auth-alt"
+                        onClick={() => { onClearError?.(); setCodeFlow("choose"); }}>
+                  <KeyRound size={16} /> Sign in with a code instead
+                </button>
+              )}
 
               <p className="auth-fine">
                 {registering
@@ -176,7 +231,10 @@ function Backdrop() {
 }
 
 /* ------------------------------------------------------- the code step */
-function CodeStep({ email, resendAfter, busy, error, onVerify, onResend, onBack }) {
+function CodeStep({ email, resendAfter, busy, error, onVerify, onResend, onBack,
+                    icon = <MailCheck size={26} />, title = "Check your email",
+                    detail = null,
+                    fine = "Check your spam folder too. The code works for 10 minutes." }) {
   const [digits, setDigits] = useState(Array(6).fill(""));
   const [wait, setWait] = useState(resendAfter || 30);
   const [sentAgain, setSentAgain] = useState(false);
@@ -259,10 +317,10 @@ function CodeStep({ email, resendAfter, busy, error, onVerify, onResend, onBack 
       <button type="button" className="auth-back" onClick={onBack}>
         <ArrowLeft size={16} /> Back
       </button>
-      <span className="code-badge" aria-hidden="true"><MailCheck size={26} /></span>
-      <h2>Check your email</h2>
+      <span className="code-badge" aria-hidden="true">{icon}</span>
+      <h2>{title}</h2>
       <p className="code-sub">
-        We sent a 6-digit code to <strong>{email}</strong>
+        {detail || <>We sent a 6-digit code to <strong>{email}</strong></>}
       </p>
 
       {error && <div className="auth-error" key={error}>{error}</div>}
@@ -287,7 +345,79 @@ function CodeStep({ email, resendAfter, busy, error, onVerify, onResend, onBack 
           : <>Didn't get it? <button type="button" onClick={resend} disabled={busy}>
               Send a new code</button></>}
       </p>
-      <p className="auth-fine">Check your spam folder too. The code works for 10 minutes.</p>
+      <p className="auth-fine">{fine}</p>
+    </div>
+  );
+}
+
+/* ------------------------------------------ choose how to get a code */
+function CodeChooser({ methods, busy, error, defaultEmail, onSend, onBack }) {
+  const both = methods?.email_code && methods?.phone_code;
+  const [via, setVia] = useState(methods?.email_code ? "email" : "phone");
+  const [email, setEmail] = useState(defaultEmail || "");
+  const [phone, setPhone] = useState("");
+
+  const sendEmail = (event) => {
+    event.preventDefault();
+    onSend({ channel: "email", email }, { email });
+  };
+  const sendPhone = (channel) => (event) => {
+    event.preventDefault();
+    if (!phone.trim()) return;
+    onSend({ channel, phone }, { phone });
+  };
+
+  return (
+    <div className="auth-view">
+      <button type="button" className="auth-back" onClick={onBack}>
+        <ArrowLeft size={16} /> Password instead
+      </button>
+      <h2 className="code-chooser-title">Sign in with a code</h2>
+
+      {both && (
+        <div className="seg seg-small" role="tablist" data-mode={via === "phone" ? "register" : "login"}>
+          <span className="seg-pill" aria-hidden="true" />
+          <button type="button" role="tab" aria-selected={via === "email"}
+                  onClick={() => setVia("email")}>Email</button>
+          <button type="button" role="tab" aria-selected={via === "phone"}
+                  onClick={() => setVia("phone")}>Phone</button>
+        </div>
+      )}
+
+      {error && <div className="auth-error" key={error}>{error}</div>}
+
+      {via === "email" ? (
+        <form onSubmit={sendEmail} className="auth-form">
+          <Field icon={<Mail size={17} />} label="Email">
+            <input type="email" required value={email} autoComplete="email"
+                   inputMode="email" placeholder="you@example.com"
+                   onChange={(e) => setEmail(e.target.value)} />
+          </Field>
+          <button className="auth-go" disabled={busy}>
+            {busy ? <span className="spin" aria-label="Working" />
+              : <>Email me a code <ArrowRight size={18} /></>}
+          </button>
+        </form>
+      ) : (
+        <form onSubmit={sendPhone("sms")} className="auth-form">
+          <Field icon={<Smartphone size={17} />} label="Phone number">
+            <input type="tel" required value={phone} autoComplete="tel"
+                   inputMode="tel" placeholder="+91 98765 43210"
+                   onChange={(e) => setPhone(e.target.value)} />
+          </Field>
+          <div className="channel-pick">
+            <button className="auth-go" disabled={busy} onClick={sendPhone("sms")}>
+              {busy ? <span className="spin" aria-label="Working" />
+                : <><MessageSquare size={18} /> Text me</>}
+            </button>
+            <button type="button" className="auth-go ghost" disabled={busy}
+                    onClick={sendPhone("call")}>
+              <PhoneCall size={18} /> Call me
+            </button>
+          </div>
+          <p className="afield-hint">Works once you've added this number in Profile.</p>
+        </form>
+      )}
     </div>
   );
 }

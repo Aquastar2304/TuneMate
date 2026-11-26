@@ -117,6 +117,17 @@ export const api = {
     request("/auth/register/verify", { method: "POST", body: { email, code }, timeout: 70000 }),
   registerResend: (email) =>
     request("/auth/register/resend", { method: "POST", body: { email }, timeout: 70000 }),
+  // Signing in with a code, and a phone on the account (Twilio Verify).
+  authMethods: () => request("/auth/methods"),
+  codeStart: (body) =>
+    request("/auth/code/start", { method: "POST", body, timeout: 70000 }),
+  codeVerify: (body) =>
+    request("/auth/code/verify", { method: "POST", body, timeout: 70000 }),
+  phoneStart: (phone, channel) =>
+    request("/auth/me/phone/start", { method: "POST", body: { phone, channel } }),
+  phoneVerify: (phone, code) =>
+    request("/auth/me/phone/verify", { method: "POST", body: { phone, code } }),
+  phoneRemove: () => request("/auth/me/phone", { method: "DELETE" }),
   login: (body) =>
     request("/auth/login", { method: "POST", body, timeout: 70000 }),
   me: () => request("/auth/me"),

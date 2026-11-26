@@ -1,5 +1,8 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import Logo from "./components/Logo.jsx";
+import {
+  nativePermission, nativeReminders, onReminderOpened, scheduleHobbyReminders,
+} from "./reminders.js";
 import { SESSION_ENDED, api, token, waitForServer } from "./api.js";
 
 import { PlayerProvider, usePlayer } from "./player/PlayerProvider.jsx";
@@ -77,7 +80,7 @@ function useHashRoute() {
 /* ------------------------------------------------------- signed in */
 function Workspace({ onSignOut }) {
   const [route, go] = useHashRoute();
-  const { track, refreshLikes } = usePlayer();
+  const { track, refreshLikes, playTracks } = usePlayer();
 
   const [user, setUser] = useState(null);
   const [hobbies, setHobbies] = useState([]);
@@ -161,6 +164,36 @@ function Workspace({ onSignOut }) {
     return () =>
       navigator.serviceWorker?.removeEventListener("message", onMessage);
   }, [go]);
+
+  /* ------------------------------------------------ hobby reminders */
+  // In the Android app, reminders are scheduled on the phone (reminders.js):
+  // ask what Android allows, then (re)schedule whenever hobbies change.
+  useEffect(() => {
+    if (nativeReminders()) nativePermission().then(setPushState);
+  }, []);
+
+  useEffect(() => {
+    if (!nativeReminders() || pushState !== "granted" || !loaded) return;
+    scheduleHobbyReminders(hobbies, hobbyPlaylists, api.playlist).catch(() => {});
+  }, [hobbies, hobbyPlaylists, pushState, loaded]);
+
+  // A reminder tapped: open that hobby's playlist; "Play now" also plays it.
+  useEffect(() => onReminderOpened(async ({ playlistId }, actionId) => {
+    if (!playlistId) return;
+    try {
+      const detail = await api.playlist(playlistId);
+      setOpenHobbyPlaylist(detail);
+      setOpenHobby(hobbies.find((h) => h.id === detail.hobby_id) || null);
+      go("hobby", playlistId);
+      if (actionId === "play") {
+        const playable = (detail.tracks || []).filter((t) => t.playable ?? Boolean(t.audio_url));
+        if (playable.length) {
+          playTracks(playable, 0, { kind: "hobby", id: detail.id, name: detail.name,
+                                    hobbyId: detail.hobby_id });
+        }
+      }
+    } catch { /* the app is open; the listener can find it from Home */ }
+  }), [go, hobbies, playTracks]);
 
   /* ------------------------------------------------------- actions */
   const analyze = async (text) => {
@@ -518,6 +551,14 @@ export default function App() {
 
   const resendCode = (email) => authCall(() => api.registerResend(email));
 
+  // Sign in with a code by email, text or call (instead of the password).
+  const startSignInCode = (body) => authCall(() => api.codeStart(body));
+  const verifySignInCode = async (body) => {
+    const result = await authCall(() => api.codeVerify(body));
+    if (result?.access_token) signedInWith(result);
+    return result;
+  };
+
   if (server === "checking" || server === "waking") {
     return <Waking slow={server === "waking"} />;
   }
@@ -551,6 +592,7 @@ export default function App() {
   if (!signedIn) {
     return <Auth busy={busy} error={error} onSubmit={authenticate}
                  onVerify={verifyCode} onResend={resendCode}
+                 onCodeStart={startSignInCode} onCodeVerify={verifySignInCode}
                  onClearError={() => setError(null)} />;
   }
 

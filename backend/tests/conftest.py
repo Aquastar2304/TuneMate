@@ -12,7 +12,8 @@ _TMP = Path(tempfile.mkdtemp(prefix="tunemate-test-"))
 
 # Never send real email from a test run, whatever backend/.env holds: blank
 # values win over the .env file, which only fills variables that are unset.
-for _key in ("BREVO_API_KEY", "MAIL_FROM", "SMTP_USER", "SMTP_PASSWORD"):
+for _key in ("BREVO_API_KEY", "MAIL_FROM", "SMTP_USER", "SMTP_PASSWORD",
+             "TWILIO_ACCOUNT_SID", "TWILIO_AUTH_TOKEN", "TWILIO_VERIFY_SID"):
     os.environ[_key] = ""
 
 # The suite runs on a throwaway SQLite file by default. Set

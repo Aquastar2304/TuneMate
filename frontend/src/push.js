@@ -3,6 +3,8 @@
 // iOS only allows this once the app has been added to the home screen,
 // which is the known limitation section 8 says to state rather than fight.
 
+import { nativeReminders, requestNativePermission } from "./reminders.js";
+
 const BASE = (import.meta.env.VITE_API_BASE || "") + "/api/v1";
 
 function urlBase64ToUint8Array(base64) {
@@ -26,6 +28,14 @@ export async function registerServiceWorker(token) {
 }
 
 export async function enableNotifications(token) {
+  // Inside the Android app: reminders are scheduled on the phone itself
+  // (reminders.js), which only needs Android's notification permission.
+  if (nativeReminders()) {
+    const permission = await requestNativePermission();
+    return permission === "granted"
+      ? { ok: true }
+      : { ok: false, reason: "Notifications are off for TuneMate. Turn them on in your phone's Settings, under Apps." };
+  }
   if (!pushSupported()) {
     return { ok: false, reason: "This browser cannot show push notifications." };
   }
@@ -68,5 +78,8 @@ export async function enableNotifications(token) {
   return { ok: true };
 }
 
+// In the app the real answer is asynchronous (reminders.js nativePermission);
+// "default" until App.jsx has asked.
 export const notificationState = () =>
-  pushSupported() ? Notification.permission : "unsupported";
+  nativeReminders() ? "default"
+    : pushSupported() ? Notification.permission : "unsupported";

@@ -1,7 +1,7 @@
 import { useEffect, useRef, useState } from "react";
 import {
-  Bell, BellRing, Check, Clock, Heart, Library, ListMusic, LogOut, Pencil,
-  Sparkles, User, X,
+  Bell, BellRing, Check, Clock, Heart, Library, ListMusic, LogOut, MessageSquare,
+  Pencil, PhoneCall, Smartphone, Sparkles, User, X,
 } from "lucide-react";
 import { api } from "../api.js";
 import { usePlayer } from "../player/PlayerProvider.jsx";
@@ -184,6 +184,8 @@ export default function Profile({ user, onUserChange, onGo, onSignOut, hobbies,
           )}
         </div>
 
+        <PhoneSetting user={user} onUserChange={onUserChange} toast={toast} />
+
         <div className="setting">
           <span className="set-ico"><LogOut size={18} /></span>
           <span className="set-text">
@@ -194,5 +196,99 @@ export default function Profile({ user, onUserChange, onGo, onSignOut, hobbies,
         </div>
       </div>
     </>
+  );
+}
+
+/* A phone on the account: verified by a text or a call, after which the
+ * listener can sign in with a code sent to it. Shown only when this server
+ * can send phone codes. */
+function PhoneSetting({ user, onUserChange, toast }) {
+  const [offered, setOffered] = useState(false);
+  const [stage, setStage] = useState("idle");          // idle | enter | code
+  const [phone, setPhone] = useState("");
+  const [code, setCode] = useState("");
+  const [sentTo, setSentTo] = useState("");
+  const [busy, setBusy] = useState(false);
+  const [error, setError] = useState(null);
+
+  useEffect(() => {
+    api.authMethods().then((m) => setOffered(Boolean(m.phone_code))).catch(() => {});
+  }, []);
+  if (!offered) return null;
+
+  const run = async (work) => {
+    setBusy(true);
+    setError(null);
+    try { await work(); } catch (problem) { setError(problem.message); }
+    finally { setBusy(false); }
+  };
+
+  const send = (channel) => run(async () => {
+    const result = await api.phoneStart(phone, channel);
+    setSentTo(result.sent_to);
+    setCode("");
+    setStage("code");
+  });
+
+  const verify = (event) => {
+    event.preventDefault();
+    run(async () => {
+      const updated = await api.phoneVerify(phone, code);
+      onUserChange(updated);
+      setStage("idle");
+      toast("Phone added. You can now sign in with a code by text or call.", "ok");
+    });
+  };
+
+  const remove = () => run(async () => {
+    onUserChange(await api.phoneRemove());
+    toast("Phone removed", "ok");
+  });
+
+  return (
+    <div className="setting phone-setting">
+      <span className="set-ico"><Smartphone size={18} /></span>
+      <span className="set-text">
+        <strong>Phone number</strong>
+        <small>{user?.phone
+          ? `${user.phone}, for signing in with a code by text or call.`
+          : "Add one to sign in with a code by text or call."}</small>
+
+        {stage === "enter" && (
+          <span className="phone-flow">
+            <input className="field" type="tel" inputMode="tel" autoComplete="tel"
+                   placeholder="+91 98765 43210" value={phone}
+                   onChange={(e) => setPhone(e.target.value)} />
+            <span className="phone-actions">
+              <button className="btn small" disabled={busy || !phone.trim()}
+                      onClick={() => send("sms")}><MessageSquare size={15} /> Text me</button>
+              <button className="btn ghost small" disabled={busy || !phone.trim()}
+                      onClick={() => send("call")}><PhoneCall size={15} /> Call me</button>
+              <button className="btn ghost small" onClick={() => setStage("idle")}>Cancel</button>
+            </span>
+          </span>
+        )}
+
+        {stage === "code" && (
+          <form className="phone-flow" onSubmit={verify}>
+            <small>Enter the 6-digit code sent to {sentTo}.</small>
+            <input className="field" inputMode="numeric" autoComplete="one-time-code"
+                   pattern="[0-9]*" maxLength={6} placeholder="6-digit code" value={code}
+                   onChange={(e) => setCode(e.target.value.replace(/\D/g, ""))} />
+            <span className="phone-actions">
+              <button className="btn small" disabled={busy || code.length < 6}>Verify</button>
+              <button type="button" className="btn ghost small"
+                      onClick={() => setStage("enter")}>Change number</button>
+            </span>
+          </form>
+        )}
+
+        {error && <small className="phone-error">{error}</small>}
+      </span>
+
+      {stage === "idle" && (user?.phone
+        ? <button className="btn ghost small" disabled={busy} onClick={remove}>Remove</button>
+        : <button className="btn small" onClick={() => setStage("enter")}>Add</button>)}
+    </div>
   );
 }

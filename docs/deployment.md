@@ -25,6 +25,9 @@ in a public student repo is the avoidable mistake section 12 names.
 | `BREVO_API_KEY` | from Brevo, SMTP & API, API keys | Turns on sign-up email codes. Works on Render free (HTTPS, not SMTP) |
 | `MAIL_FROM` | your Gmail address | Must be a verified sender in Brevo |
 | `SMTP_USER` / `SMTP_PASSWORD` | Gmail + app password | Alternative to Brevo; Render free blocks SMTP, so local or paid hosts only |
+| `TWILIO_ACCOUNT_SID` | Twilio console, Account Info | Turns on phone sign-in codes (text and call), with the two below |
+| `TWILIO_AUTH_TOKEN` | Twilio console, Account Info | Secret: never commit it |
+| `TWILIO_VERIFY_SID` | Twilio console, Verify, Services (starts VA) | The Verify service that sends the codes |
 | `JWT_EXPIRY_HOURS` | `168` | One week |
 | `VAPID_PRIVATE_KEY` | base64url | Signs every push |
 | `VAPID_PUBLIC_KEY` | base64url | Served to the client at `/api/v1/push/vapid-public-key` |

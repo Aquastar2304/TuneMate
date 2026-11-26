@@ -232,3 +232,24 @@
 @media (prefers-reduced-motion: reduce) {
   .orb, .eq span, .auth-go::after { animation: none; }
 }
+
+/* ------------------------------------------ sign in with a code */
+.auth-alt {
+  display: flex; align-items: center; justify-content: center; gap: 8px;
+  width: 100%; margin-top: 12px; height: 46px; border-radius: 14px;
+  background: rgba(255, 255, 255, 0.04); border: 1px solid rgba(255, 255, 255, 0.1);
+  color: var(--text); font-weight: 650; font-size: 14.5px;
+  transition: background 0.2s var(--ease), transform 0.14s var(--ease);
+}
+.auth-alt:active { transform: scale(0.97); }
+.auth-alt svg { color: var(--accent); }
+.code-chooser-title { clear: both; font-size: 21px; padding-top: 10px; margin-bottom: 14px; }
+.seg-small button { padding: 8px 0; font-size: 13.5px; }
+.channel-pick { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+.channel-pick .auth-go { margin-top: 0; }
+.auth-go.ghost {
+  background: rgba(255, 255, 255, 0.05); color: var(--text);
+  border: 1px solid rgba(167, 139, 250, 0.45); box-shadow: none;
+}
+.auth-go.ghost::after { display: none; }
+.auth-go.ghost svg { color: var(--accent); }

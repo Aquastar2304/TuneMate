@@ -1064,3 +1064,11 @@ body.is-dragging, body.is-dragging * { user-select: none; cursor: grabbing; }
   border-top: var(--sat) solid transparent;
   border-bottom: var(--sab) solid transparent;
 }
+
+/* Profile: adding a phone for code sign-in. */
+.phone-setting { align-items: flex-start; }
+.phone-flow { display: flex; flex-direction: column; gap: 8px; margin-top: 10px; }
+.phone-flow .field { max-width: 260px; }
+.phone-actions { display: flex; flex-wrap: wrap; gap: 8px; }
+.phone-actions .btn { display: inline-flex; align-items: center; gap: 6px; }
+.phone-error { color: var(--danger) !important; margin-top: 6px; }

@@ -16,7 +16,7 @@ import time
 from fastapi import APIRouter, Depends, Header, Path, Query, Response, status
 from fastapi.responses import RedirectResponse
 
-from . import config, db, mailer, schemas, scheduler
+from . import config, db, mailer, schemas, scheduler, twilio_verify
 from .pipeline import get_pipeline
 from .recommend import get_recommender, update_target_vector
 from .security import (
@@ -60,7 +60,8 @@ def _user_out(user: dict) -> schemas.UserOut:
     return schemas.UserOut(id=user["id"], email=user["email"],
                            display_name=user["display_name"],
                            timezone=user["timezone"],
-                           created_at=user.get("created_at"))
+                           created_at=user.get("created_at"),
+                           phone=db.phone_for(user["id"]))
 
 
 # ------------------------------------------------------------------ auth
@@ -216,6 +217,192 @@ def register(payload: schemas.RegisterRequest) -> schemas.TokenResponse:
     user = dict(db.user_by_id(user_id))
     return schemas.TokenResponse(access_token=create_access_token(user_id),
                                  user=_user_out(user))
+
+
+# ------------------------------------------------- sign in with a code
+# Alongside the password: a code by email (ours, through the mailer), or
+# to a verified phone by text or call (Twilio Verify). The answer to "send
+# me a code" is the same whether or not the address has an account, so the
+# form cannot be used to find out who uses TuneMate.
+SIGNIN_MINUTES = 10
+
+
+def _mask_email(email: str) -> str:
+    name, _, domain = email.partition("@")
+    return f"{name[:1]}{'*' * max(len(name) - 1, 2)}@{domain}"
+
+
+def _mask_phone(phone: str) -> str:
+    return f"{phone[:3]} ***** {phone[-5:]}"
+
+
+def _phone_or_422(raw: str | None) -> str:
+    phone = twilio_verify.normalise_phone(raw or "")
+    if phone is None:
+        raise ApiError("PHONE_INVALID", "Enter a phone number with its country "
+                       "code, like +91 98765 43210.", 422)
+    return phone
+
+
+def _paced(key: str) -> None:
+    """One code per destination every RESEND_SECONDS."""
+    row = db.login_code(key)
+    if row is not None and time.time() - row["sent_at"] < RESEND_SECONDS:
+        wait = int(RESEND_SECONDS - (time.time() - row["sent_at"])) + 1
+        raise ApiError("TOO_SOON", f"Wait {wait} seconds before asking for "
+                       "another code.", 429)
+
+
+def _twilio(call, *args):
+    try:
+        return call(*args)
+    except twilio_verify.VerifyError as exc:
+        raise ApiError("CODE_NOT_SENT", "We could not reach the phone "
+                       "service just now. Try again in a minute.", 502) from exc
+
+
+@auth_router.get("/methods", response_model=schemas.AuthMethods)
+def auth_methods() -> schemas.AuthMethods:
+    return schemas.AuthMethods(email_code=mailer.enabled(),
+                               phone_code=twilio_verify.enabled())
+
+
+@auth_router.post("/code/start", response_model=schemas.CodeSent,
+                  status_code=202)
+def code_start(payload: schemas.CodeStart) -> schemas.CodeSent:
+    now = time.time()
+    if payload.channel == "email":
+        if not mailer.enabled():
+            raise ApiError("CODES_OFF", "Email codes are not set up on this "
+                           "server.", 503)
+        if payload.email is None:
+            raise ApiError("EMAIL_REQUIRED", "Enter your email.", 422)
+        email = str(payload.email).lower().strip()
+        key = f"login:email:{email}"
+        _paced(key)
+        user = db.user_by_email(email)
+        if user is not None:
+            code = _new_code()
+            db.save_login_code(key, user["id"], _code_hash(email, code),
+                               now + SIGNIN_MINUTES * 60, now)
+            try:
+                mailer.send_code(email, user["display_name"] or "there", code,
+                                 SIGNIN_MINUTES, purpose="signin")
+            except mailer.MailError as exc:
+                db.delete_login_code(key)
+                raise ApiError("EMAIL_NOT_SENT", "We could not send the code "
+                               "just now. Try again in a minute.", 502) from exc
+        sent_to = _mask_email(email)
+    else:
+        if not twilio_verify.enabled():
+            raise ApiError("CODES_OFF", "Phone codes are not set up on this "
+                           "server.", 503)
+        phone = _phone_or_422(payload.phone)
+        key = f"login:phone:{phone}"
+        _paced(key)
+        user = db.user_by_phone(phone)
+        if user is not None:
+            _twilio(twilio_verify.start, phone, payload.channel)
+            db.save_login_code(key, user["id"], None,
+                               now + SIGNIN_MINUTES * 60, now)
+        sent_to = _mask_phone(phone)
+    return schemas.CodeSent(channel=payload.channel, sent_to=sent_to,
+                            resend_after=RESEND_SECONDS,
+                            expires_in=SIGNIN_MINUTES * 60)
+
+
+@auth_router.post("/code/verify", response_model=schemas.TokenResponse)
+def code_verify(payload: schemas.CodeVerify) -> schemas.TokenResponse:
+    if payload.email is not None:
+        email = str(payload.email).lower().strip()
+        key, phone = f"login:email:{email}", None
+    elif payload.phone:
+        phone = _phone_or_422(payload.phone)
+        key, email = f"login:phone:{phone}", None
+    else:
+        raise ApiError("EMAIL_REQUIRED", "Enter your email or phone.", 422)
+
+    row = db.login_code(key)
+    if row is None or row["expires_at"] < time.time():
+        raise ApiError("CODE_EXPIRED", "That code has expired. Ask for a "
+                       "new one.", 400)
+    if row["attempts"] >= MAX_ATTEMPTS:
+        db.delete_login_code(key)
+        raise ApiError("TOO_MANY_ATTEMPTS", "Too many wrong codes. Ask for "
+                       "a new one.", 429)
+
+    if email is not None:
+        right = hmac.compare_digest(row["code_hash"] or "",
+                                    _code_hash(email, payload.code))
+    else:
+        right = _twilio(twilio_verify.check, phone, payload.code)
+
+    if not right:
+        db.count_failed_login_code(key)
+        left = MAX_ATTEMPTS - row["attempts"] - 1
+        if left <= 0:
+            db.delete_login_code(key)
+            raise ApiError("TOO_MANY_ATTEMPTS", "Too many wrong codes. Ask "
+                           "for a new one.", 429)
+        raise ApiError("CODE_INVALID", "That code is not right. "
+                       f"{left} {'try' if left == 1 else 'tries'} left.", 400)
+
+    db.delete_login_code(key)
+    return _token_for(row["user_id"])
+
+
+# ------------------------------------------------- a phone on the account
+@auth_router.post("/me/phone/start", response_model=schemas.CodeSent,
+                  status_code=202)
+def phone_start(payload: schemas.PhoneStart,
+                user: dict = Depends(current_user)) -> schemas.CodeSent:
+    if not twilio_verify.enabled():
+        raise ApiError("CODES_OFF", "Phone codes are not set up on this "
+                       "server.", 503)
+    phone = _phone_or_422(payload.phone)
+    owner = db.user_by_phone(phone)
+    if owner is not None and owner["id"] != user["id"]:
+        raise ApiError("PHONE_TAKEN", "That number is on another account.", 409)
+    key = f"link:{user['id']}:{phone}"
+    _paced(key)
+    _twilio(twilio_verify.start, phone, payload.channel)
+    now = time.time()
+    db.save_login_code(key, user["id"], None, now + SIGNIN_MINUTES * 60, now)
+    return schemas.CodeSent(channel=payload.channel, sent_to=_mask_phone(phone),
+                            resend_after=RESEND_SECONDS,
+                            expires_in=SIGNIN_MINUTES * 60)
+
+
+@auth_router.post("/me/phone/verify", response_model=schemas.UserOut)
+def phone_verify(payload: schemas.PhoneVerify,
+                 user: dict = Depends(current_user)) -> schemas.UserOut:
+    phone = _phone_or_422(payload.phone)
+    key = f"link:{user['id']}:{phone}"
+    row = db.login_code(key)
+    if row is None or row["expires_at"] < time.time():
+        raise ApiError("CODE_EXPIRED", "That code has expired. Ask for a "
+                       "new one.", 400)
+    if row["attempts"] >= MAX_ATTEMPTS:
+        db.delete_login_code(key)
+        raise ApiError("TOO_MANY_ATTEMPTS", "Too many wrong codes. Ask for "
+                       "a new one.", 429)
+    if not _twilio(twilio_verify.check, phone, payload.code):
+        db.count_failed_login_code(key)
+        left = MAX_ATTEMPTS - row["attempts"] - 1
+        raise ApiError("CODE_INVALID", "That code is not right. "
+                       f"{max(left, 0)} {'try' if left == 1 else 'tries'} left.", 400)
+    owner = db.user_by_phone(phone)
+    if owner is not None and owner["id"] != user["id"]:
+        raise ApiError("PHONE_TAKEN", "That number is on another account.", 409)
+    db.set_phone(user["id"], phone)
+    db.delete_login_code(key)
+    return _user_out(dict(db.user_by_id(user["id"])))
+
+
+@auth_router.delete("/me/phone", response_model=schemas.UserOut)
+def phone_remove(user: dict = Depends(current_user)) -> schemas.UserOut:
+    db.remove_phone(user["id"])
+    return _user_out(dict(db.user_by_id(user["id"])))
 
 
 @auth_router.post("/login", response_model=schemas.TokenResponse)

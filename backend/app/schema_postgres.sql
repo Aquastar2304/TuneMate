@@ -211,3 +211,28 @@ CREATE TABLE IF NOT EXISTS pending_signups (
     sent_at       DOUBLE PRECISION NOT NULL,
     attempts      INTEGER          NOT NULL DEFAULT 0
 );
+
+-- ------------------------------------------------------ phones and codes
+-- A verified phone number per account (E.164, e.g. +919876543210), which
+-- lets the listener sign in with a code by text or call. Its own table so
+-- CREATE TABLE IF NOT EXISTS reaches databases that already exist.
+CREATE TABLE IF NOT EXISTS user_phones (
+    user_id     INTEGER PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+    phone       TEXT    NOT NULL UNIQUE,
+    verified_at TEXT    NOT NULL
+        DEFAULT to_char(now() AT TIME ZONE 'UTC', 'YYYY-MM-DD HH24:MI:SS')
+);
+
+-- Sign-in codes in flight, one row per purpose and destination, e.g.
+-- "login:email:a@b.com", "login:phone:+91...", "link:7:+91...". Email codes
+-- are ours (HMAC-hashed); phone codes live at Twilio, so code_hash is NULL
+-- and the row only binds the code to an account and paces resends.
+-- Times are Unix seconds.
+CREATE TABLE IF NOT EXISTS login_codes (
+    key        TEXT             PRIMARY KEY,
+    user_id    INTEGER          NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    code_hash  TEXT,
+    expires_at DOUBLE PRECISION NOT NULL,
+    sent_at    DOUBLE PRECISION NOT NULL,
+    attempts   INTEGER          NOT NULL DEFAULT 0
+);

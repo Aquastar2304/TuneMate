@@ -7,6 +7,8 @@ JSON text in one column.
 
 from __future__ import annotations
 
+from typing import Literal
+
 import re
 
 from pydantic import BaseModel, EmailStr, Field, field_validator
@@ -58,6 +60,8 @@ class UserOut(BaseModel):
     timezone: str
     # When the account was made, for the profile page.
     created_at: str | None = None
+    # A verified phone for signing in by text or call, if one is added.
+    phone: str | None = None
 
 
 class UserUpdate(BaseModel):
@@ -122,6 +126,45 @@ class VerifyRequest(BaseModel):
 
 class ResendRequest(BaseModel):
     email: EmailStr
+
+
+class AuthMethods(BaseModel):
+    """What this server can do, so the sign-in screen offers only that."""
+
+    password: bool = True
+    email_code: bool
+    phone_code: bool
+
+
+class CodeStart(BaseModel):
+    """Ask for a sign-in code: by email, or to a phone by text or call."""
+
+    channel: Literal["email", "sms", "call"]
+    email: EmailStr | None = None
+    phone: str | None = Field(default=None, max_length=24)
+
+
+class CodeSent(BaseModel):
+    channel: str
+    sent_to: str                      # masked: a***@gmail.com, +91 ***** 43210
+    resend_after: int
+    expires_in: int
+
+
+class CodeVerify(BaseModel):
+    email: EmailStr | None = None
+    phone: str | None = Field(default=None, max_length=24)
+    code: str = Field(min_length=4, max_length=10, pattern=r"^[0-9]+$")
+
+
+class PhoneStart(BaseModel):
+    phone: str = Field(max_length=24)
+    channel: Literal["sms", "call"] = "sms"
+
+
+class PhoneVerify(BaseModel):
+    phone: str = Field(max_length=24)
+    code: str = Field(min_length=4, max_length=10, pattern=r"^[0-9]+$")
 
 
 class PushSubscriptionRequest(BaseModel):

@@ -36,14 +36,18 @@ def enabled() -> bool:
                 or (config.SMTP_USER and config.SMTP_PASSWORD))
 
 
-def send_code(to: str, name: str, code: str, minutes: int) -> None:
-    """Email a sign-up code. Raises MailError if it could not be sent."""
-    subject = f"{code} is your TuneMate code"
+def send_code(to: str, name: str, code: str, minutes: int,
+              purpose: str = "signup") -> None:
+    """Email a sign-up or sign-in code. Raises MailError if not sent."""
+    signin = purpose == "signin"
+    subject = f"{code} is your TuneMate {'sign-in ' if signin else ''}code"
+    unasked = ("If you did not try to sign in, ignore this email; your "
+               "account is safe." if signin else
+               "If you did not try to create a TuneMate account, ignore this "
+               "email and nothing will happen.")
     text = (f"Hi {name},\n\n"
-            f"Your TuneMate verification code is {code}.\n"
-            f"It expires in {minutes} minutes.\n\n"
-            "If you did not try to create a TuneMate account, ignore this "
-            "email and nothing will happen.\n")
+            f"Your TuneMate {'sign-in' if signin else 'verification'} code is {code}.\n"
+            f"It expires in {minutes} minutes.\n\n{unasked}\n")
     spaced = " ".join(code)
     html = f"""<!doctype html>
 <html><body style="margin:0;background:#09090b;font-family:Arial,Helvetica,sans-serif;color:#f4f4f6">
@@ -53,7 +57,7 @@ def send_code(to: str, name: str, code: str, minutes: int) -> None:
         <tr><td style="font-size:26px;font-weight:700;letter-spacing:-0.5px">tunemate<span style="color:#a78bfa">.</span></td></tr>
         <tr><td style="padding-top:18px;font-size:15px;color:#a1a1aa">Hi {_escape(name)}, here is your code:</td></tr>
         <tr><td style="padding:18px 0;font-size:36px;font-weight:700;letter-spacing:6px;color:#a78bfa">{spaced}</td></tr>
-        <tr><td style="font-size:13px;color:#71717a;line-height:1.6">It expires in {minutes} minutes. If you did not try to create a TuneMate account, you can ignore this email.</td></tr>
+        <tr><td style="font-size:13px;color:#71717a;line-height:1.6">It expires in {minutes} minutes. {_escape(unasked)}</td></tr>
       </table>
     </td></tr>
   </table>
