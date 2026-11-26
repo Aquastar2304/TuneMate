@@ -73,7 +73,7 @@ export default function Home({ user, hobbies, hobbyPlaylists, myPlaylists,
         <h1>{greeting() + name}</h1>
       </div>
 
-      {pushState !== "granted" && !hideReminders && "Notification" in window && (
+      {pushState === "default" && !hideReminders && (
         <div className="notice reminder-card" style={{ marginBottom: 22 }}>
           <button className="mini card-close" onClick={closeReminders}
                   aria-label="Close" title="Close"><X size={16} /></button>

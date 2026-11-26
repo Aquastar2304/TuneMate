@@ -115,6 +115,19 @@ export function PlayerProvider({ children, onAuthError }) {
     setProblem(null);
   }, [shuffle]);
 
+  // The playlist being played was rearranged: the queue takes the new
+  // order, and the song playing now carries on from its new place.
+  const followReorder = useCallback((meta, tracks) => {
+    if (!context || !meta || context.kind !== meta.kind || context.id !== meta.id) return;
+    if (shuffle) return;                       // shuffled order ignores it anyway
+    const list = (tracks || []).filter((t) => t.audio_url);
+    const playingId = queue[order[cursor]]?.id;
+    const at = list.findIndex((t) => t.id === playingId);
+    setQueue(list);
+    setOrder(list.map((_, i) => i));
+    setCursor(at >= 0 ? at : 0);
+  }, [context, shuffle, queue, order, cursor]);
+
   const playNow = useCallback((oneTrack, meta = null) => {
     playTracks([oneTrack], 0, meta);
   }, [playTracks]);
@@ -413,14 +426,14 @@ export function PlayerProvider({ children, onAuthError }) {
     track, queue, order, cursor, context,
     playing, position, duration, volume, muted, shuffle, repeat, problem,
     hasAudio: Boolean(source),
-    playTracks, playNow, addToQueue, jumpTo, moveInQueue, clear,
+    playTracks, playNow, followReorder, addToQueue, jumpTo, moveInQueue, clear,
     toggle, next, previous, seek, setVolume,
     setMuted, toggleShuffle, cycleRepeat,
     isLiked, toggleLike, refreshLikes, likedCount: likedIds.size,
     sleep, sleepLeft, setSleepTimer,
   }), [track, queue, order, cursor, context, playing, position, duration,
        volume, muted, shuffle, repeat, problem, source, playTracks, playNow,
-       addToQueue, jumpTo, moveInQueue, clear, toggle, next, previous, seek, setVolume,
+       followReorder, addToQueue, jumpTo, moveInQueue, clear, toggle, next, previous, seek, setVolume,
        toggleShuffle, cycleRepeat, isLiked, toggleLike, refreshLikes,
        likedIds.size, sleep, sleepLeft, setSleepTimer]);
 

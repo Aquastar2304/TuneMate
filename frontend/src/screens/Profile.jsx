@@ -93,7 +93,8 @@ function since(value) {
 }
 
 export default function Profile({ user, onUserChange, onGo, onSignOut, hobbies,
-                                  myPlaylists, pushState, onEnableNotifications, toast }) {
+                                  myPlaylists, pushState, onEnableNotifications,
+                                  onDisableNotifications, toast }) {
   const { likedCount } = usePlayer();
   const [editing, setEditing] = useState(false);
   const [name, setName] = useState(user?.display_name || "");
@@ -221,11 +222,18 @@ export default function Profile({ user, onUserChange, onGo, onSignOut, hobbies,
           <span className="set-ico">{pushState === "granted" ? <BellRing size={18} /> : <Bell size={18} />}</span>
           <span className="set-text">
             <strong>Reminders</strong>
-            <small>{pushState === "granted" ? "On. You will be nudged when a hobby starts."
-              : pushState === "denied" ? "Blocked in your phone or browser settings."
-              : "Off. Turn on to be nudged when a hobby starts."}</small>
+            <small>{{
+              granted: "On",
+              default: "Off",
+              denied: "Blocked in your phone's settings",
+              "update-app": "Update the app to use reminders",
+              unsupported: "Not available in this browser",
+            }[pushState] || "Off"}</small>
           </span>
-          {pushState !== "granted" && (
+          {pushState === "granted" && (
+            <button className="btn ghost small" onClick={onDisableNotifications}>Turn off</button>
+          )}
+          {(pushState === "default" || pushState === "denied") && (
             <button className="btn small" onClick={onEnableNotifications}>Turn on</button>
           )}
         </div>

@@ -2,6 +2,7 @@ import { useEffect, useMemo, useRef, useState } from "react";
 import { Check, Search, X } from "lucide-react";
 import { api } from "../api.js";
 import { FALLBACK_COVER } from "../cover.js";
+import { Overlay } from "./Bits.jsx";
 
 /* Pick songs for one of your playlists: search or browse, tick as many as
  * you like, add them in one go. Songs already in the playlist show as
@@ -62,6 +63,7 @@ export default function AddSongs({ playlist, onClose, onAdded }) {
   };
 
   return (
+    <Overlay>
     <div className="scrim sheet-scrim" role="dialog" aria-modal="true" aria-label="Add songs"
          onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}>
       <div className="modal add-songs">
@@ -107,14 +109,14 @@ export default function AddSongs({ playlist, onClose, onAdded }) {
           )}
         </div>
 
-        <div className="mfoot">
-          <button className="btn ghost small" onClick={onClose}>Cancel</button>
-          <button className="btn small" disabled={!picked.size || busy} onClick={add}>
+        <div className="as-foot">
+          <button className="btn as-add" disabled={!picked.size || busy} onClick={add}>
             {busy ? "Adding…" : picked.size
-              ? `Add ${picked.size} ${picked.size === 1 ? "song" : "songs"}` : "Add to playlist"}
+              ? `Add ${picked.size} ${picked.size === 1 ? "song" : "songs"}` : "Select songs"}
           </button>
         </div>
       </div>
     </div>
+    </Overlay>
   );
 }

@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from "react";
 import { ZoomIn, ZoomOut } from "lucide-react";
+import { Overlay } from "./Bits.jsx";
 
 /* Crop a picture to a square: drag to move it, slide to zoom. With `round`
  * the frame is a circle, as a profile picture is shown.
@@ -83,6 +84,7 @@ export default function ImageCrop({ file, round = false, size = 256, title = "Cr
   };
 
   return (
+    <Overlay>
     <div className="scrim" role="dialog" aria-modal="true" aria-label={title}
          onClick={(e) => { if (e.target === e.currentTarget) onCancel(); }}>
       <div className="modal crop-modal">
@@ -110,5 +112,6 @@ export default function ImageCrop({ file, round = false, size = 256, title = "Cr
         </div>
       </div>
     </div>
+    </Overlay>
   );
 }

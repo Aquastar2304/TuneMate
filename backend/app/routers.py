@@ -62,7 +62,8 @@ def _user_out(user: dict) -> schemas.UserOut:
                            timezone=user["timezone"],
                            created_at=user.get("created_at"),
                            phone=db.phone_for(user["id"]),
-                           avatar=db.avatar_for(user["id"]))
+                           avatar=db.avatar_for(user["id"]),
+                           push_enabled=bool(user.get("push_subscription")))
 
 
 # ------------------------------------------------------------------ auth

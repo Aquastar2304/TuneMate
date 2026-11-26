@@ -95,3 +95,36 @@ def test_renaming_does_not_touch_the_cover_or_other_playlists(client):
     assert renamed["name"] == "A2" and renamed["cover_url"] == JPEG
     other = client.get(f"{API}/library/playlists/{b['id']}", headers=auth).json()
     assert other["name"] == "B" and other["cover_url"] != JPEG
+
+
+# ------------------------------------------------- web push subscription
+SUB = {"endpoint": "https://push.example/abc", "keys": {"p256dh": "k", "auth": "a"}}
+
+
+def test_push_status_is_reported_and_survives_a_new_sign_in(client):
+    auth = _account(client, "push@tunemate.dev")
+    assert client.get(f"{API}/auth/me", headers=auth).json()["push_enabled"] is False
+    assert client.patch(f"{API}/auth/push-subscription", headers=auth,
+                        json={"subscription": SUB}).status_code == 204
+    # Signing in again (a new session) does not lose it.
+    again = client.post(f"{API}/auth/login", json={
+        "email": "push@tunemate.dev", "password": "a-good-password"}).json()
+    assert again["user"]["push_enabled"] is True
+
+
+def test_push_can_be_turned_off(client):
+    auth = _account(client, "push2@tunemate.dev")
+    client.patch(f"{API}/auth/push-subscription", headers=auth, json={"subscription": SUB | {"endpoint": "https://push.example/off"}})
+    assert client.patch(f"{API}/auth/push-subscription", headers=auth,
+                        json={"subscription": None}).status_code == 204
+    assert client.get(f"{API}/auth/me", headers=auth).json()["push_enabled"] is False
+
+
+def test_one_browser_subscription_belongs_to_one_account(client):
+    shared = SUB | {"endpoint": "https://push.example/shared-device"}
+    first = _account(client, "push3@tunemate.dev")
+    second = _account(client, "push4@tunemate.dev")
+    client.patch(f"{API}/auth/push-subscription", headers=first, json={"subscription": shared})
+    client.patch(f"{API}/auth/push-subscription", headers=second, json={"subscription": shared})
+    assert client.get(f"{API}/auth/me", headers=first).json()["push_enabled"] is False
+    assert client.get(f"{API}/auth/me", headers=second).json()["push_enabled"] is True

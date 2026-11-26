@@ -1,10 +1,11 @@
 import { useEffect, useState } from "react";
 import { ArrowLeft, ImagePlus, Link, ListPlus, Music, Plus } from "lucide-react";
 import AddSongs from "../components/AddSongs.jsx";
+import { usePlayer } from "../player/PlayerProvider.jsx";
 import ImageCrop from "../components/ImageCrop.jsx";
 import { api } from "../api.js";
 import TrackList from "../components/TrackList.jsx";
-import { Confirm, Empty, Loading, PlayBar } from "../components/Bits.jsx";
+import { Confirm, Overlay, Empty, Loading, PlayBar } from "../components/Bits.jsx";
 
 /* One hand-made playlist: rename, describe, reorder, remove, delete.
  *
@@ -62,6 +63,7 @@ function ShareDialog({ playlist, onClose, onChange }) {
   };
 
   return (
+    <Overlay>
     <div className="scrim" role="dialog" aria-modal="true" aria-label="Share playlist"
          onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}>
       <div className="modal">
@@ -108,11 +110,13 @@ function ShareDialog({ playlist, onClose, onChange }) {
         </div>
       </div>
     </div>
+    </Overlay>
   );
 }
 
 export default function UserPlaylist({ playlistId, onBack, onChanged,
                                        onDeleted, onExplore, onAddTo, openAdd = false }) {
+  const { followReorder } = usePlayer();
   const [adding, setAdding] = useState(false);
   const [coverFile, setCoverFile] = useState(null);
   const [openedAdd, setOpenedAdd] = useState(false);
@@ -189,7 +193,9 @@ export default function UserPlaylist({ playlistId, onBack, onChanged,
   const reorder = async (ids) => {
     const before = playlist;
     const byId = new Map(playlist.tracks.map((t) => [t.id, t]));
-    setPlaylist({ ...playlist, tracks: ids.map((id) => byId.get(id)) });
+    const moved = ids.map((id) => byId.get(id));
+    setPlaylist({ ...playlist, tracks: moved });
+    followReorder({ kind: "playlist", id: playlist.id }, moved);
     try {
       setPlaylist(await api.reorderPlaylist(playlistId, ids));
     } catch (error) {

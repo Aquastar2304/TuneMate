@@ -1,4 +1,5 @@
-import { useState } from "react";
+import { useEffect, useState } from "react";
+import { createPortal } from "react-dom";
 import { usePlayer } from "../player/PlayerProvider.jsx";
 import { Play, Shuffle } from "lucide-react";
 
@@ -93,6 +94,7 @@ export function Loading({ label = "Loading" }) {
 export function Confirm({ title, body, confirmLabel = "Delete",
                           danger = true, onConfirm, onCancel }) {
   return (
+    <Overlay>
     <div className="scrim" role="dialog" aria-modal="true"
          onClick={(e) => { if (e.target === e.currentTarget) onCancel(); }}>
       <div className="modal">
@@ -107,7 +109,19 @@ export function Confirm({ title, body, confirmLabel = "Delete",
         </div>
       </div>
     </div>
+    </Overlay>
   );
+}
+
+/* Every popup is drawn at the top of the page (a portal), not inside the
+ * screen that opened it, so no scrolling or animated parent can clip or
+ * shift it; and the page behind stays still while it is open. */
+export function Overlay({ children }) {
+  useEffect(() => {
+    document.body.classList.add("modal-open");
+    return () => document.body.classList.remove("modal-open");
+  }, []);
+  return createPortal(children, document.body);
 }
 
 /* Ask for a name: a new playlist, or renaming one. Same look as every
@@ -124,6 +138,7 @@ export function NameDialog({ title, initial = "", placeholder = "My playlist",
     if (!empty) onSubmit(value.trim());
   };
   return (
+    <Overlay>
     <div className="scrim" role="dialog" aria-modal="true" aria-label={title}
          onClick={(e) => { if (e.target === e.currentTarget) onCancel(); }}>
       <form className="modal" onSubmit={submit} noValidate>
@@ -141,6 +156,7 @@ export function NameDialog({ title, initial = "", placeholder = "My playlist",
         </div>
       </form>
     </div>
+    </Overlay>
   );
 }
 

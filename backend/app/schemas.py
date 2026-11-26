@@ -64,6 +64,9 @@ class UserOut(BaseModel):
     phone: str | None = None
     # The profile picture as a data URL, or None for the initials avatar.
     avatar: str | None = None
+    # Whether the server holds a web push subscription for this account.
+    # (The phone app's own reminders do not need one.)
+    push_enabled: bool = False
 
 
 class UserUpdate(BaseModel):
@@ -170,7 +173,8 @@ class PhoneVerify(BaseModel):
 
 
 class PushSubscriptionRequest(BaseModel):
-    subscription: dict
+    # The browser's PushSubscription, or None to turn web reminders off.
+    subscription: dict | None = None
 
 
 # -------------------------------------------------------------- hobbies

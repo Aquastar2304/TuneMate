@@ -1101,7 +1101,13 @@ body.is-dragging, body.is-dragging * { user-select: none; cursor: grabbing; }
 .notify-ask .mfoot { justify-content: center; }
 
 /* Add songs sheet */
-.add-songs { display: flex; flex-direction: column; gap: 12px; max-height: min(640px, 88dvh); }
+/* The sheet always fits the screen: vh first for older Android web views
+   that do not know dvh, then dvh where it exists; the list scrolls inside. */
+.add-songs {
+  display: flex; flex-direction: column; gap: 12px;
+  max-height: 86vh; max-height: min(680px, 86dvh);
+  overflow: hidden;
+}
 /* Long titles shorten with an ellipsis instead of widening the sheet. */
 .add-songs > * { min-width: 0; }
 .as-list, .as-row { min-width: 0; max-width: 100%; }
@@ -1134,9 +1140,22 @@ body.is-dragging, body.is-dragging * { user-select: none; cursor: grabbing; }
 .as-more { display: block; margin: 8px auto; }
 @media (max-width: 700px) {
   .sheet-scrim { align-items: end; padding: 0; }
-  .sheet-scrim .modal { width: 100%; border-radius: 20px 20px 0 0; max-height: 90dvh;
-                        padding-bottom: calc(18px + var(--sab, 0px)); animation: sheetUp 0.3s var(--ease); }
+  .sheet-scrim .modal {
+    width: 100%; max-width: 100%; border-radius: 20px 20px 0 0;
+    max-height: calc(92vh - var(--sat, 0px));
+    max-height: calc(92dvh - var(--sat, 0px));
+    padding: 18px 16px calc(14px + var(--sab, 0px));
+    animation: sheetUp 0.3s var(--ease);
+  }
 }
+/* The one action, centred, a size down from a full button. */
+.as-foot { display: flex; justify-content: center; padding-top: 4px; flex: none; }
+.as-add { min-width: 150px; padding: 9px 22px; font-size: 14px; border-radius: 999px; }
+.as-head, .as-search { flex: none; }
+.as-list { overscroll-behavior: contain; -webkit-overflow-scrolling: touch; }
+/* Nothing behind a popup scrolls while it is open. */
+body.modal-open .main { overflow: hidden; }
+.scrim { max-height: 100vh; max-height: 100dvh; }
 
 /* Image crop */
 .crop-modal .mbody { align-items: center; }
@@ -1219,3 +1238,14 @@ body.is-dragging, body.is-dragging * { user-select: none; cursor: grabbing; }
   background: rgba(220, 38, 38, 0.9); border-color: rgba(248, 113, 113, 0.9);
 }
 @keyframes binIn { from { opacity: 0; transform: translate(-50%, 20px) scale(0.9); } }
+
+/* Edge swipe back: the arrow that follows the finger (useEdgeSwipe.js). */
+.swipe-back {
+  position: fixed; left: 0; top: 0; z-index: 200; pointer-events: none;
+  width: 48px; height: 48px; border-radius: 50%;
+  display: grid; place-items: center;
+  background: rgba(30, 28, 38, 0.92); color: var(--muted);
+  border: 1px solid var(--line); box-shadow: 0 8px 24px rgba(0, 0, 0, 0.45);
+  transition: background 0.15s, color 0.15s;
+}
+.swipe-back.ready { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }

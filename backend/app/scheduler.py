@@ -259,6 +259,11 @@ def tick(now_utc: dt.datetime | None = None, deliver: bool = True,
                     log.warning("push failed for user %s: %s",
                                 hobby["user_id"], exc)
                     status, failure = "failed", str(exc)[:120]
+                    # 404/410: the browser dropped this subscription. Forget
+                    # it, so the app shows reminders as off and offers them.
+                    gone = getattr(getattr(exc, "response", None), "status_code", None)
+                    if gone in (404, 410):
+                        db.set_push_subscription(hobby["user_id"], None)
 
         db.execute(
             "INSERT INTO notification_log (user_id, hobby_id, status, "

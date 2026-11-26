@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import Logo from "./components/Logo.jsx";
+import useEdgeSwipe from "./useEdgeSwipe.js";
 import {
   nativePermission, nativeReminders, onReminderOpened, scheduleHobbyReminders,
 } from "./reminders.js";
@@ -11,7 +12,7 @@ import Player from "./components/Player.jsx";
 import NowPlayingPanel from "./components/NowPlayingPanel.jsx";
 import SearchBar from "./components/SearchBar.jsx";
 import AddToPlaylist from "./components/AddToPlaylist.jsx";
-import { Loading, NameDialog } from "./components/Bits.jsx";
+import { Loading, NameDialog, Overlay } from "./components/Bits.jsx";
 import { Bell } from "lucide-react";
 
 import Auth from "./screens/Auth.jsx";
@@ -31,7 +32,8 @@ import Profile, { ProfileMenu } from "./screens/Profile.jsx";
 import FullPlayer from "./components/FullPlayer.jsx";
 
 import {
-  enableNotifications, notificationState, registerServiceWorker,
+  disableNotifications, enableNotifications, notificationState, registerServiceWorker,
+  reminderStatus,
 } from "./push.js";
 
 /* The shell.
@@ -72,11 +74,36 @@ function restoreLastRoute() {
   } catch { /* storage blocked: start on Home */ }
 }
 
+// Where we are in this session's history: each entry carries its index in
+// history.state, stamped when it is first visited, whatever opened it (tab
+// bar links, buttons, notifications). Back then knows exactly whether
+// there is a previous screen, and the phone's Back, the edge swipe and the
+// in-app Back buttons all walk the same real history.
+function stampHistory() {
+  const state = window.history.state;
+  if (state && typeof state.idx === "number") return state.idx;
+  let last = 0;
+  try { last = Number(sessionStorage.getItem("tm-last-idx") || -1); } catch { last = -1; }
+  const idx = last + 1;
+  window.history.replaceState({ ...(state || {}), idx }, "");
+  return idx;
+}
+
 function useHashRoute() {
   const [route, setRoute] = useState(() => { restoreLastRoute(); return parseHash(); });
+  const idx = useRef(0);
 
   useEffect(() => {
+    // The entry we started on is the bottom of this session's history.
+    if (!(window.history.state && typeof window.history.state.idx === "number")) {
+      window.history.replaceState({ ...(window.history.state || {}), idx: 0 }, "");
+    }
+    idx.current = window.history.state.idx;
+    try { sessionStorage.setItem("tm-last-idx", String(idx.current)); } catch { /* blocked */ }
+
     const onChange = () => {
+      idx.current = stampHistory();
+      try { sessionStorage.setItem("tm-last-idx", String(idx.current)); } catch { /* blocked */ }
       setRoute(parseHash());
       try {
         const hash = window.location.hash;
@@ -88,14 +115,7 @@ function useHashRoute() {
     return () => window.removeEventListener("hashchange", onChange);
   }, []);
 
-  // In-app history depth, so "Back" returns to the screen you came from
-  // (the phone's back button and swipe do the same through history) and
-  // only falls back to a fixed screen when there is nothing to go back to.
   const go = useCallback((name, id, extra) => {
-    try {
-      const depth = Number(sessionStorage.getItem("tm-depth") || 0);
-      sessionStorage.setItem("tm-depth", String(depth + 1));
-    } catch { /* storage blocked */ }
     const parts = [name];
     if (id !== undefined && id !== null) parts.push(encodeURIComponent(id));
     if (extra !== undefined && extra !== null) {
@@ -104,27 +124,18 @@ function useHashRoute() {
     window.location.hash = "#/" + parts.join("/");
   }, []);
 
+  // Back one screen. Returns false when there is nowhere to go back to.
   const back = useCallback((fallback = "home") => {
-    let depth = 0;
-    try { depth = Number(sessionStorage.getItem("tm-depth") || 0); } catch { /* blocked */ }
-    if (depth > 0 && window.history.length > 1) {
-      try { sessionStorage.setItem("tm-depth", String(depth - 1)); } catch { /* blocked */ }
+    if (idx.current > 0) {
       window.history.back();
-    } else {
-      window.location.hash = "#/" + fallback;
+      return true;
     }
-  }, []);
-
-  // The phone's back button or swipe goes back through history too.
-  useEffect(() => {
-    const onPop = () => {
-      try {
-        const depth = Number(sessionStorage.getItem("tm-depth") || 0);
-        if (depth > 0) sessionStorage.setItem("tm-depth", String(depth - 1));
-      } catch { /* blocked */ }
-    };
-    window.addEventListener("popstate", onPop);
-    return () => window.removeEventListener("popstate", onPop);
+    const here = parseHash().name;
+    if (here === fallback) return false;
+    // Opened straight onto this screen (a link, a restore): replace, so
+    // Back from the fallback does not bounce back here.
+    window.location.replace("#/" + fallback);
+    return true;
   }, []);
 
   return [route, go, back];
@@ -133,6 +144,27 @@ function useHashRoute() {
 /* ------------------------------------------------------- signed in */
 function Workspace({ onSignOut }) {
   const [route, go, back] = useHashRoute();
+  // Swipe in from the left edge: back to the previous screen.
+  const swipeBack = useCallback(() => { back("home"); }, [back]);
+  useEdgeSwipe(swipeBack);
+
+  // The phone's Back button and back gesture (Android app). The app decides,
+  // from its own history: close an open popup, else go back a screen, else
+  // (on Home with nothing behind) leave the app running in the background,
+  // as music apps do.
+  useEffect(() => {
+    const cap = window.Capacitor;
+    if (!cap?.addListener || !cap?.Plugins?.App) return undefined;
+    const listener = cap.addListener("App", "backButton", () => {
+      const scrim = document.querySelector(".scrim");
+      if (scrim) {
+        scrim.dispatchEvent(new MouseEvent("click", { bubbles: true }));
+        return;
+      }
+      if (!back("home")) cap.nativePromise("App", "minimizeApp").catch(() => {});
+    });
+    return () => listener?.remove?.();
+  }, [back]);
   const { track, refreshLikes, playTracks } = usePlayer();
 
   const [user, setUser] = useState(null);
@@ -222,23 +254,31 @@ function Workspace({ onSignOut }) {
   // they can still be turned on from Profile.
   const [askNotify, setAskNotify] = useState(false);
   useEffect(() => {
-    if (!loaded || pushState !== "default") return;
-    try { if (localStorage.getItem("tm-notify-asked")) return; } catch { return; }
+    if (!loaded || !user || pushState !== "default") return;
+    try { if (localStorage.getItem(`tm-notify-later:${user.id}`)) return; } catch { return; }
     const timer = setTimeout(() => setAskNotify(true), 900);
     return () => clearTimeout(timer);
-  }, [loaded, pushState]);
+  }, [loaded, user, pushState]);
   const answerNotify = async (enable) => {
     setAskNotify(false);
-    try { localStorage.setItem("tm-notify-asked", "1"); } catch { /* blocked */ }
+    // "Not now" holds until the next sign-in, which asks again.
+    try { localStorage.setItem(`tm-notify-later:${user.id}`, "1"); } catch { /* blocked */ }
     if (enable) await enableReminders();
   };
 
   /* ------------------------------------------------ hobby reminders */
   // In the Android app, reminders are scheduled on the phone (reminders.js):
   // ask what Android allows, then (re)schedule whenever hobbies change.
+  const refreshReminders = useCallback(async () => {
+    if (!user) return;
+    setPushState(await reminderStatus(user, token.get()));
+  }, [user]);
   useEffect(() => {
-    if (nativeReminders()) nativePermission().then(setPushState);
-  }, []);
+    refreshReminders();
+    const onVisible = () => { if (document.visibilityState === "visible") refreshReminders(); };
+    document.addEventListener("visibilitychange", onVisible);
+    return () => document.removeEventListener("visibilitychange", onVisible);
+  }, [refreshReminders]);
 
   useEffect(() => {
     if (!nativeReminders() || pushState !== "granted" || !loaded) return;
@@ -380,8 +420,15 @@ function Workspace({ onSignOut }) {
   // Reminders: one switch, used by Home, Profile and the first-run prompt.
   const enableReminders = async () => {
     const result = await enableNotifications(token.get());
-    setPushState(result.ok ? "granted" : notificationState());
+    try { setUser(await api.me()); } catch { /* keep the old copy */ }
+    setPushState(await reminderStatus({ ...user, push_enabled: result.ok || user?.push_enabled }, token.get()));
     showToast(result.ok ? "Reminders on" : result.reason, result.ok ? "ok" : "warn");
+  };
+  const disableReminders = async () => {
+    await disableNotifications(token.get());
+    try { setUser(await api.me()); } catch { /* keep the old copy */ }
+    setPushState("default");
+    showToast("Reminders off", "ok");
   };
 
   // Resolve a hobby playlist the listener reached by reload or by a
@@ -457,7 +504,8 @@ function Workspace({ onSignOut }) {
         return <Profile user={user} onUserChange={setUser} onGo={go} onSignOut={onSignOut}
                         hobbies={hobbies} myPlaylists={myPlaylists} pushState={pushState}
                         toast={showToast}
-                        onEnableNotifications={enableReminders} />;
+                        onEnableNotifications={enableReminders}
+                        onDisableNotifications={disableReminders} />;
       case "input":
         return <HobbyInput initialText={rawText} busy={busy}
                            error={typeof problem === "object" ? problem : null}
@@ -502,6 +550,7 @@ function Workspace({ onSignOut }) {
       )}
 
       {askNotify && (
+        <Overlay>
         <div className="scrim" role="dialog" aria-modal="true" aria-label="Turn on reminders">
           <div className="modal notify-ask">
             <span className="notify-ask-icon" aria-hidden="true"><Bell size={26} /></span>
@@ -513,6 +562,7 @@ function Workspace({ onSignOut }) {
             </div>
           </div>
         </div>
+        </Overlay>
       )}
 
       <main className="main">
@@ -611,7 +661,11 @@ export default function App() {
     setSignedIn(false);
     // Called from click handlers too, which pass an event, not a reason.
     setError(typeof reason === "string" ? reason : null);
-    try { localStorage.removeItem("tm-last-route"); } catch { /* blocked */ }
+    try {
+      localStorage.removeItem("tm-last-route");
+      Object.keys(localStorage).filter((k) => k.startsWith("tm-notify-later:"))
+        .forEach((k) => localStorage.removeItem(k));
+    } catch { /* blocked */ }
     window.location.hash = "";
   }, []);
 

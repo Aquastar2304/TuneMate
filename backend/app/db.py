@@ -430,8 +430,28 @@ def update_user(user_id: int, **fields: Any) -> None:
 
 
 def set_push_subscription(user_id: int, subscription: Any) -> None:
-    execute("UPDATE users SET push_subscription = ? WHERE id = ?",
-            (dumps(subscription), user_id))
+    """Save (or with None, clear) this account's web push subscription.
+
+    One browser has one subscription; if another account signed in on the
+    same browser held it, that account lets go of it, so reminders never
+    reach the wrong person and nobody gets the same reminder twice.
+    """
+    endpoint = (subscription or {}).get("endpoint")
+    conn = connect()
+    try:
+        if endpoint:
+            rows = conn.execute(
+                "SELECT id, push_subscription FROM users WHERE id <> ? "
+                "AND push_subscription IS NOT NULL", (user_id,)).fetchall()
+            for row in rows:
+                if loads(row["push_subscription"], {}).get("endpoint") == endpoint:
+                    conn.execute("UPDATE users SET push_subscription = NULL "
+                                 "WHERE id = ?", (row["id"],))
+        conn.execute("UPDATE users SET push_subscription = ? WHERE id = ?",
+                     (dumps(subscription) if subscription else None, user_id))
+        conn.commit()
+    finally:
+        conn.close()
 
 
 def set_raw_hobby_text(user_id: int, text: str) -> None:
