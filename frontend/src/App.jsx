@@ -56,11 +56,33 @@ function parseHash() {
   };
 }
 
+// The screen to come back to: when Android closes the app in the
+// background and it is opened again, it starts on the last screen used
+// rather than Home. Shared links and the sign-in flow are not remembered.
+const LAST_ROUTE = "tm-last-route";
+const rememberable = (hash) => hash && hash !== "#/" && !hash.startsWith("#/shared/");
+
+function restoreLastRoute() {
+  try {
+    const saved = localStorage.getItem(LAST_ROUTE);
+    if ((!window.location.hash || window.location.hash === "#/") && rememberable(saved)) {
+      window.history.replaceState(null, "", saved);
+    }
+  } catch { /* storage blocked: start on Home */ }
+}
+
 function useHashRoute() {
-  const [route, setRoute] = useState(parseHash);
+  const [route, setRoute] = useState(() => { restoreLastRoute(); return parseHash(); });
 
   useEffect(() => {
-    const onChange = () => setRoute(parseHash());
+    const onChange = () => {
+      setRoute(parseHash());
+      try {
+        const hash = window.location.hash;
+        if (rememberable(hash)) localStorage.setItem(LAST_ROUTE, hash);
+        else localStorage.removeItem(LAST_ROUTE);
+      } catch { /* storage blocked */ }
+    };
     window.addEventListener("hashchange", onChange);
     return () => window.removeEventListener("hashchange", onChange);
   }, []);
@@ -465,7 +487,7 @@ function Waking({ slow }) {
   // moving like an equaliser while the server answers.
   return (
     <div className="waking" role="status" aria-live="polite">
-      <Logo size={120} live className="waking-logo" />
+      <Logo size={204} live className="waking-logo" />
       <p className="waking-title">{slow ? "Waking up the server" : "Connecting"}</p>
       {slow && (
         <p className="waking-note">
@@ -506,6 +528,7 @@ export default function App() {
     setSignedIn(false);
     // Called from click handlers too, which pass an event, not a reason.
     setError(typeof reason === "string" ? reason : null);
+    try { localStorage.removeItem("tm-last-route"); } catch { /* blocked */ }
     window.location.hash = "";
   }, []);
 

@@ -61,7 +61,7 @@ export default function Auth({ busy, error, onSubmit, onVerify, onResend,
 
       <div className="auth-stack">
         <header className="auth-hero">
-          <Logo size={84} live className="auth-logo" />
+          <Logo size={104} live className="auth-logo" />
           <h1 className="auth-name">TuneMate</h1>
           <p className="auth-tag">
             Music for your <Rotating words={MOMENTS} />

@@ -84,22 +84,18 @@ function HobbyCard({ hobby, original, index, onChange, onRemove }) {
           </div>
           <div>
             <label className="lbl" htmlFor={`start-${hobby.key}`}>Starts</label>
-            <input
+            <TimeSelect
               id={`start-${hobby.key}`}
-              className="field"
-              type="time"
-              value={hobby.start_time || ""}
-              onChange={(e) => onChange({ ...hobby, start_time: e.target.value || null })}
+              value={hobby.start_time}
+              onChange={(value) => onChange({ ...hobby, start_time: value })}
             />
           </div>
           <div>
             <label className="lbl" htmlFor={`end-${hobby.key}`}>Ends</label>
-            <input
+            <TimeSelect
               id={`end-${hobby.key}`}
-              className="field"
-              type="time"
-              value={hobby.end_time || ""}
-              onChange={(e) => onChange({ ...hobby, end_time: e.target.value || null })}
+              value={hobby.end_time}
+              onChange={(value) => onChange({ ...hobby, end_time: value })}
             />
           </div>
         </div>
@@ -232,5 +228,47 @@ export default function Review({ analysis, rawText, onBack, onConfirm, busy, err
         </button>
       </div>
     </>
+  );
+}
+
+/* A time to the minute: hour, minute (00 to 59, every one) and AM/PM.
+ * Stores "HH:MM" in 24-hour form, or null when cleared. Selects rather
+ * than a clock dial, whose minute ring reads as 5-minute steps. */
+function TimeSelect({ id, value, onChange }) {
+  const [h24, m] = value ? value.split(":").map(Number) : [null, null];
+  const hour12 = h24 === null ? "" : ((h24 + 11) % 12) + 1;
+  const half = h24 === null ? "AM" : h24 < 12 ? "AM" : "PM";
+
+  const set = (hour, minute, meridiem) => {
+    if (hour === "" || hour === null) { onChange(null); return; }
+    const h = (Number(hour) % 12) + (meridiem === "PM" ? 12 : 0);
+    const mm = minute === "" || minute === null ? 0 : Number(minute);
+    onChange(`${String(h).padStart(2, "0")}:${String(mm).padStart(2, "0")}`);
+  };
+
+  return (
+    <span className="time-select" id={id}>
+      <select className="field" aria-label="Hour" value={hour12}
+              onChange={(e) => set(e.target.value, m ?? 0, half)}>
+        <option value="">--</option>
+        {Array.from({ length: 12 }, (_, i) => i + 1).map((h) => (
+          <option key={h} value={h}>{h}</option>
+        ))}
+      </select>
+      <span className="time-colon">:</span>
+      <select className="field" aria-label="Minute" value={m ?? ""}
+              disabled={h24 === null}
+              onChange={(e) => set(hour12, e.target.value, half)}>
+        {Array.from({ length: 60 }, (_, i) => i).map((mm) => (
+          <option key={mm} value={mm}>{String(mm).padStart(2, "0")}</option>
+        ))}
+      </select>
+      <select className="field" aria-label="AM or PM" value={half}
+              disabled={h24 === null}
+              onChange={(e) => set(hour12, m ?? 0, e.target.value)}>
+        <option value="AM">AM</option>
+        <option value="PM">PM</option>
+      </select>
+    </span>
   );
 }

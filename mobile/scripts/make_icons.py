@@ -1,4 +1,4 @@
-"""Draw every TuneMate icon from the logo: two bars over a smile.
+"""Draw every TuneMate icon from the logo (scripts/vinyl_logo.py).
 
     python scripts/make_icons.py
 
@@ -120,36 +120,59 @@ def icon(size, shape="square", width_share=0.56):
     return out
 
 
+def record_icon(size, shape="square", share=0.8):
+    """Dark tile with the record drawn in light lines: the app icon."""
+    from vinyl_logo import render
+    img = gradient(size, (36, 26, 64), NIGHT)
+    img.alpha_composite(render(size, share=share, detail=size >= 96))
+    if shape == "square":
+        return img
+    mask = Image.new("L", (size * SS, size * SS), 0)
+    d = ImageDraw.Draw(mask)
+    if shape == "round":
+        d.ellipse([0, 0, size * SS - 1, size * SS - 1], fill=255)
+    else:
+        d.rounded_rectangle([0, 0, size * SS - 1, size * SS - 1],
+                            radius=size * SS * 0.22, fill=255)
+    out = Image.new("RGBA", (size, size), (0, 0, 0, 0))
+    out.paste(img, (0, 0), mask.resize((size, size), Image.LANCZOS))
+    return out
+
+
 def main() -> None:
+    from vinyl_logo import render
     densities = {"mdpi": 1, "hdpi": 1.5, "xhdpi": 2, "xxhdpi": 3, "xxxhdpi": 4}
     for name, scale in densities.items():
         folder = RES / f"mipmap-{name}"
         folder.mkdir(parents=True, exist_ok=True)
         launcher = round(48 * scale)
         layer = round(108 * scale)
-        icon(launcher, "rounded", 0.6).save(folder / "ic_launcher.png")
-        icon(launcher, "round", 0.56).save(folder / "ic_launcher_round.png")
-        # Adaptive layers: the mark stays inside the 66dp safe zone.
-        mark(layer, INK, 0.5).save(folder / "ic_launcher_foreground.png")
-        gradient(layer, LAVENDER_LIGHT, VIOLET).save(folder / "ic_launcher_background.png")
-        mark(layer, WHITE, 0.5).save(folder / "ic_launcher_monochrome.png")
+        record_icon(launcher, "rounded", 0.86).save(folder / "ic_launcher.png")
+        record_icon(launcher, "round", 0.8).save(folder / "ic_launcher_round.png")
+        # Adaptive layers: the record stays inside the 66dp safe zone.
+        render(layer, share=0.62, detail=layer >= 216).save(folder / "ic_launcher_foreground.png")
+        gradient(layer, (36, 26, 64), NIGHT).save(folder / "ic_launcher_background.png")
+        render(layer, fg=WHITE, accent=WHITE, share=0.62, detail=False).save(
+            folder / "ic_launcher_monochrome.png")
 
-    # Launch screen: the lavender mark on the app's black, as the web
-    # intro starts. Android shows this at 240dp, so 62.5% wide is 150dp,
-    # the size of the logo in frontend/src/intro.css.
+    # Launch screen: the record on the app's black, exactly as the web
+    # intro starts. Android shows this at 240dp; 85% wide is 204dp, the
+    # size of the logo in frontend/src/intro.css.
     drawable = RES / "drawable-nodpi"
     drawable.mkdir(parents=True, exist_ok=True)
-    mark(960, LAVENDER, 0.625).save(drawable / "splash_logo.png")
+    render(960, share=0.85).save(drawable / "splash_logo.png")
     for splash in RES.glob("drawable*/splash.png"):
         w, h = Image.open(splash).size
         Image.new("RGB", (w, h), NIGHT).save(splash)
 
-    icon(192, width_share=0.56).save(WEB / "icon-192.png")
-    icon(512, width_share=0.56).save(WEB / "icon-512.png")
-    icon(180, "rounded", 0.6).save(WEB / "apple-touch-icon.png")
-    icon(64, "rounded", 0.66).save(WEB / "favicon.png")
+    record_icon(192, share=0.8).save(WEB / "icon-192.png")
+    record_icon(512, share=0.8).save(WEB / "icon-512.png")
+    record_icon(180, "rounded", 0.86).save(WEB / "apple-touch-icon.png")
+    record_icon(64, "rounded", 0.9).save(WEB / "favicon.png")
     print("icons written")
 
 
 if __name__ == "__main__":
+    import sys
+    sys.path.insert(0, str(Path(__file__).resolve().parent))
     main()

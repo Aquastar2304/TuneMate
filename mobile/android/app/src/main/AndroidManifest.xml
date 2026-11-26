@@ -47,4 +47,7 @@
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE" />
     <uses-permission android:name="android.permission.FOREGROUND_SERVICE_MEDIA_PLAYBACK" />
     <uses-permission android:name="android.permission.POST_NOTIFICATIONS" />
+    <!-- Hobby reminders are alarms the listener set: exact, not batched.
+         Granted at install on Android 13+, so they fire on the minute. -->
+    <uses-permission android:name="android.permission.USE_EXACT_ALARM" />
 </manifest>

@@ -1,6 +1,7 @@
 import { Card, Empty, Section } from "../components/Bits.jsx";
 import { Plus, Sparkles } from "lucide-react";
 import { formatGap, minutesUntil } from "../api.js";
+import useNow from "../useNow.js";
 
 /* AI Recommendations: the feature that is TuneMate rather than a
  * generic music app.
@@ -12,6 +13,7 @@ import { formatGap, minutesUntil } from "../api.js";
  */
 export default function Recommendations({ hobbies, playlists, onOpen,
                                           onAddMore, onRegenerate, busy }) {
+  const now = useNow();
   const playlistFor = (hobbyId) =>
     playlists.find((p) => p.hobby_id === hobbyId);
 
@@ -63,7 +65,7 @@ export default function Recommendations({ hobbies, playlists, onOpen,
         <div className="grid">
           {hobbies.map((hobby) => {
             const playlist = playlistFor(hobby.id);
-            const minutes = minutesUntil(hobby);
+            const minutes = minutesUntil(hobby, now);
             return (
               <Card
                 key={hobby.id}

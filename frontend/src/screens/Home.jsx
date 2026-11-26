@@ -1,6 +1,7 @@
 import { useEffect, useState } from "react";
 import { Heart, Music, Sparkles, X } from "lucide-react";
 import { api, formatGap, minutesUntil } from "../api.js";
+import useNow from "../useNow.js";
 import { Card, Empty, Loading, Section, Tile } from "../components/Bits.jsx";
 import { usePlayer } from "../player/PlayerProvider.jsx";
 import { ACTIVITIES } from "./Browse.jsx";
@@ -43,8 +44,10 @@ export default function Home({ user, hobbies, hobbyPlaylists, myPlaylists,
       .catch(() => setFresh([]));
   }, []);
 
+  // Ticks on its own, so "in 4 min" counts down without leaving the page.
+  const now = useNow();
   const nextHobby = hobbies
-    .map((hobby) => ({ hobby, minutes: minutesUntil(hobby) }))
+    .map((hobby) => ({ hobby, minutes: minutesUntil(hobby, now) }))
     .filter((entry) => entry.minutes !== null)
     .sort((a, b) => a.minutes - b.minutes)[0];
 
