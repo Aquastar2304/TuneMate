@@ -3,13 +3,14 @@ import {
   ArrowLeft, ArrowRight, Eye, EyeOff, Lock, Mail, MailCheck, User,
 } from "lucide-react";
 import { browserTimezone } from "../api.js";
+import Logo from "../components/Logo.jsx";
 import "./auth.css";
 
 /* Sign in, or create an account and confirm it with an emailed code.
  *
  * Three views share one card: sign in, sign up, and the 6-digit code.
- * Behind it: drifting colour, a quiet equaliser, and the bouncing-ball
- * wordmark from the launch intro, so the first screen feels like the app.
+ * Behind it: drifting colour and a quiet equaliser; above it, the logo,
+ * its bars moving gently, so the first screen feels like the app.
  */
 
 const MOMENTS = [
@@ -52,9 +53,8 @@ export default function Auth({ busy, error, onSubmit, onVerify, onResend,
 
       <div className="auth-stack">
         <header className="auth-hero">
-          <h1 className="wordmark" aria-label="TuneMate">
-            tunemate<span className="wm-dot" aria-hidden="true" />
-          </h1>
+          <Logo size={84} live className="auth-logo" />
+          <h1 className="auth-name">TuneMate</h1>
           <p className="auth-tag">
             Music for your <Rotating words={MOMENTS} />
           </p>

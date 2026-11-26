@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
-import { Link, ListMusic, Music } from "lucide-react";
+import { Link, Music } from "lucide-react";
+import Logo from "../components/Logo.jsx";
 import { api } from "../api.js";
 import Player from "../components/Player.jsx";
 import TrackList from "../components/TrackList.jsx";
@@ -56,7 +57,7 @@ export default function SharedPlaylist({ token, signedIn }) {
         <div className="wash" aria-hidden="true" />
         <div className="topbar">
           <a className="brand" href="#/" style={{ padding: 0 }}>
-            <span className="mark" aria-hidden="true"><ListMusic size={17} strokeWidth={2.4} /></span>
+            <span className="mark" aria-hidden="true"><Logo size={19} /></span>
             <span>TuneMate</span>
           </a>
           <div className="spacer" />

@@ -16,25 +16,14 @@
     <title>TuneMate</title>
   </head>
   <body>
-    <!-- Launch intro (src/intro.css). Plain markup so it paints before
-         any JavaScript loads; removed once it has faded out. -->
+    <!-- Launch (src/intro.css): the logo on black, as Android's own launch
+         screen shows it, then a short equaliser bounce into the app. Plain
+         markup so it paints before any JavaScript; removed once faded. -->
     <div id="intro" aria-hidden="true">
-      <svg viewBox="0 0 420 180" xmlns="http://www.w3.org/2000/svg">
-        <defs>
-          <filter id="intro-goo" x="-20%" y="-40%" width="140%" height="180%">
-            <feGaussianBlur in="SourceGraphic" stdDeviation="6" result="blur" />
-            <feColorMatrix in="blur" mode="matrix"
-              values="1 0 0 0 0  0 1 0 0 0  0 0 1 0 0  0 0 0 22 -10" />
-          </filter>
-        </defs>
-        <g filter="url(#intro-goo)">
-          <text class="word word-goo" x="200" y="112" text-anchor="middle">tunemate</text>
-          <g class="ball-x"><circle class="ball" cx="0" cy="0" r="14" /></g>
-        </g>
-        <text class="word word-crisp" x="200" y="112" text-anchor="middle">tunemate</text>
-        <!-- The ball comes back as the full stop: the same mark as the app icon. -->
-        <circle class="dot" cx="372" cy="103" r="9" />
-        <text class="tagline" x="210" y="150" text-anchor="middle">MUSIC FOR EVERY MOMENT</text>
+      <svg class="intro-logo" viewBox="0 0 324 300" fill="currentColor" xmlns="http://www.w3.org/2000/svg">
+        <rect class="logo-bar b1" x="79" y="78" width="64" height="94" rx="18" />
+        <rect class="logo-bar b2" x="172" y="10" width="64" height="162" rx="18" />
+        <path class="logo-smile" d="M23 183A252.7 252.7 0 0 0 299 183A15.7 15.7 0 0 1 313 211A183.1 183.1 0 0 1 9 211A15.7 15.7 0 0 1 23 183Z" />
       </svg>
     </div>
     <script>
@@ -46,7 +35,7 @@
         try { seen = sessionStorage.getItem("tm-intro") === "1";
               sessionStorage.setItem("tm-intro", "1"); } catch (e) {}
         if (seen) { intro.remove(); return; }
-        setTimeout(function () { intro.remove(); }, 3000);
+        setTimeout(function () { intro.remove(); }, 1500);
       })();
     </script>
     <div id="root"></div>

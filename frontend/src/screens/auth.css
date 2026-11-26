@@ -1,5 +1,6 @@
 /* The sign-in screen (Auth.jsx). Scoped under .auth-v2 so the older
  * .auth-card styles still serve the small "server is not answering" card. */
+@import "@fontsource/fredoka/600.css";
 
 .auth-v2 {
   position: relative; overflow: hidden;
@@ -52,24 +53,11 @@
   display: flex; flex-direction: column; gap: 22px;
 }
 .auth-hero { text-align: center; }
-.wordmark {
-  font-family: "Fredoka", "Inter", system-ui, sans-serif;
-  font-weight: 600; font-size: 46px; letter-spacing: -0.5px; line-height: 1;
-  display: inline-flex; align-items: flex-end;
+.auth-logo {
+  color: var(--accent); margin: 0 auto 14px; display: block;
+  filter: drop-shadow(0 0 22px rgba(167, 139, 250, 0.35));
 }
-/* The full stop is the ball from the intro, still bouncing. */
-.wm-dot {
-  width: 11px; height: 11px; margin: 0 0 6px 4px; border-radius: 50%;
-  background: var(--accent);
-  box-shadow: 0 0 18px rgba(167, 139, 250, 0.7);
-  animation: dot-hop 1.4s cubic-bezier(0.3, 0, 0.7, 1) infinite;
-}
-@keyframes dot-hop {
-  0%, 100% { transform: translateY(0) scale(1.15, 0.85); }
-  12%      { transform: translateY(0) scale(1, 1); }
-  50%      { transform: translateY(-22px) scale(0.95, 1.05); }
-  88%      { transform: translateY(0) scale(1, 1); }
-}
+.auth-name { font-size: 30px; font-weight: 800; letter-spacing: -0.03em; }
 .auth-tag { margin-top: 12px; color: var(--muted); font-size: 15px; }
 .rot {
   display: inline-block; color: var(--accent); font-weight: 650;
@@ -237,10 +225,10 @@
 .code-resend button { border: 0; background: none; color: var(--accent); font-weight: 650; padding: 0; }
 
 @media (max-width: 380px) {
-  .wordmark { font-size: 40px; }
+  .auth-name { font-size: 27px; }
   .code-boxes { gap: 6px; }
 }
 
 @media (prefers-reduced-motion: reduce) {
-  .orb, .eq span, .wm-dot, .auth-go::after { animation: none; }
+  .orb, .eq span, .auth-go::after { animation: none; }
 }

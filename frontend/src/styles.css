@@ -139,6 +139,26 @@ img { -webkit-user-drag: none; }
   color: var(--accent-ink); font-size: 15px;
 }
 
+/* The logo's bars as a live equaliser (login, waking screen). */
+.logo-live .logo-bar { transform-box: fill-box; transform-origin: 50% 100%; }
+.logo-live .b1 { animation: logo-eq-1 1.3s ease-in-out infinite; }
+.logo-live .b2 { animation: logo-eq-2 1.3s ease-in-out infinite; }
+@keyframes logo-eq-1 { 0%, 100% { transform: scaleY(1); } 50% { transform: scaleY(0.6); } }
+@keyframes logo-eq-2 { 0%, 100% { transform: scaleY(1); } 50% { transform: scaleY(1.12); } }
+
+.waking {
+  min-height: 100vh; min-height: 100dvh;
+  display: flex; flex-direction: column; align-items: center; justify-content: center;
+  gap: 6px; padding: 24px; text-align: center; background: #09090b;
+  animation: fade-in 0.4s ease both;
+}
+.waking-logo { color: var(--accent); margin-bottom: 22px;
+               filter: drop-shadow(0 0 26px rgba(167, 139, 250, 0.3)); }
+.waking-title { font-weight: 700; font-size: 16px; }
+.waking-note { color: var(--muted); font-size: 13.5px; max-width: 300px; line-height: 1.5; }
+@keyframes fade-in { from { opacity: 0; } }
+@media (prefers-reduced-motion: reduce) { .logo-live .logo-bar { animation: none; } }
+
 .nav-group { display: flex; flex-direction: column; gap: 2px; }
 .nav-label {
   padding: 0 10px 6px; font-size: 11px; font-weight: 700;

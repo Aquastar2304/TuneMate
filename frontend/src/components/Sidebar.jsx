@@ -1,3 +1,4 @@
+import Logo from "./Logo.jsx";
 import {
   Compass, Heart, Home, LayoutGrid, Library, ListMusic, Plus, Sparkles,
 } from "lucide-react";
@@ -38,7 +39,7 @@ export default function Sidebar({ route, onGo, playlists, onCreate }) {
   return (
     <nav className="nav" aria-label="Main">
       <div className="brand">
-        <span className="mark" aria-hidden="true"><ListMusic size={17} strokeWidth={2.4} /></span>
+        <span className="mark" aria-hidden="true"><Logo size={19} /></span>
         <span>TuneMate</span>
       </div>
 

@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from "react";
-import { ListMusic } from "lucide-react";
+import Logo from "./components/Logo.jsx";
 import { SESSION_ENDED, api, token, waitForServer } from "./api.js";
 
 import { PlayerProvider, usePlayer } from "./player/PlayerProvider.jsx";
@@ -428,25 +428,18 @@ function readSharedToken() {
 
 /* -------------------------------------------------- waking screen */
 function Waking({ slow }) {
+  // Picks up where the launch left off: the logo alone on black, its bars
+  // moving like an equaliser while the server answers.
   return (
-    <div className="auth-page">
-      <div className="auth-card" style={{ textAlign: "center" }}>
-        <div className="brand">
-          <span className="mark" aria-hidden="true"><ListMusic size={17} strokeWidth={2.4} /></span>
-          <span>TuneMate</span>
-        </div>
-        <div className="spinner" style={{ margin: "8px auto 18px" }} />
-        <h2 style={{ fontSize: 18 }}>
-          {slow ? "Waking up the server" : "Connecting"}
-        </h2>
-        {slow && (
-          <p style={{ color: "var(--muted)", fontSize: 13.5, marginTop: 10 }}>
-            TuneMate's server sleeps when nobody is using it. Starting it
-            again and loading the language models takes up to a minute.
-            This only happens on the first visit after a quiet spell.
-          </p>
-        )}
-      </div>
+    <div className="waking" role="status" aria-live="polite">
+      <Logo size={120} live className="waking-logo" />
+      <p className="waking-title">{slow ? "Waking up the server" : "Connecting"}</p>
+      {slow && (
+        <p className="waking-note">
+          TuneMate's server sleeps when nobody is using it. Starting it again
+          takes up to a minute, and only after a quiet spell.
+        </p>
+      )}
     </div>
   );
 }

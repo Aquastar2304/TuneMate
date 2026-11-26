@@ -62,3 +62,6 @@ mobile/android/capacitor-cordova-android-plugins/build/
 
 keepalive/node_modules/
 keepalive/.wrangler/
+
+# --- Ad project media (reference videos, audio): local only ---
+Ads/
