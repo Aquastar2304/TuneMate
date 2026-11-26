@@ -39,7 +39,7 @@ export default function Sidebar({ route, onGo, playlists, onCreate }) {
   return (
     <nav className="nav" aria-label="Main">
       <div className="brand">
-        <span className="mark" aria-hidden="true"><Logo size={22} /></span>
+        <span className="mark" aria-hidden="true"><Logo size={19} /></span>
         <span>TuneMate</span>
       </div>
 

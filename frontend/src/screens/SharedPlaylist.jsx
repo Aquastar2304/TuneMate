@@ -57,7 +57,7 @@ export default function SharedPlaylist({ token, signedIn }) {
         <div className="wash" aria-hidden="true" />
         <div className="topbar">
           <a className="brand" href="#/" style={{ padding: 0 }}>
-            <span className="mark" aria-hidden="true"><Logo size={22} /></span>
+            <span className="mark" aria-hidden="true"><Logo size={19} /></span>
             <span>TuneMate</span>
           </a>
           <div className="spacer" />

@@ -139,12 +139,12 @@ img { -webkit-user-drag: none; }
   color: var(--accent-ink); font-size: 15px;
 }
 
-/* The logo's record turning under the hand (login, waking screen). */
-.logo-live .logo-disc { transform-box: view-box; transform-origin: 200px 200px;
-                        animation: logo-spin 6s linear infinite; }
-@keyframes logo-spin { to { transform: rotate(360deg); } }
-/* On the lavender tile the mark is dark, so its tonearm head goes dark too. */
-.brand .mark { --logo-accent: var(--accent-ink); }
+/* The logo's bars as a live equaliser (login, waking screen). */
+.logo-live .logo-bar { transform-box: fill-box; transform-origin: 50% 100%; }
+.logo-live .b1 { animation: logo-eq-1 1.3s ease-in-out infinite; }
+.logo-live .b2 { animation: logo-eq-2 1.3s ease-in-out infinite; }
+@keyframes logo-eq-1 { 0%, 100% { transform: scaleY(1); } 50% { transform: scaleY(0.6); } }
+@keyframes logo-eq-2 { 0%, 100% { transform: scaleY(1); } 50% { transform: scaleY(1.12); } }
 
 .waking {
   min-height: 100vh; min-height: 100dvh;
@@ -157,7 +157,7 @@ img { -webkit-user-drag: none; }
 .waking-title { font-weight: 700; font-size: 16px; }
 .waking-note { color: var(--muted); font-size: 13.5px; max-width: 300px; line-height: 1.5; }
 @keyframes fade-in { from { opacity: 0; } }
-@media (prefers-reduced-motion: reduce) { .logo-live .logo-disc { animation: none; } }
+@media (prefers-reduced-motion: reduce) { .logo-live .logo-bar { animation: none; } }
 
 .nav-group { display: flex; flex-direction: column; gap: 2px; }
 .nav-label {

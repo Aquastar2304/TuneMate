@@ -1,83 +1,60 @@
-/* The launch: the record on black, exactly as Android's launch screen
- * draws it; light runs round the grooves, a hand scratches the record back
- * and forth, lets go, the record spins up, and the app zooms in.
+/* The launch: the logo, alone and centred on black, a quick equaliser
+ * bounce and a grin, then it zooms towards you and fades into the app.
  *
- * Lives in index.html, not React, so it paints before any JavaScript.
- * Geometry: mobile/scripts/vinyl_logo.py (one source for every logo).
+ * Lives in index.html, not React, so it paints before any JavaScript
+ * loads. It starts on exactly the frame the Android launch screen shows
+ * (the same mark, same size, same place), so app start is one motion.
+ * Logo geometry: components/Logo.jsx.
  */
 
 #intro {
   position: fixed; inset: 0; z-index: 1000;
   display: grid; place-items: center;
   background: #09090b;
-  animation: intro-out 0.45s cubic-bezier(0.4, 0, 0.2, 1) 2.05s forwards;
+  animation: intro-out 0.4s cubic-bezier(0.4, 0, 0.2, 1) 1s forwards;
   pointer-events: none;
 }
 
-/* 204 px: the size of the mark on the Android launch screen (240dp icon,
- * drawn 85% wide), so the hand-over from native to web does not jump. */
+/* 150 px matches the mark on the Android splash (240dp icon, 62% mark). */
 #intro .intro-logo {
-  width: 204px; height: auto; overflow: visible; color: #ece8ff;
-  animation: intro-zoom 0.5s cubic-bezier(0.5, 0, 0.75, 0) 1.95s forwards;
+  width: 150px; height: auto; overflow: visible; color: #a78bfa;
+  filter: drop-shadow(0 0 28px rgba(167, 139, 250, 0.28));
+  animation: intro-zoom 0.45s cubic-bezier(0.5, 0, 0.75, 0) 0.95s forwards;
 }
-#intro .disc, #intro .hand, #intro .glint {
-  transform-box: view-box; transform-origin: 200px 200px;
+#intro .logo-bar, #intro .logo-smile {
+  transform-box: fill-box;
 }
-
-/* Follow the line: a short bright dash runs once round every other groove. */
-#intro .glint {
-  stroke: #a78bfa; stroke-dasharray: 7 93; stroke-dashoffset: 100; opacity: 0;
-  transform: rotate(calc(var(--i) * 53deg));
-  animation: intro-glint 1.15s cubic-bezier(0.45, 0, 0.25, 1) calc(0.12s + var(--i) * 0.035s) forwards;
-}
-@keyframes intro-glint {
-  0%   { stroke-dashoffset: 100; opacity: 0; }
-  12%  { opacity: 1; }
-  80%  { opacity: 1; }
-  100% { stroke-dashoffset: 0; opacity: 0; }
+#intro .logo-bar { transform-origin: 50% 100%; }
+#intro .b1 { animation: intro-eq-1 0.75s cubic-bezier(0.45, 0, 0.3, 1) 0.12s both; }
+#intro .b2 { animation: intro-eq-2 0.75s cubic-bezier(0.45, 0, 0.3, 1) 0.12s both; }
+#intro .logo-smile {
+  transform-origin: 50% 0%;
+  animation: intro-grin 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) 0.3s both;
 }
 
-/* The scratch: back and forth under the hand, then it spins free. */
-#intro .disc { animation: intro-disc 1.75s linear 0.25s both; }
-@keyframes intro-disc {
-  0%   { transform: rotate(0deg);   animation-timing-function: cubic-bezier(0.3, 0, 0.4, 1); }
-  14%  { transform: rotate(-34deg); animation-timing-function: cubic-bezier(0.5, 0, 0.3, 1); }
-  30%  { transform: rotate(16deg);  animation-timing-function: cubic-bezier(0.5, 0, 0.3, 1); }
-  42%  { transform: rotate(-14deg); animation-timing-function: cubic-bezier(0.5, 0, 0.3, 1); }
-  52%  { transform: rotate(5deg);   animation-timing-function: cubic-bezier(0.4, 0, 0.6, 1); }
-  58%  { transform: rotate(0deg);   animation-timing-function: cubic-bezier(0.3, 0.1, 0.2, 1); }
-  100% { transform: rotate(320deg); }
+/* Two bars of an equaliser, out of step with each other. */
+@keyframes intro-eq-1 {
+  0%   { transform: scaleY(1); }
+  30%  { transform: scaleY(0.55); }
+  62%  { transform: scaleY(1.18); }
+  100% { transform: scaleY(1); }
 }
-
-/* The hand moves with the record while it scratches, then lifts away;
- * the grooves it covered come back as it goes. */
-#intro .hand { animation: intro-hand 1.75s linear 0.25s both; }
-@keyframes intro-hand {
-  0%   { transform: rotate(0deg);   opacity: 1; animation-timing-function: cubic-bezier(0.3, 0, 0.4, 1); }
-  14%  { transform: rotate(-34deg); animation-timing-function: cubic-bezier(0.5, 0, 0.3, 1); }
-  30%  { transform: rotate(16deg);  animation-timing-function: cubic-bezier(0.5, 0, 0.3, 1); }
-  42%  { transform: rotate(-14deg); animation-timing-function: cubic-bezier(0.5, 0, 0.3, 1); }
-  52%  { transform: rotate(5deg);   animation-timing-function: cubic-bezier(0.4, 0, 0.6, 1); }
-  58%  { transform: rotate(0deg);   opacity: 1; animation-timing-function: cubic-bezier(0.4, 0, 1, 1); }
-  76%  { transform: translate(-46px, 46px) rotate(0deg); opacity: 0; }
-  100% { transform: translate(-46px, 46px); opacity: 0; }
+@keyframes intro-eq-2 {
+  0%   { transform: scaleY(1); }
+  30%  { transform: scaleY(1.1); }
+  62%  { transform: scaleY(0.68); }
+  100% { transform: scaleY(1); }
 }
-
-/* The tonearm settles onto the record. */
-#intro .arm {
-  transform-box: view-box; transform-origin: 352px 58px;
-  animation: intro-arm 0.6s cubic-bezier(0.34, 1.56, 0.64, 1) 0.1s both;
+/* The smile widens for a moment. */
+@keyframes intro-grin {
+  0%   { transform: scale(1, 1); }
+  45%  { transform: scale(1.07, 1.16); }
+  100% { transform: scale(1, 1); }
 }
-@keyframes intro-arm {
-  0%   { transform: rotate(-7deg); }
-  100% { transform: rotate(0deg); }
-}
-
-@keyframes intro-zoom { to { transform: scale(1.3); opacity: 0; } }
+@keyframes intro-zoom { to { transform: scale(1.35); opacity: 0; } }
 @keyframes intro-out  { to { opacity: 0; visibility: hidden; } }
 
 @media (prefers-reduced-motion: reduce) {
-  #intro .disc, #intro .hand, #intro .glint, #intro .arm, #intro .intro-logo { animation: none; }
-  #intro .glint { opacity: 0; }
+  #intro .logo-bar, #intro .logo-smile, #intro .intro-logo { animation: none; }
   #intro { animation-delay: 0.6s; }
 }

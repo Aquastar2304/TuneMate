@@ -487,7 +487,7 @@ function Waking({ slow }) {
   // moving like an equaliser while the server answers.
   return (
     <div className="waking" role="status" aria-live="polite">
-      <Logo size={204} live className="waking-logo" />
+      <Logo size={120} live className="waking-logo" />
       <p className="waking-title">{slow ? "Waking up the server" : "Connecting"}</p>
       {slow && (
         <p className="waking-note">
