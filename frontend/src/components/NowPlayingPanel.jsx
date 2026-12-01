@@ -2,6 +2,8 @@ import { formatDuration } from "../api.js";
 import { Music, X } from "lucide-react";
 import { usePlayer } from "../player/PlayerProvider.jsx";
 import { LikeButton } from "./Motion.jsx";
+import { DownloadButton } from "./DownloadButton.jsx";
+import { useSavedIds } from "../offline/downloads.js";
 import { sourceName } from "../regionalArt.js";
 
 /* The optional right-hand column on wide screens.
@@ -13,6 +15,7 @@ import { sourceName } from "../regionalArt.js";
 export default function NowPlayingPanel({ onClose }) {
   const { track, context, isLiked, toggleLike, queue, order, cursor } =
     usePlayer();
+  const savedIds = useSavedIds();
 
   if (!track) return null;
   const liked = isLiked(track.id);
@@ -41,6 +44,14 @@ export default function NowPlayingPanel({ onClose }) {
         <LikeButton trackId={track.id} title={track.title} size={22} className="mini big" />
         <span style={{ color: "var(--muted)", fontSize: 13 }}>{liked ? "In Liked Songs" : "Add to Liked Songs"}</span>
       </div>
+      {track.downloadable && (
+        <div className="row" style={{ marginTop: -8, marginBottom: 18 }}>
+          <DownloadButton track={track} size={20} className="mini big" />
+          <span style={{ color: "var(--muted)", fontSize: 13 }}>
+            {savedIds.has(track.id) ? "Downloaded" : "Download for offline"}
+          </span>
+        </div>
+      )}
 
       <div className="fact">
         <span>Artist</span><span>{track.artist}</span>

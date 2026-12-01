@@ -628,6 +628,8 @@ def _track_out(row, liked_ids: set[int] | None = None,
         # The client must never have to guess this from a truthy string.
         playable=bool(audio),
         source=_column(row, "source"),
+        downloadable=regional.download_allowed(_column(row, "source"), bool(audio),
+                                               lic or None),
         liked=row["id"] in liked_ids if liked_ids is not None else False,
         liked_at=_column(row, "liked_at"),
         added_at=_column(row, "added_at"),

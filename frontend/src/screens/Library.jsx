@@ -1,5 +1,6 @@
 import { Card, Empty, Section } from "../components/Bits.jsx";
-import { Heart, Music, Plus } from "lucide-react";
+import { ArrowDownToLine, Heart, Music, Plus } from "lucide-react";
+import { useDownloadCount } from "../offline/downloads.js";
 import { usePlayer } from "../player/PlayerProvider.jsx";
 
 /* Your Library: the playlists the listener made, plus Liked Songs.
@@ -9,8 +10,9 @@ import { usePlayer } from "../player/PlayerProvider.jsx";
  * what the listener keeps.
  */
 export default function Library({ playlists, onOpen, onCreate, onLiked,
-                                  onExplore }) {
+                                  onExplore, onDownloads }) {
   const { likedCount } = usePlayer();
+  const savedCount = useDownloadCount();
 
   return (
     <>
@@ -27,6 +29,14 @@ export default function Library({ playlists, onOpen, onCreate, onLiked,
             icon={<Heart size={34} strokeWidth={1.8} />}
             onOpen={onLiked}
           />
+          {onDownloads && (
+            <Card
+              title="Downloads"
+              subtitle={`${savedCount} ${savedCount === 1 ? "song" : "songs"} on this device`}
+              icon={<ArrowDownToLine size={34} strokeWidth={1.8} />}
+              onOpen={onDownloads}
+            />
+          )}
           {playlists.map((playlist) => (
             <Card
               key={playlist.id}

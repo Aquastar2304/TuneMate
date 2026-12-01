@@ -268,6 +268,8 @@ class TrackOut(BaseModel):
     regions: list[str] = []
     styles: list[str] = []
     license: str | None = None
+    # May the app keep a copy for offline listening (Phase 1b)?
+    downloadable: bool = False
     license_url: str | None = None
     attribution_url: str | None = None
     credit: str | None = None

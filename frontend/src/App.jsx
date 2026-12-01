@@ -31,6 +31,10 @@ import SharedPlaylist from "./screens/SharedPlaylist.jsx";
 import Profile, { ProfileMenu } from "./screens/Profile.jsx";
 import Onboarding from "./screens/Onboarding.jsx";
 import Regional from "./screens/Regional.jsx";
+import Downloads from "./screens/Downloads.jsx";
+import { downloads, useDownloadCount } from "./offline/downloads.js";
+import { tokenOwner } from "./player/listening.js";
+import { WifiOff } from "lucide-react";
 import FullPlayer from "./components/FullPlayer.jsx";
 
 import {
@@ -168,6 +172,7 @@ function Workspace({ onSignOut }) {
     return () => listener?.remove?.();
   }, [back]);
   const { track, refreshLikes, playTracks, listening } = usePlayer();
+  const online = useOnline();
 
   const [user, setUser] = useState(null);
   const [hobbies, setHobbies] = useState([]);
@@ -491,7 +496,10 @@ function Workspace({ onSignOut }) {
                         onOpen={(id) => go("playlist", id)}
                         onCreate={createPlaylist}
                         onLiked={() => go("liked")}
+                        onDownloads={() => go("downloads")}
                         onExplore={() => go("explore")} />;
+      case "downloads":
+        return <Downloads offline={!online} onExplore={() => go("explore")} />;
       case "liked":
         return <LikedSongs onAddTo={setAdding}
                            onExplore={() => go("explore")} />;
@@ -594,6 +602,13 @@ function Workspace({ onSignOut }) {
         </div>
 
         <div className="main-inner">
+          {!online && route.name !== "downloads" && (
+            <div className="notice dl-offline" role="status" style={{ marginBottom: 18 }}>
+              <WifiOff size={18} aria-hidden="true" />
+              <span>You're offline. Downloaded songs still play.</span>
+              <button className="btn ghost small" onClick={() => go("downloads")}>Downloads</button>
+            </div>
+          )}
           {typeof problem === "string" && (
             <div className="notice warn" style={{ marginBottom: 18 }}>
               {problem}
@@ -634,8 +649,41 @@ function readSharedToken() {
   return match ? decodeURIComponent(match[1]) : null;
 }
 
+/* ------------------------------------------------------ offline */
+function useOnline() {
+  const [online, setOnline] = useState(() => navigator.onLine !== false);
+  useEffect(() => {
+    const up = () => setOnline(true);
+    const down = () => setOnline(false);
+    window.addEventListener("online", up);
+    window.addEventListener("offline", down);
+    return () => { window.removeEventListener("online", up); window.removeEventListener("offline", down); };
+  }, []);
+  return online;
+}
+
+/* With no connection (or a server that won't answer), the app is just
+ * its downloads: they play from this device, so nothing else is needed.
+ * "Try again" reloads into the full app. */
+function OfflineApp({ onRetry }) {
+  const [fullOpen, setFullOpen] = useState(false);
+  const { track } = usePlayer();
+  return (
+    <div className={"shell offline-shell " + (track ? "" : "no-player")}>
+      <main className="main">
+        <div className="wash" aria-hidden="true" />
+        <div className="main-inner">
+          <div className="page"><Downloads offline onRetry={onRetry} /></div>
+        </div>
+      </main>
+      <Player onExpand={() => setFullOpen(true)} panelOpen={false} onTogglePanel={() => {}} />
+      {fullOpen && <FullPlayer onClose={() => setFullOpen(false)} />}
+    </div>
+  );
+}
+
 /* -------------------------------------------------- waking screen */
-function Waking({ slow }) {
+function Waking({ slow, onOffline }) {
   // Picks up where the launch left off: the logo alone on black, its bars
   // moving like an equaliser while the server answers.
   return (
@@ -646,6 +694,11 @@ function Waking({ slow }) {
         <p className="waking-note">
           This can take up to a minute.
         </p>
+      )}
+      {onOffline && (
+        <button className="btn ghost small waking-offline" onClick={onOffline}>
+          Play your downloads
+        </button>
       )}
     </div>
   );
@@ -659,6 +712,15 @@ export default function App() {
   // "checking" -> "waking" (only if slow) -> "ready" | "down"
   const [server, setServer] = useState("checking");
   const [sharedToken, setSharedToken] = useState(readSharedToken);
+  // No connection at all: straight to the downloads, without waiting.
+  const [offlineMode, setOfflineMode] = useState(
+    () => Boolean(token.get()) && navigator.onLine === false);
+  const savedCount = useDownloadCount();
+
+  // Downloads belong to the signed-in account.
+  useEffect(() => {
+    downloads.ready(signedIn ? tokenOwner(token.get()) : null);
+  }, [signedIn]);
 
   useEffect(() => {
     const onChange = () => setSharedToken(readSharedToken());
@@ -738,8 +800,20 @@ export default function App() {
     return result;
   };
 
+  if (offlineMode && signedIn && !sharedToken) {
+    return (
+      <PlayerProvider onAuthError={() => {}}>
+        <OfflineApp onRetry={() => window.location.reload()} />
+      </PlayerProvider>
+    );
+  }
+
+  // While the server wakes (or if it never answers), downloads can play.
+  const offerOffline = signedIn && savedCount > 0 && !sharedToken
+    ? () => setOfflineMode(true) : null;
+
   if (server === "checking" || server === "waking") {
-    return <Waking slow={server === "waking"} />;
+    return <Waking slow={server === "waking"} onOffline={server === "waking" ? offerOffline : null} />;
   }
 
   if (server === "down") {
@@ -750,9 +824,14 @@ export default function App() {
           <p style={{ color: "var(--muted)", fontSize: 13.5, margin: "10px 0 18px" }}>
             Check your connection and try again.
           </p>
-          <button className="btn" onClick={() => window.location.reload()}>
-            Try again
-          </button>
+          <div className="row" style={{ justifyContent: "center" }}>
+            <button className="btn" onClick={() => window.location.reload()}>
+              Try again
+            </button>
+            {offerOffline && (
+              <button className="btn ghost" onClick={offerOffline}>Play your downloads</button>
+            )}
+          </div>
         </div>
       </div>
     );

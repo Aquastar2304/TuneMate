@@ -87,3 +87,33 @@
   - Many Archive items are NC or ND licences (non-commercial, unchanged streaming), so TuneMate must stay non-commercial.
   - Commons rate-limits rapid requests.
   - The candidate file and the review script are kept outside the repo.
+
+## 2026-12-01: Phase 1b (offline downloads)
+- **Spike S1, answered:**
+  - All four music hosts (Jamendo, Audius, Wikimedia, Internet Archive) allow the page to fetch their audio, so no server proxy is needed.
+  - A service worker can make the site open with no connection.
+- **Which songs may be saved:**
+  - **Jamendo:** yes. Every track is Creative Commons, and every CC licence allows a private non-commercial copy. Jamendo's per-track `audiodownload_allowed` flag can't be read, because filtered API queries still return 0. When that is fixed, honour the flag.
+  - **The reviewed regional catalogue:** yes. A single recording can still be marked `downloadable: false`.
+  - **Audius:** never. Its artists keep their rights and its API covers streaming only.
+  - The server decides (`TrackOut.downloadable`); the app refuses anything else.
+- **Backend:**
+  - `regional.download_allowed()`; `downloadable` on every track.
+  - The regional loader's hash now includes a loader version, so production (loaded before this rule existed) re-applies the catalogue once.
+- **Frontend:**
+  - `offline/downloads.js`: IndexedDB per account; audio and its record written in one transaction; progress, cancel, Download all one at a time; asks the browser to keep the files.
+  - The player plays a saved song from its file (`blob:`), decided once per track.
+  - Download buttons: one per song (wide screens, both players), and Download all on every Play all bar and on Regional.
+  - A Downloads screen: count, size, free space, remove one or all.
+  - A Library card and sidebar item.
+- **Offline:**
+  - The service worker keeps the page and its built files.
+  - With no connection, the app opens straight to Downloads.
+  - If the server doesn't answer, the waiting screen offers "Play your downloads".
+  - While online, losing the connection shows a banner pointing to Downloads.
+- **Tests:** backend 390 passed (4 new); frontend 53 passed (18 new); build OK.
+- **Browser check** (built app, phone size):
+  - Kerala "Download" saved 16 songs (113 MB);
+  - with the web server and backend both stopped, the app opened, "Play your downloads" showed the 16 songs, and a song played from its saved file;
+  - seeking worked.
+- **Not checked:** the Android app (loads the live site) in flight mode. It needs the deployed site and an emulator run.

@@ -1,18 +1,41 @@
-// The whole notification half of the client (section 6).
+// The service worker: reminders (section 6) and opening offline (2.0, 1b).
 //
-// The service worker is what makes this a real notification rather than
-// an in-page toast: it runs with the browser closed, which is the entire
-// point of the scheduler.
+// For reminders it is what makes a real notification rather than an
+// in-page toast: it runs with the browser closed, which is the entire
+// point of the scheduler. For offline it keeps the app's own files, so the
+// app opens with no connection and plays its downloads.
 
-const CACHE = "tunemate-v1";
-const SHELL = ["/", "/index.html", "/manifest.webmanifest"];
+const CACHE = "tunemate-v2";             // the page itself
+const ASSETS = "tunemate-assets";        // scripts, styles, fonts, icons
+const SHELL = ["/", "/index.html", "/manifest.webmanifest", "/icon-192.png", "/favicon.png"];
+const KEEP_ASSETS = 80;                  // old builds' files are dropped beyond this
+
+// Offline (Phase 1b): the app must open with no connection, so its
+// downloads can play. That needs the page and the files it loads. The
+// built file names change with every release and carry a content hash,
+// so they are read from the page when the worker installs, and a cached
+// copy of one never goes stale.
+async function cacheShell() {
+  const cache = await caches.open(CACHE);
+  await cache.addAll(SHELL);
+  try {
+    const html = await (await cache.match("/")).text();
+    const files = [...new Set(html.match(/\/assets\/[^"' )]+/g) || [])];
+    const assets = await caches.open(ASSETS);
+    await assets.addAll(files);
+  } catch {
+    // The files are also cached as they load, so a miss here is not fatal.
+  }
+}
+
+async function trimAssets() {
+  const assets = await caches.open(ASSETS);
+  const keys = await assets.keys();
+  await Promise.all(keys.slice(0, Math.max(0, keys.length - KEEP_ASSETS)).map((k) => assets.delete(k)));
+}
 
 self.addEventListener("install", (event) => {
-  event.waitUntil(
-    caches.open(CACHE).then((cache) => cache.addAll(SHELL)).then(() =>
-      self.skipWaiting()
-    )
-  );
+  event.waitUntil(cacheShell().then(() => self.skipWaiting()));
 });
 
 self.addEventListener("activate", (event) => {
@@ -20,29 +43,48 @@ self.addEventListener("activate", (event) => {
     caches
       .keys()
       .then((keys) =>
-        Promise.all(keys.filter((k) => k !== CACHE).map((k) => caches.delete(k)))
+        Promise.all(keys.filter((k) => k !== CACHE && k !== ASSETS).map((k) => caches.delete(k)))
       )
+      .then(trimAssets)
       .then(() => self.clients.claim())
   );
 });
 
-// Network first, falling back to cache, so an offline visit still gets
-// the shell and the client can show its cached playlists.
 self.addEventListener("fetch", (event) => {
   const { request } = event;
-  if (request.method !== "GET" || new URL(request.url).origin !== self.location.origin) {
+  const url = new URL(request.url);
+  if (request.method !== "GET" || url.origin !== self.location.origin) {
+    return;                              // the API and the music hosts go straight out
+  }
+
+  // Built files: cache first. Their names change when their content does.
+  if (url.pathname.startsWith("/assets/")) {
+    event.respondWith(
+      caches.match(request).then((hit) => hit || fetch(request).then((response) => {
+        if (response.ok) {
+          const copy = response.clone();
+          caches.open(ASSETS).then((cache) => cache.put(request, copy));
+        }
+        return response;
+      }))
+    );
     return;
   }
+
+  // The page: network first, so a new release shows at once; the saved
+  // copy when offline.
   event.respondWith(
     fetch(request)
       .then((response) => {
         if (response.ok && request.mode === "navigate") {
           const copy = response.clone();
-          caches.open(CACHE).then((cache) => cache.put(request, copy));
+          caches.open(CACHE).then((cache) => cache.put("/", copy));
         }
         return response;
       })
-      .catch(() => caches.match(request).then((hit) => hit || caches.match("/")))
+      .catch(() => caches.match(request, { ignoreSearch: true })
+        .then((hit) => hit || (request.mode === "navigate" ? caches.match("/") : undefined))
+        .then((hit) => hit || Response.error()))
   );
 });
 

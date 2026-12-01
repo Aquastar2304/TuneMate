@@ -40,6 +40,10 @@ from . import preferences as ref
 
 REGIONAL_FILE = config.DATA_DIR / "regional" / "tracks.json"
 META_KEY = "regional_catalogue_sha256"
+# Part of the stored hash: raise it whenever the loader reads the file
+# differently, so databases loaded by the old rules are re-applied once.
+#   2: downloadable defaults to true (offline downloads, Phase 1b).
+LOADER_VERSION = "2"
 SOURCES = ("wikimedia", "archive")
 
 # The catalogue genre a regional style borrows, so the hobby recommender's
@@ -99,7 +103,7 @@ def load_regional_catalogue(path: Path | None = None, force: bool = False) -> in
     if not path.exists():
         return 0
     raw = path.read_bytes()
-    digest = hashlib.sha256(raw).hexdigest()
+    digest = hashlib.sha256(LOADER_VERSION.encode() + b"|" + raw).hexdigest()
     db.execute(_META_SQL)
     if not force:
         rows = db.query("SELECT value FROM app_meta WHERE key = ?", (META_KEY,))
@@ -151,7 +155,7 @@ def load_regional_catalogue(path: Path | None = None, force: bool = False) -> in
                          "attribution_url, credit, downloadable) VALUES (?, ?, ?, ?, ?, ?)",
                          (track_id, e.get("license"), e.get("license_url"),
                           e["attribution_url"], e.get("credit"),
-                          1 if e.get("downloadable") else 0))
+                          1 if e.get("downloadable", True) else 0))
         for gone in data.get("withdrawn", []):
             row = conn.execute("SELECT id FROM tracks WHERE source = ? AND source_id = ?",
                                (gone.get("source"), gone.get("source_id"))).fetchone()
@@ -234,6 +238,23 @@ def tags_for(track_ids: list[int]) -> dict[int, dict[str, list[str]]]:
                       f"WHERE track_id IN ({marks}) ORDER BY kind, value", ids):
         out.setdefault(r["track_id"], {}).setdefault(r["kind"], []).append(r["value"])
     return out
+
+
+# Offline downloads (2.0, Phase 1b). A saved copy stays inside the app and
+# is played only there, for the listener's own non-commercial use.
+#   jamendo:   every track is under a Creative Commons licence, and every CC
+#              licence allows a private non-commercial copy.
+#   wikimedia, archive: the reviewed regional catalogue, CC or public domain;
+#              a single recording can still be marked downloadable: false.
+#   audius:    no. Its artists keep their rights and its API terms cover
+#              streaming only.
+DOWNLOADABLE_SOURCES = frozenset({"jamendo", "wikimedia", "archive"})
+
+
+def download_allowed(source: str | None, has_audio: bool, licence: dict | None = None) -> bool:
+    if not has_audio or source not in DOWNLOADABLE_SOURCES:
+        return False
+    return bool((licence or {}).get("downloadable", 1))
 
 
 def licences_for(track_ids: list[int]) -> dict[int, dict]:

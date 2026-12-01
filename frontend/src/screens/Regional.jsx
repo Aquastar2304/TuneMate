@@ -3,6 +3,7 @@ import { ChevronLeft, ExternalLink, MapPin, Play, Search, Shuffle, X } from "luc
 import { api } from "../api.js";
 import { Empty, Loading } from "../components/Bits.jsx";
 import TrackList from "../components/TrackList.jsx";
+import { DownloadAllButton } from "../components/DownloadButton.jsx";
 import { usePlayer } from "../player/PlayerProvider.jsx";
 import { labelsFor, sourceName, useReference, withCover } from "../regionalArt.js";
 import "./regional.css";
@@ -269,6 +270,8 @@ export default function Regional({ regionCode = null, onGo, onAddTo }) {
               <button className="btn ghost small" onClick={() => playAll(true)}>
                 <Shuffle size={15} /> Shuffle
               </button>
+              {/* The songs loaded so far; "Load more" brings in the rest. */}
+              <DownloadAllButton tracks={list.tracks} className="btn ghost small" />
             </div>
           )}
         </div>

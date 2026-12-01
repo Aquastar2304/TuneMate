@@ -1,6 +1,6 @@
 import Logo from "./Logo.jsx";
 import {
-  Compass, Heart, Home, LayoutGrid, Library, ListMusic, MapPin, Plus, Sparkles,
+  ArrowDownToLine, Compass, Heart, Home, LayoutGrid, Library, ListMusic, MapPin, Plus, Sparkles,
 } from "lucide-react";
 import { usePlayer } from "../player/PlayerProvider.jsx";
 
@@ -18,6 +18,7 @@ const PERSONAL = [{ id: "ai", Icon: Sparkles, label: "AI Recommendations" }];
 const LIBRARY = [
   { id: "library", Icon: Library, label: "Your Library" },
   { id: "liked",   Icon: Heart,   label: "Liked Songs" },
+  { id: "downloads", Icon: ArrowDownToLine, label: "Downloads" },
 ];
 
 function Item({ item, active, onGo, count }) {
@@ -102,7 +103,8 @@ export function TabBar({ route, onGo }) {
   return (
     <nav className="tabbar" aria-label="Sections">
       {tabs.map(({ id, Icon, label }) => {
-        const active = route.name === id || (id === "ai" && route.name === "hobby");
+        const active = route.name === id || (id === "ai" && route.name === "hobby")
+          || (id === "library" && route.name === "downloads");
         return (
           <button key={id} className={active ? "active" : ""} onClick={() => onGo(id)}
                   aria-current={active ? "page" : undefined}>

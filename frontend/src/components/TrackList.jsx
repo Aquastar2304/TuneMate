@@ -5,6 +5,9 @@ import { formatDuration } from "../api.js";
 import { usePlayer } from "../player/PlayerProvider.jsx";
 import { GripVertical, ListPlus, Minus, Play } from "lucide-react";
 import { Equalizer, LikeButton } from "./Motion.jsx";
+import { DownloadButton } from "./DownloadButton.jsx";
+import { useSavedIds } from "../offline/downloads.js";
+import { ArrowDownToLine } from "lucide-react";
 
 /* A list of tracks, used by every screen that shows songs.
  *
@@ -33,8 +36,10 @@ export default function TrackList({
   tracks, context = null, extraColumn = null,
   onAddTo = null, onRemove = null, onReorder = null,
   readOnly = false, startIndex = 0,
+  removeTitle = "Remove from this playlist", removeAlways = false,
 }) {
   const { track: current, playing, playTracks } = usePlayer();
+  const savedIds = useSavedIds();
   const listRef = useRef(null);
   // {from, to} while a row is held: by its handle, or on a phone by a long
   // press anywhere on the row (useDragReorder.js).
@@ -49,8 +54,9 @@ export default function TrackList({
   const reorderable = Boolean(onReorder);
   // One width for the whole list, from how many buttons a row carries,
   // so the duration never sits under them and every row lines up.
+  const canDownload = !readOnly && tracks.some((t) => t.downloadable);
   const buttons = 1 + (readOnly ? 0 : 1) + (onAddTo && !readOnly ? 1 : 0)
-    + (onRemove ? 1 : 0);
+    + (onRemove ? 1 : 0) + (canDownload ? 1 : 0);
   const actionsWidth = buttons * 32 + (buttons - 1) * 6 + 8;
 
   const extraLabel = extraColumn === "liked_at" ? "Date added"
@@ -142,6 +148,11 @@ export default function TrackList({
                   {item.title}
                 </span>
                 <span className="t-artist" style={{ display: "block" }}>
+                  {savedIds.has(item.id) && (
+                    <span className="t-saved" title="Downloaded" aria-label="Downloaded">
+                      <ArrowDownToLine size={11} strokeWidth={3} />
+                    </span>
+                  )}
                   {item.artist}
                 </span>
               </span>
@@ -168,6 +179,9 @@ export default function TrackList({
                 </button>
               )}
               {!readOnly && <LikeButton trackId={item.id} title={item.title} />}
+              {canDownload && (
+                <span className="only-wide dl-slot"><DownloadButton track={item} size={17} /></span>
+              )}
               {onAddTo && !readOnly && (
                 <button
                   className="mini only-wide"
@@ -180,10 +194,10 @@ export default function TrackList({
               )}
               {onRemove && (
                 <button
-                  className="mini only-wide"
+                  className={removeAlways ? "mini" : "mini only-wide"}
                   onClick={() => onRemove(item)}
-                  aria-label={`Remove ${item.title}`}
-                  title="Remove from this playlist"
+                  aria-label={`${removeTitle}: ${item.title}`}
+                  title={removeTitle}
                 >
                   <Minus size={18} />
                 </button>

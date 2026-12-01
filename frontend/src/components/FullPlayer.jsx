@@ -5,6 +5,7 @@ import {
 import { formatDuration } from "../api.js";
 import { REPEAT, usePlayer } from "../player/PlayerProvider.jsx";
 import { LikeButton } from "./Motion.jsx";
+import { DownloadButton } from "./DownloadButton.jsx";
 import { QueueList, RepeatIcon, SleepMenu, clock } from "./Player.jsx";
 
 /* The full-screen player, opened from the mini player.
@@ -88,6 +89,7 @@ export default function FullPlayer({ onClose }) {
               </p>
             )}
           </div>
+          <DownloadButton track={track} size={22} className="mini big" />
           <LikeButton trackId={track.id} title={track.title} size={24} className="mini big" />
         </div>
 

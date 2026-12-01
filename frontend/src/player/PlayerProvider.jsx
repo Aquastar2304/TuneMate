@@ -5,6 +5,7 @@ import {
   createContext, useCallback, useContext, useEffect, useMemo, useRef, useState,
 } from "react";
 import { api } from "../api.js";
+import { downloads, useSavedIds } from "../offline/downloads.js";
 
 /* The playback engine.
  *
@@ -63,7 +64,36 @@ export function PlayerProvider({ children, onAuthError }) {
   const track = cursor >= 0 && order[cursor] !== undefined
     ? queue[order[cursor]] || null
     : null;
-  const source = track?.audio_url || null;
+  /* A downloaded song plays from its saved file, with no network.
+   * Decided once per track, when it starts: downloading or removing the
+   * song that is playing must not restart it. */
+  const savedIds = useSavedIds();
+  const plan = useRef({ id: null, local: false });
+  if (track && plan.current.id !== track.id) {
+    plan.current = { id: track.id, local: savedIds.has(track.id) };
+  }
+  const playLocal = Boolean(track) && plan.current.id === track.id && plan.current.local;
+  const [localFile, setLocalFile] = useState({ id: null, url: null, failed: false });
+  useEffect(() => {
+    if (!playLocal) return undefined;
+    let live = true;
+    let url = null;
+    downloads.audioUrl(track.id)
+      .then((made) => {
+        if (!live) { if (made) URL.revokeObjectURL(made); return; }
+        url = made;
+        setLocalFile({ id: track.id, url: made, failed: !made });
+      })
+      .catch(() => { if (live) setLocalFile({ id: track.id, url: null, failed: true }); });
+    return () => { live = false; if (url) URL.revokeObjectURL(url); };
+  }, [track?.id, playLocal]);    // eslint-disable-line react-hooks/exhaustive-deps
+  let source = track?.audio_url || null;
+  if (playLocal) {
+    // Until the file is open there is no source; if it can't be read, the
+    // song streams as before.
+    source = localFile.id !== track.id ? null
+      : localFile.url || (localFile.failed ? track.audio_url || null : null);
+  }
 
   /* ------------------------------------------------ listening history */
   // What was really heard, sent in batches (player/listening.js). Made

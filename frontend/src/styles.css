@@ -1249,3 +1249,43 @@ body.modal-open .main { overflow: hidden; }
   transition: background 0.15s, color 0.15s;
 }
 .swipe-back.ready { background: var(--accent); color: var(--accent-ink); border-color: var(--accent); }
+
+/* ------------------------------------------------- offline downloads */
+.dl-btn { position: relative; }
+.dl-btn.done { color: var(--ok); }
+.dl-btn.failed { color: var(--danger); }
+.dl-btn.busy { color: var(--accent); }
+.dl-btn .dl-ring { position: absolute; inset: 0; margin: auto; }
+.dl-ring circle { fill: none; stroke-width: 2.5; }
+.dl-ring-track { stroke: var(--line); }
+.dl-ring-fill { stroke: var(--accent); stroke-linecap: round; transition: stroke-dashoffset 0.2s var(--ease); }
+.dl-btn .dl-x { position: relative; }
+.dl-slot { display: inline-flex; }
+.btn.dl-all.done { color: var(--ok); opacity: 1; cursor: default; }
+.dl-note { color: var(--dim); font-size: 13px; }
+.trow .t-saved {
+  display: inline-grid; place-items: center; width: 15px; height: 15px; margin-right: 5px;
+  border-radius: 50%; background: var(--ok); color: #052e16; vertical-align: -2px;
+}
+.notice.dl-offline { display: flex; align-items: center; gap: 10px; flex-wrap: wrap; margin-bottom: 18px; }
+.notice.dl-offline span { flex: 1; min-width: 160px; }
+.dl-saving { color: var(--muted); font-size: 13.5px; margin: -6px 0 14px; }
+.dl-foot {
+  display: flex; align-items: center; justify-content: space-between; gap: 12px; flex-wrap: wrap;
+  margin-top: 22px; padding-top: 16px; border-top: 1px solid var(--line);
+}
+.dl-space { display: inline-flex; align-items: center; gap: 7px; color: var(--dim); font-size: 13px; }
+.btn.danger-text { color: var(--danger); }
+.waking-offline { margin-top: 18px; }
+
+/* The app with no connection: no navigation, just the downloads. */
+.shell.offline-shell {
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-areas: "main" "player";
+}
+.shell.offline-shell.no-player { grid-template-rows: minmax(0, 1fr); grid-template-areas: "main"; }
+@media (max-width: 700px) {
+  .shell.offline-shell { grid-template-rows: minmax(0, 1fr) calc(var(--player-h) + var(--sab)); }
+  .shell.offline-shell .player { padding-bottom: var(--sab); }
+  .shell.offline-shell.no-player { grid-template-rows: minmax(0, 1fr); padding-bottom: var(--sab); }
+}

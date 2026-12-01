@@ -2,6 +2,7 @@ import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { usePlayer } from "../player/PlayerProvider.jsx";
 import { Play, Shuffle } from "lucide-react";
+import { DownloadAllButton } from "./DownloadButton.jsx";
 
 /* Small shared pieces: section headings, cards, tiles, empty states and
  * the confirm dialog. Kept together because none is big enough to earn
@@ -161,7 +162,7 @@ export function NameDialog({ title, initial = "", placeholder = "My playlist",
 }
 
 /* Play all / Shuffle, the pair that heads every collection. */
-export function PlayBar({ tracks, context, children }) {
+export function PlayBar({ tracks, context, children, download = true }) {
   const { playTracks, toggleShuffle, shuffle } = usePlayer();
   const playable = tracks.filter((t) => t.playable ?? t.audio_url);
 
@@ -189,6 +190,7 @@ export function PlayBar({ tracks, context, children }) {
       >
         <Shuffle size={16} /> Shuffle
       </button>
+      {download && <DownloadAllButton tracks={tracks} />}
       {children}
       {playable.length < tracks.length && (
         <span style={{ color: "var(--dim)", fontSize: 13 }}>
