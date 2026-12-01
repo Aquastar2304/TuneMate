@@ -5,6 +5,13 @@ import react from "@vitejs/plugin-react";
 // origin and CORS never comes into it during development.
 export default defineConfig({
   plugins: [react()],
+  // Unit and component tests (npm test). Development only: nothing here is
+  // part of the built site.
+  test: {
+    environment: "jsdom",
+    include: ["src/**/*.test.{js,jsx}"],
+    clearMocks: true,
+  },
   server: {
     port: 5173,
     proxy: {

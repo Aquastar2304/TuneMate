@@ -1,5 +1,6 @@
 import { useEffect, useState } from "react";
-import { Heart, Music, Sparkles, X } from "lucide-react";
+import { ChevronRight, Heart, MapPin, Music, Sparkles, X } from "lucide-react";
+import { withCover } from "../regionalArt.js";
 import { api, formatGap, minutesUntil } from "../api.js";
 import useNow from "../useNow.js";
 import { useDragToBin } from "../components/DragToBin.jsx";
@@ -21,10 +22,20 @@ function greeting() {
 export default function Home({ user, hobbies, hobbyPlaylists, myPlaylists,
                                onOpenHobbyPlaylist, onOpenPlaylist, onLiked,
                                onExplore, onBrowse, onOpenMood, onAddMore,
+                               onRegional = () => {},
                                pushState, onEnableNotifications, onDeleteHobby }) {
   const { playTracks, likedCount } = usePlayer();
   const [recent, setRecent] = useState(null);
   const [fresh, setFresh] = useState(null);
+  // Regional music picked from the listener's own answers (state,
+  // languages, styles). Nothing is shown when there is nothing real.
+  const [regional, setRegional] = useState([]);
+  useEffect(() => {
+    api.regionalForYou()
+      .then((sections) => setRegional(sections.map((s) => ({
+        ...s, tracks: s.tracks.map(withCover) }))))
+      .catch(() => setRegional([]));
+  }, []);
   // The reminders card can be closed, and stays closed.
   const [hideReminders, setHideReminders] = useState(() => {
     try { return localStorage.getItem("tunemate.hideReminders") === "1"; }
@@ -180,6 +191,34 @@ export default function Home({ user, hobbies, hobbyPlaylists, myPlaylists,
           </Empty>
         </Section>
       )}
+
+      {regional.map((section) => (
+        <Section key={section.key} title={section.title} subtitle={section.reason}
+                 onMore={() => {
+                   const [kind, value] = section.key.split(":");
+                   onRegional(kind === "region" ? value : undefined);
+                 }}>
+          <div className="tiles">
+            {section.tracks.slice(0, 8).map((track, i) => (
+              <Tile key={track.id} title={track.title} cover={track.cover_url}
+                    onClick={() => playTracks(section.tracks, i,
+                      { kind: "regional", id: section.key.replace(/[^A-Za-z0-9_-]/g, "-"),
+                        name: section.title })} />
+            ))}
+          </div>
+        </Section>
+      ))}
+
+      <section className="section">
+        <button className="rg-explore" onClick={() => onRegional()}>
+          <span className="rg-explore-icon"><MapPin size={26} /></span>
+          <span style={{ flex: 1, minWidth: 0 }}>
+            <strong>Explore India</strong>
+            <small>Folk, classical and devotional music from every state</small>
+          </span>
+          <ChevronRight size={20} aria-hidden="true" />
+        </button>
+      </section>
 
       {fresh && fresh.length > 0 && (
         <Section title="Fresh in the catalogue" onMore={onExplore}>

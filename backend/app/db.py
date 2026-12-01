@@ -944,6 +944,120 @@ def recently_played_tracks(user_id: int,
         "GROUP BY t.id ORDER BY played_at DESC LIMIT ?", (user_id, limit))
 
 
+# ==================================================================
+# Preferences (TuneMate 2.0, phase 1)
+# ==================================================================
+PREF_LIST_FIELDS = ("languages", "genres", "artists", "regional_styles",
+                    "listening_times", "listening_contexts")
+PREF_SCALAR_FIELDS = ("age_group", "country", "region_code", "city",
+                      "personalisation_on", "onboarding_step")
+
+
+def preferences_for(user_id: int) -> dict | None:
+    """This listener's answers with lists decoded, or None if none yet."""
+    rows = query("SELECT * FROM user_preferences WHERE user_id = ?", (user_id,))
+    if not rows:
+        return None
+    out = dict(rows[0])
+    for field in PREF_LIST_FIELDS:
+        out[field] = loads(out.get(field), [])
+    return out
+
+
+def save_preferences(user_id: int, fields: dict, complete: bool = False) -> None:
+    """Write the given answers, leaving every other answer as it was.
+
+    Column names come from the two whitelists above, never from the
+    request, so a field name can never reach the SQL. `complete` stamps
+    onboarding as finished (once; finishing again keeps the first time).
+    """
+    sets: dict[str, Any] = {}
+    for key, value in fields.items():
+        if key in PREF_LIST_FIELDS:
+            sets[key] = dumps(list(value or []))
+        elif key in PREF_SCALAR_FIELDS:
+            sets[key] = int(value) if key == "personalisation_on" else value
+    conn = connect()
+    try:
+        conn.execute("INSERT OR IGNORE INTO user_preferences (user_id) VALUES (?)",
+                     (user_id,))
+        assignments = [f"{k} = ?" for k in sets] + ["updated_at = datetime('now')"]
+        if complete:
+            assignments.append(
+                "onboarding_completed_at = COALESCE(onboarding_completed_at, datetime('now'))")
+        conn.execute(f"UPDATE user_preferences SET {', '.join(assignments)} "
+                     "WHERE user_id = ?", (*sets.values(), user_id))
+        conn.commit()
+    finally:
+        conn.close()
+
+
+def onboarding_completed(user_id: int) -> bool:
+    rows = query("SELECT onboarding_completed_at FROM user_preferences "
+                 "WHERE user_id = ?", (user_id,))
+    return bool(rows and rows[0]["onboarding_completed_at"])
+
+
+# ==================================================================
+# Listening history (TuneMate 2.0, phase 1)
+# ==================================================================
+def insert_listening_events(user_id: int, events: Iterable[dict]) -> int:
+    """Store finished plays. Returns how many were new.
+
+    A play already stored (same client_id) is skipped, so the client can
+    retry an upload that may or may not have arrived.
+    """
+    sql = ("INSERT OR IGNORE INTO listening_events (user_id, track_id, client_id, "
+           "started_at, seconds, outcome, context, local_hour, offline) "
+           "VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?)")
+    stored = 0
+    conn = connect()
+    try:
+        for e in events:
+            cursor = conn.execute(sql, (
+                user_id, e["track_id"], e["client_id"], e["started_at"],
+                e["seconds"], e["outcome"], e.get("context"),
+                e.get("local_hour"), int(bool(e.get("offline")))))
+            stored += max(cursor.rowcount, 0)
+        conn.commit()
+    finally:
+        conn.close()
+    return stored
+
+
+def listening_summary(user_id: int) -> dict:
+    """Totals for the profile page, straight from the stored plays."""
+    rows = query("SELECT COUNT(*) AS plays, COALESCE(SUM(seconds), 0) AS seconds, "
+                 "MIN(started_at) AS since FROM listening_events WHERE user_id = ?",
+                 (user_id,))
+    row = rows[0]
+    return {"plays": int(row["plays"] or 0), "seconds": int(row["seconds"] or 0),
+            "since": row["since"]}
+
+
+def clear_listening_history(user_id: int) -> dict:
+    """Delete everything recorded about what this listener played.
+
+    Plays, the recently-played list and per-track feedback go. Likes,
+    playlists, hobbies and preferences stay: those are things the listener
+    chose, not things that were recorded about them.
+    """
+    conn = connect()
+    try:
+        counts = {
+            "listening_events": conn.execute(
+                "DELETE FROM listening_events WHERE user_id = ?", (user_id,)).rowcount,
+            "recently_played": conn.execute(
+                "DELETE FROM recently_played WHERE user_id = ?", (user_id,)).rowcount,
+            "feedback": conn.execute(
+                "DELETE FROM feedback WHERE user_id = ?", (user_id,)).rowcount,
+        }
+        conn.commit()
+        return {k: max(v, 0) for k, v in counts.items()}
+    finally:
+        conn.close()
+
+
 def loads(value: str | None, default: Any = None) -> Any:
     """Read a JSON-encoded array/object column."""
     return json.loads(value) if value else default

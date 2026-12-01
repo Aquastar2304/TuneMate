@@ -1,4 +1,5 @@
 import { nativePlayer } from "./native.js";
+import { createListeningTracker } from "./listening.js";
 import { moved } from "../useDragReorder.js";
 import {
   createContext, useCallback, useContext, useEffect, useMemo, useRef, useState,
@@ -63,6 +64,41 @@ export function PlayerProvider({ children, onAuthError }) {
     ? queue[order[cursor]] || null
     : null;
   const source = track?.audio_url || null;
+
+  /* ------------------------------------------------ listening history */
+  // What was really heard, sent in batches (player/listening.js). Made
+  // once; it outlives renders like the <audio> element does.
+  const listeningRef = useRef(null);
+  if (!listeningRef.current) {
+    listeningRef.current = createListeningTracker({
+      send: (events, options) => api.sendListening(events, options),
+    });
+  }
+  const listening = listeningRef.current;
+  useEffect(() => {
+    listening.flush();                       // anything left from last time
+    const every = setInterval(() => listening.flush(), 60000);
+    // Hidden is not closed: on a phone the screen goes off while music
+    // keeps playing, so only send what is already finished.
+    const onHidden = () => {
+      if (document.visibilityState === "hidden") listening.flush({ keepalive: true });
+    };
+    // The page really closing ends the current play.
+    const onLeave = () => { listening.stop(); listening.flush({ keepalive: true }); };
+    const onOnline = () => listening.flush();
+    document.addEventListener("visibilitychange", onHidden);
+    window.addEventListener("pagehide", onLeave);
+    window.addEventListener("online", onOnline);
+    return () => {
+      clearInterval(every);
+      document.removeEventListener("visibilitychange", onHidden);
+      window.removeEventListener("pagehide", onLeave);
+      window.removeEventListener("online", onOnline);
+      // Signing out unmounts the player: close the play. It stays queued
+      // under this account and is sent the next time they sign in.
+      listening.stop();
+    };
+  }, [listening]);
 
   /* ------------------------------------------------------ likes */
   const refreshLikes = useCallback(async () => {
@@ -356,7 +392,9 @@ export function PlayerProvider({ children, onAuthError }) {
     setPosition(0);
     setProblem(null);
     const audio = audioRef.current;
-    if (!audio || !source) { setPlaying(false); return; }
+    if (!audio || !source) { listening.stop(); setPlaying(false); return; }
+    listening.begin(track, context);
+    listening.flush();
 
     audio.load();
     audio.play()
@@ -431,6 +469,7 @@ export function PlayerProvider({ children, onAuthError }) {
     setMuted, toggleShuffle, cycleRepeat,
     isLiked, toggleLike, refreshLikes, likedCount: likedIds.size,
     sleep, sleepLeft, setSleepTimer,
+    listening,
   }), [track, queue, order, cursor, context, playing, position, duration,
        volume, muted, shuffle, repeat, problem, source, playTracks, playNow,
        followReorder, addToQueue, jumpTo, moveInQueue, clear, toggle, next, previous, seek, setVolume,
@@ -446,11 +485,15 @@ export function PlayerProvider({ children, onAuthError }) {
         ref={audioRef}
         src={source || undefined}
         preload="metadata"
-        onTimeUpdate={(e) => setPosition(e.target.currentTime)}
+        onTimeUpdate={(e) => {
+          setPosition(e.target.currentTime);
+          listening.progress(e.target.currentTime, !e.target.paused, e.target.duration);
+        }}
         onLoadedMetadata={(e) => setDuration(e.target.duration || 0)}
         onPlay={() => setPlaying(true)}
         onPause={() => setPlaying(false)}
         onEnded={() => {
+          listening.ended();
           if (sleep?.mode === "track") {     // the sleep timer wins
             setSleep(null);
             setPlaying(false);

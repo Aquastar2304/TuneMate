@@ -2,6 +2,7 @@ import { formatDuration } from "../api.js";
 import { Music, X } from "lucide-react";
 import { usePlayer } from "../player/PlayerProvider.jsx";
 import { LikeButton } from "./Motion.jsx";
+import { sourceName } from "../regionalArt.js";
 
 /* The optional right-hand column on wide screens.
  *
@@ -51,8 +52,19 @@ export default function NowPlayingPanel({ onClose }) {
         <span>Length</span><span>{formatDuration(track.duration_ms)}</span>
       </div>
       <div className="fact">
-        <span>Source</span><span>{track.source === "audius" ? "Audius" : "Jamendo, Creative Commons"}</span>
+        <span>Source</span><span>{sourceName(track)}</span>
       </div>
+      {track.credit && (
+        <div className="fact">
+          <span>Credit</span>
+          <span className="np-credit">
+            {track.credit}
+            {track.attribution_url && (
+              <> · <a href={track.attribution_url} target="_blank" rel="noopener noreferrer">source page</a></>
+            )}
+          </span>
+        </div>
+      )}
       {context?.name && (
         <div className="fact">
           <span>Playing from</span><span>{context.name}</span>

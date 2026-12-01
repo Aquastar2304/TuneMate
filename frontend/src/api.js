@@ -64,7 +64,8 @@ export async function waitForServer({ onWaiting, maxMs = 150000 } = {}) {
   }
 }
 
-async function request(path, { method = "GET", body, timeout = 30000 } = {}) {
+async function request(path, { method = "GET", body, timeout = 30000,
+                               keepalive = false } = {}) {
   // Never an infinite spinner: the request aborts and screen 1 offers a
   // retry instead (section 10, empty and error states).
   const controller = new AbortController();
@@ -75,6 +76,8 @@ async function request(path, { method = "GET", body, timeout = 30000 } = {}) {
     response = await fetch(BASE + path, {
       method,
       signal: controller.signal,
+      // Lets a last upload finish while the page is being closed.
+      keepalive,
       headers: {
         "Content-Type": "application/json",
         ...(token.get() ? { Authorization: `Bearer ${token.get()}` } : {}),
@@ -204,6 +207,29 @@ export const api = {
   // Public: works with no account, which is the point of a share link.
   sharedPlaylist: (token) =>
     request(`/shared/${encodeURIComponent(token)}`),
+
+  // TuneMate 2.0: onboarding answers and listening history.
+  reference: () => request("/reference"),
+  preferences: () => request("/me/preferences"),
+  savePreferences: (body) => request("/me/preferences", { method: "PATCH", body }),
+  sendListening: (events, { keepalive = false } = {}) =>
+    request("/me/listening-events", { method: "POST", body: { events }, keepalive }),
+  clearListening: () => request("/me/listening-history", { method: "DELETE" }),
+
+  // TuneMate 2.0: regional music (reviewed, openly licensed recordings).
+  regionalOverview: (country = "IN", region = null) =>
+    request(`/regional/${country}/overview${region ? `?region=${encodeURIComponent(region)}` : ""}`),
+  regionalTracks: ({ country = "IN", region, language, style, q, limit = 40, offset = 0 } = {}) => {
+    const params = new URLSearchParams({ limit: String(limit), offset: String(offset) });
+    if (region) params.set("region", region);
+    if (language) params.set("language", language);
+    if (style) params.set("style", style);
+    if (q && q.trim()) params.set("q", q.trim());
+    return request(`/regional/${country}/tracks?${params}`);
+  },
+  regionalSearch: (q, country = "IN") =>
+    request(`/regional/${country}/search?q=${encodeURIComponent(q)}`),
+  regionalForYou: () => request("/regional/for-you"),
 
   recent: () => request("/library/recent"),
   logPlay: (trackId) =>

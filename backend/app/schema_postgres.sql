@@ -247,3 +247,63 @@ CREATE TABLE IF NOT EXISTS user_avatars (
     updated_at TEXT    NOT NULL
         DEFAULT to_char(now() AT TIME ZONE 'UTC', 'YYYY-MM-DD HH24:MI:SS')
 );
+
+-- ==================================================================
+-- TuneMate 2.0, phase 1: preferences and listening history
+-- (same shape as schema.sql; see the comments there)
+-- ==================================================================
+CREATE TABLE IF NOT EXISTS user_preferences (
+    user_id                 INTEGER PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+    age_group               TEXT,
+    country                 TEXT,
+    region_code             TEXT,
+    city                    TEXT,
+    languages               TEXT    NOT NULL DEFAULT '[]',
+    genres                  TEXT    NOT NULL DEFAULT '[]',
+    artists                 TEXT    NOT NULL DEFAULT '[]',
+    regional_styles         TEXT    NOT NULL DEFAULT '[]',
+    listening_times         TEXT    NOT NULL DEFAULT '[]',
+    listening_contexts      TEXT    NOT NULL DEFAULT '[]',
+    personalisation_on      INTEGER NOT NULL DEFAULT 1,
+    onboarding_step         INTEGER NOT NULL DEFAULT 0,
+    onboarding_completed_at TEXT,
+    updated_at              TEXT    NOT NULL
+        DEFAULT to_char(now() AT TIME ZONE 'UTC', 'YYYY-MM-DD HH24:MI:SS')
+);
+
+CREATE TABLE IF NOT EXISTS listening_events (
+    id         SERIAL PRIMARY KEY,
+    user_id    INTEGER NOT NULL REFERENCES users(id)  ON DELETE CASCADE,
+    track_id   INTEGER NOT NULL REFERENCES tracks(id) ON DELETE CASCADE,
+    client_id  TEXT    NOT NULL,
+    started_at TEXT    NOT NULL,
+    seconds    INTEGER NOT NULL DEFAULT 0,
+    outcome    TEXT    NOT NULL CHECK (outcome IN ('complete','skip','partial','stopped')),
+    context    TEXT,
+    local_hour INTEGER,
+    offline    INTEGER NOT NULL DEFAULT 0,
+    UNIQUE (user_id, client_id)
+);
+CREATE INDEX IF NOT EXISTS idx_listen_user_time
+    ON listening_events(user_id, started_at DESC);
+CREATE INDEX IF NOT EXISTS idx_listen_user_track
+    ON listening_events(user_id, track_id);
+
+-- TuneMate 2.0, regional music (same shape as schema.sql)
+CREATE TABLE IF NOT EXISTS track_tags (
+    track_id INTEGER NOT NULL REFERENCES tracks(id) ON DELETE CASCADE,
+    kind     TEXT    NOT NULL CHECK (kind IN ('language','region','style')),
+    value    TEXT    NOT NULL,
+    evidence TEXT,
+    PRIMARY KEY (track_id, kind, value)
+);
+CREATE INDEX IF NOT EXISTS idx_track_tags_lookup ON track_tags(kind, value);
+
+CREATE TABLE IF NOT EXISTS track_licenses (
+    track_id        INTEGER PRIMARY KEY REFERENCES tracks(id) ON DELETE CASCADE,
+    license         TEXT,
+    license_url     TEXT,
+    attribution_url TEXT    NOT NULL,
+    credit          TEXT,
+    downloadable    INTEGER NOT NULL DEFAULT 0
+);

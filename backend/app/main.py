@@ -40,6 +40,15 @@ async def lifespan(app: FastAPI):
     from .seed import seed_tracks_if_empty
     seed_tracks_if_empty()
 
+    # The reviewed regional catalogue (data/regional/tracks.json). Skipped
+    # in one query when the file has not changed since the last boot. A
+    # problem here must not stop the API: the rest of the app still works.
+    from .regional import load_regional_catalogue
+    try:
+        load_regional_catalogue()
+    except Exception:                                   # noqa: BLE001
+        log.exception("regional catalogue could not be applied")
+
     began = time.perf_counter()
     from .pipeline import get_pipeline
     from .recommend import get_recommender
@@ -151,6 +160,7 @@ for _router in (routers.auth_router, routers.hobbies_router,
                 routers.feedback_router,
                 routers.catalogue_router, routers.library_router,
                 routers.shared_router,
+                routers.me_router, routers.reference_router, routers.regional_router,
                 routers.internal_router):
     app.include_router(_router, prefix=API_PREFIX)
 
@@ -167,4 +177,8 @@ def health() -> dict:
         "jwt_secret_set": getattr(app.state, "jwt_secret_set", False),
         # Whether sign-up asks for an emailed code. Never any mail settings.
         "email_verification": mailer.enabled(),
+        # Which engine holds the data, so a deploy check can confirm the
+        # hosted Postgres is in use (SQLite on the free host is wiped on
+        # every restart). Only the engine's name, never the URL.
+        "database": "postgres" if db.is_postgres() else "sqlite",
     }

@@ -7,12 +7,14 @@ JSON text in one column.
 
 from __future__ import annotations
 
+from datetime import datetime
 from typing import Literal
 
 import re
 
 from pydantic import BaseModel, EmailStr, Field, field_validator
 
+from . import preferences as prefs_ref
 from .evalset import MOOD_LABELS, WEEKDAYS
 
 CLOCK = r"^([01]\d|2[0-3]):[0-5]\d$"
@@ -67,6 +69,9 @@ class UserOut(BaseModel):
     # Whether the server holds a web push subscription for this account.
     # (The phone app's own reminders do not need one.)
     push_enabled: bool = False
+    # Whether first-run onboarding is finished (or was skipped). The client
+    # shows onboarding until it is.
+    onboarding_completed: bool = False
 
 
 class UserUpdate(BaseModel):
@@ -256,6 +261,16 @@ class TrackOut(BaseModel):
     liked_at: str | None = None
     added_at: str | None = None
     played_at: str | None = None
+    # Regional music (2.0): where the song is from and what it is, from the
+    # reviewed catalogue, and the credit its licence requires. Empty / None
+    # for the rest of the catalogue.
+    languages: list[str] = []
+    regions: list[str] = []
+    styles: list[str] = []
+    license: str | None = None
+    license_url: str | None = None
+    attribution_url: str | None = None
+    credit: str | None = None
 
 
 class PlaylistOut(BaseModel):
@@ -414,3 +429,205 @@ class NotificationFeedback(BaseModel):
             raise ValueError(
                 f"response must be one of: {', '.join(sorted(allowed))}")
         return value
+
+
+# ==================================================================
+# TuneMate 2.0, phase 1: preferences and listening history
+# ==================================================================
+def _keys_from(allowed: frozenset[str], name: str):
+    """A validator for a list answer: known keys only, duplicates dropped,
+    the listener's order kept (the first language is the favourite)."""
+    def check(value: list[str] | None) -> list[str] | None:
+        if value is None:
+            return None
+        unknown = [v for v in value if v not in allowed]
+        if unknown:
+            raise ValueError(f"unknown {name}: {', '.join(map(str, unknown[:5]))}")
+        return list(dict.fromkeys(value))
+    return check
+
+
+_LIST_CHECKS = {
+    "languages": _keys_from(prefs_ref.LANGUAGE_CODES, "language"),
+    "genres": _keys_from(prefs_ref.GENRE_KEYS, "genre"),
+    "regional_styles": _keys_from(prefs_ref.STYLE_KEYS, "regional style"),
+    "listening_times": _keys_from(prefs_ref.TIME_KEYS, "listening time"),
+    "listening_contexts": _keys_from(prefs_ref.CONTEXT_KEYS, "listening context"),
+}
+
+
+class PreferencesUpdate(BaseModel):
+    """Some or all onboarding answers. Fields left out are not touched;
+    a field sent as null clears that answer."""
+
+    age_group: str | None = None
+    country: str | None = None
+    region_code: str | None = None
+    city: str | None = Field(default=None, max_length=prefs_ref.MAX_CITY_LENGTH)
+    languages: list[str] | None = Field(default=None, max_length=40)
+    genres: list[str] | None = Field(default=None, max_length=40)
+    artists: list[str] | None = Field(default=None, max_length=prefs_ref.MAX_ARTISTS)
+    regional_styles: list[str] | None = Field(default=None, max_length=20)
+    listening_times: list[str] | None = Field(default=None, max_length=10)
+    listening_contexts: list[str] | None = Field(default=None, max_length=10)
+    personalisation_on: bool | None = None
+    onboarding_step: int | None = Field(default=None, ge=0,
+                                        le=prefs_ref.ONBOARDING_STEPS)
+    # True marks onboarding finished (also when the listener skips it).
+    complete: bool = False
+
+    @field_validator("age_group")
+    @classmethod
+    def known_age(cls, value: str | None) -> str | None:
+        if value is not None and value not in prefs_ref.AGE_KEYS:
+            raise ValueError("unknown age group")
+        return value
+
+    @field_validator("country")
+    @classmethod
+    def known_country(cls, value: str | None) -> str | None:
+        if value is not None and value not in prefs_ref.COUNTRY_CODES:
+            raise ValueError("unknown country")
+        return value
+
+    @field_validator("region_code")
+    @classmethod
+    def known_region(cls, value: str | None) -> str | None:
+        if value is not None and value not in prefs_ref.REGION_CODES:
+            raise ValueError("unknown state or region")
+        return value
+
+    @field_validator("city")
+    @classmethod
+    def tidy_city(cls, value: str | None) -> str | None:
+        if value is None:
+            return None
+        value = " ".join(value.split())
+        return value or None
+
+    @field_validator("artists")
+    @classmethod
+    def tidy_artists(cls, value: list[str] | None) -> list[str] | None:
+        if value is None:
+            return None
+        names = []
+        for raw in value:
+            name = " ".join(str(raw).split())
+            if not name:
+                continue
+            if len(name) > prefs_ref.MAX_ARTIST_LENGTH:
+                raise ValueError(
+                    f"artist names are at most {prefs_ref.MAX_ARTIST_LENGTH} characters")
+            if name.lower() not in (n.lower() for n in names):
+                names.append(name)
+        return names
+
+    @field_validator("languages", "genres", "regional_styles",
+                     "listening_times", "listening_contexts")
+    @classmethod
+    def known_keys(cls, value: list[str] | None, info) -> list[str] | None:
+        return _LIST_CHECKS[info.field_name](value)
+
+
+class ListeningTotals(BaseModel):
+    plays: int = 0
+    seconds: int = 0
+    since: str | None = None
+
+
+class PreferencesOut(BaseModel):
+    age_group: str | None = None
+    country: str | None = None
+    region_code: str | None = None
+    city: str | None = None
+    languages: list[str] = []
+    genres: list[str] = []
+    artists: list[str] = []
+    regional_styles: list[str] = []
+    listening_times: list[str] = []
+    listening_contexts: list[str] = []
+    # What the listener chose, and what actually applies: the under-18
+    # group always has behaviour-based personalisation off.
+    personalisation_on: bool = True
+    personalisation_effective: bool = True
+    personalisation_locked: str | None = None      # "minor" when locked off
+    onboarding_step: int = 0
+    onboarding_completed: bool = False
+    listening: ListeningTotals = ListeningTotals()
+
+
+_CLIENT_ID = r"^[A-Za-z0-9_-]{8,64}$"
+_CONTEXT = r"^[a-z_]{1,20}(:[A-Za-z0-9_-]{1,40})?$"
+MAX_PLAY_SECONDS = 4 * 60 * 60
+
+
+class ListeningEventIn(BaseModel):
+    """One play of one track, sent by the player when the play ends."""
+
+    client_id: str = Field(pattern=_CLIENT_ID)
+    track_id: int = Field(gt=0)
+    started_at: datetime
+    seconds: int = Field(ge=0, le=MAX_PLAY_SECONDS)
+    outcome: Literal["complete", "skip", "partial", "stopped"]
+    context: str | None = Field(default=None, pattern=_CONTEXT)
+    offline: bool = False
+
+    @field_validator("started_at")
+    @classmethod
+    def aware(cls, value: datetime) -> datetime:
+        if value.tzinfo is None:
+            raise ValueError("started_at needs a timezone (send ISO 8601 with Z)")
+        return value
+
+
+class ListeningEventsIn(BaseModel):
+    events: list[ListeningEventIn] = Field(min_length=1, max_length=100)
+
+
+class ListeningEventsOut(BaseModel):
+    received: int
+    stored: int
+    # Why nothing was stored, when nothing was: "personalisation_off".
+    reason: str | None = None
+
+
+class HistoryCleared(BaseModel):
+    listening_events: int
+    recently_played: int
+    feedback: int
+
+
+# ==================================================================
+# TuneMate 2.0: regional music
+# ==================================================================
+class RegionCount(BaseModel):
+    code: str                   # ISO 3166-2, 'IN-KA'
+    label: str
+    type: str                   # state | union_territory
+    tracks: int                 # real, playable songs; 0 is shown as 0
+
+
+class TagCount(BaseModel):
+    key: str
+    label: str
+    tracks: int
+
+
+class RegionalOverview(BaseModel):
+    country: str
+    total: int
+    regions: list[RegionCount]
+    languages: list[TagCount]
+    styles: list[TagCount]
+
+
+class RegionalSearch(BaseModel):
+    regions: list[RegionCount]
+    tracks: list[TrackOut]
+
+
+class RegionalSection(BaseModel):
+    key: str                    # 'region:IN-KA', 'language:kn', 'style:folk'
+    title: str
+    reason: str                 # why it is shown, in plain words
+    tracks: list[TrackOut]

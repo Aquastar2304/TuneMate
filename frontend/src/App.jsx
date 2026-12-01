@@ -29,6 +29,8 @@ import LikedSongs from "./screens/LikedSongs.jsx";
 import UserPlaylist from "./screens/UserPlaylist.jsx";
 import SharedPlaylist from "./screens/SharedPlaylist.jsx";
 import Profile, { ProfileMenu } from "./screens/Profile.jsx";
+import Onboarding from "./screens/Onboarding.jsx";
+import Regional from "./screens/Regional.jsx";
 import FullPlayer from "./components/FullPlayer.jsx";
 
 import {
@@ -165,7 +167,7 @@ function Workspace({ onSignOut }) {
     });
     return () => listener?.remove?.();
   }, [back]);
-  const { track, refreshLikes, playTracks } = usePlayer();
+  const { track, refreshLikes, playTracks, listening } = usePlayer();
 
   const [user, setUser] = useState(null);
   const [hobbies, setHobbies] = useState([]);
@@ -254,7 +256,8 @@ function Workspace({ onSignOut }) {
   // they can still be turned on from Profile.
   const [askNotify, setAskNotify] = useState(false);
   useEffect(() => {
-    if (!loaded || !user || pushState !== "default") return;
+    // Not on top of onboarding: that comes first, this right after.
+    if (!loaded || !user || !user.onboarding_completed || pushState !== "default") return;
     try { if (localStorage.getItem(`tm-notify-later:${user.id}`)) return; } catch { return; }
     const timer = setTimeout(() => setAskNotify(true), 900);
     return () => clearTimeout(timer);
@@ -500,8 +503,12 @@ function Workspace({ onSignOut }) {
                              onDeleted={() => go("library")}
                              onExplore={() => go("explore")}
                              onAddTo={setAdding} />;
+      case "regional":
+        return <Regional regionCode={typeof route.id === "string" && route.id ? route.id : null}
+                         onGo={go} onAddTo={setAdding} />;
       case "profile":
         return <Profile user={user} onUserChange={setUser} onGo={go} onSignOut={onSignOut}
+                        listening={listening}
                         hobbies={hobbies} myPlaylists={myPlaylists} pushState={pushState}
                         toast={showToast}
                         onEnableNotifications={enableReminders}
@@ -526,6 +533,7 @@ function Workspace({ onSignOut }) {
                      onLiked={() => go("liked")}
                      onExplore={() => go("explore")}
                      onBrowse={() => go("browse")}
+                     onRegional={(code) => go("regional", code)}
                      onOpenMood={(mood, label) => go("mood", mood, label)}
                      onAddMore={() => go("input")}
                      pushState={pushState}
@@ -547,6 +555,17 @@ function Workspace({ onSignOut }) {
         <NameDialog title="New playlist" confirmLabel="Create"
                     busy={naming.busy} error={naming.error}
                     onSubmit={finishCreate} onCancel={() => setNaming(null)} />
+      )}
+
+      {/* First run (after sign-up, or the first sign-in after 2.0 shipped):
+          a few questions, saved step by step. Shown until finished or
+          skipped, then never again; Profile can edit the answers. */}
+      {loaded && user && !user.onboarding_completed && (
+        <Onboarding user={user} onUserChange={setUser}
+                    onDone={(prefs) => {
+                      setUser((u) => ({ ...u, onboarding_completed: true }));
+                      if (prefs && prefs.personalisation_effective === false) listening.pause();
+                    }} />
       )}
 
       {askNotify && (

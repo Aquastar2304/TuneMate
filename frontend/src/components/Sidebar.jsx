@@ -1,6 +1,6 @@
 import Logo from "./Logo.jsx";
 import {
-  Compass, Heart, Home, LayoutGrid, Library, ListMusic, Plus, Sparkles,
+  Compass, Heart, Home, LayoutGrid, Library, ListMusic, MapPin, Plus, Sparkles,
 } from "lucide-react";
 import { usePlayer } from "../player/PlayerProvider.jsx";
 
@@ -12,6 +12,7 @@ const DISCOVER = [
   { id: "home",    Icon: Home,       label: "Home" },
   { id: "explore", Icon: Compass,    label: "Explore Music" },
   { id: "browse",  Icon: LayoutGrid, label: "Browse Categories" },
+  { id: "regional", Icon: MapPin,    label: "Regional" },
 ];
 const PERSONAL = [{ id: "ai", Icon: Sparkles, label: "AI Recommendations" }];
 const LIBRARY = [
@@ -94,6 +95,7 @@ export function TabBar({ route, onGo }) {
     { id: "home",    Icon: Home,       label: "Home" },
     { id: "explore", Icon: Compass,    label: "Explore" },
     { id: "browse",  Icon: LayoutGrid, label: "Browse" },
+    { id: "regional", Icon: MapPin,    label: "Regional" },
     { id: "ai",      Icon: Sparkles,   label: "For you" },
     { id: "library", Icon: Library,    label: "Library" },
   ];

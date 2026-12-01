@@ -245,3 +245,83 @@ CREATE TABLE IF NOT EXISTS user_avatars (
     image      TEXT    NOT NULL,
     updated_at TEXT    NOT NULL DEFAULT (datetime('now'))
 );
+
+-- ==================================================================
+-- TuneMate 2.0, phase 1: preferences and listening history
+-- ==================================================================
+
+-- ------------------------------------------------------ preferences
+-- One row per listener, written step by step during onboarding and from
+-- the profile page. List answers are JSON arrays of keys from
+-- app/preferences.py (the same lists GET /reference serves). Only an age
+-- group, never a date of birth. Missing row = nothing answered yet.
+CREATE TABLE IF NOT EXISTS user_preferences (
+    user_id                 INTEGER PRIMARY KEY REFERENCES users(id) ON DELETE CASCADE,
+    age_group               TEXT,
+    country                 TEXT,                  -- ISO 3166-1 alpha-2, 'IN'
+    region_code             TEXT,                  -- ISO 3166-2, 'IN-KA'
+    city                    TEXT,
+    languages               TEXT    NOT NULL DEFAULT '[]',
+    genres                  TEXT    NOT NULL DEFAULT '[]',
+    artists                 TEXT    NOT NULL DEFAULT '[]',
+    regional_styles         TEXT    NOT NULL DEFAULT '[]',
+    listening_times         TEXT    NOT NULL DEFAULT '[]',
+    listening_contexts      TEXT    NOT NULL DEFAULT '[]',
+    personalisation_on      INTEGER NOT NULL DEFAULT 1,
+    onboarding_step         INTEGER NOT NULL DEFAULT 0,  -- where to resume
+    onboarding_completed_at TEXT,                  -- NULL until finished or skipped
+    updated_at              TEXT    NOT NULL DEFAULT (datetime('now'))
+);
+
+-- ------------------------------------------------------ listening events
+-- What was actually heard: one row per play of a track, written when the
+-- play ends (finished, skipped, stopped). `client_id` makes a retried
+-- upload harmless. `local_hour` is in the listener's own timezone, for
+-- "when do you listen". Not written when personalisation is off.
+CREATE TABLE IF NOT EXISTS listening_events (
+    id         INTEGER PRIMARY KEY AUTOINCREMENT,
+    user_id    INTEGER NOT NULL REFERENCES users(id)  ON DELETE CASCADE,
+    track_id   INTEGER NOT NULL REFERENCES tracks(id) ON DELETE CASCADE,
+    client_id  TEXT    NOT NULL,
+    started_at TEXT    NOT NULL,                   -- UTC 'YYYY-MM-DD HH:MM:SS'
+    seconds    INTEGER NOT NULL DEFAULT 0,
+    outcome    TEXT    NOT NULL CHECK (outcome IN ('complete','skip','partial','stopped')),
+    context    TEXT,                               -- 'hobby:12', 'playlist:3', ...
+    local_hour INTEGER,
+    offline    INTEGER NOT NULL DEFAULT 0,
+    UNIQUE (user_id, client_id)
+);
+CREATE INDEX IF NOT EXISTS idx_listen_user_time
+    ON listening_events(user_id, started_at DESC);
+CREATE INDEX IF NOT EXISTS idx_listen_user_track
+    ON listening_events(user_id, track_id);
+
+-- ==================================================================
+-- TuneMate 2.0, regional music
+-- ==================================================================
+
+-- ------------------------------------------------------ track tags
+-- Language, state and style of a track, many per track (a song can be
+-- Kannada AND folk AND from Karnataka). Written only from the reviewed
+-- regional catalogue (data/regional/tracks.json); `evidence` says what in
+-- the source justified the tag. A language never implies a state.
+CREATE TABLE IF NOT EXISTS track_tags (
+    track_id INTEGER NOT NULL REFERENCES tracks(id) ON DELETE CASCADE,
+    kind     TEXT    NOT NULL CHECK (kind IN ('language','region','style')),
+    value    TEXT    NOT NULL,          -- 'kn', 'IN-KA', 'folk'
+    evidence TEXT,
+    PRIMARY KEY (track_id, kind, value)
+);
+CREATE INDEX IF NOT EXISTS idx_track_tags_lookup ON track_tags(kind, value);
+
+-- ------------------------------------------------------ licences
+-- What the source says we may do with a track, and the credit its
+-- licence requires us to show. One row per track that has one.
+CREATE TABLE IF NOT EXISTS track_licenses (
+    track_id        INTEGER PRIMARY KEY REFERENCES tracks(id) ON DELETE CASCADE,
+    license         TEXT,                -- 'CC BY-SA 4.0', 'Public domain'
+    license_url     TEXT,
+    attribution_url TEXT    NOT NULL,    -- the file or item page at the source
+    credit          TEXT,                -- the line shown to listeners
+    downloadable    INTEGER NOT NULL DEFAULT 0
+);

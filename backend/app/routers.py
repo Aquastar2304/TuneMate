@@ -12,11 +12,15 @@ import hashlib
 import hmac
 import secrets
 import time
+from datetime import datetime, timedelta, timezone
+from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
 from fastapi import APIRouter, Depends, Header, Path, Query, Response, status
 from fastapi.responses import RedirectResponse
 
 from . import config, db, mailer, schemas, scheduler, twilio_verify
+from . import preferences as prefs_ref
+from . import regional
 from .pipeline import get_pipeline
 from .recommend import get_recommender, update_target_vector
 from .security import (
@@ -41,6 +45,11 @@ library_router = APIRouter(prefix="/library", tags=["library"])
 # The only routes that need no token: a share link is meant to be opened
 # by someone who does not have an account.
 shared_router = APIRouter(prefix="/shared", tags=["shared"])
+# TuneMate 2.0: the listener's own preferences and listening history, and
+# the public reference lists the onboarding screens are built from.
+me_router = APIRouter(prefix="/me", tags=["me"])
+reference_router = APIRouter(tags=["reference"])
+regional_router = APIRouter(prefix="/regional", tags=["regional"])
 
 
 # ------------------------------------------------------------ dependency
@@ -63,7 +72,8 @@ def _user_out(user: dict) -> schemas.UserOut:
                            created_at=user.get("created_at"),
                            phone=db.phone_for(user["id"]),
                            avatar=db.avatar_for(user["id"]),
-                           push_enabled=bool(user.get("push_subscription")))
+                           push_enabled=bool(user.get("push_subscription")),
+                           onboarding_completed=db.onboarding_completed(user["id"]))
 
 
 # ------------------------------------------------------------------ auth
@@ -602,9 +612,16 @@ def _column(row, name: str):
     return row[name] if name in row.keys() else None
 
 
-def _track_out(row, liked_ids: set[int] | None = None) -> schemas.TrackOut:
+def _track_out(row, liked_ids: set[int] | None = None,
+               tags: dict | None = None, licences: dict | None = None) -> schemas.TrackOut:
     audio = row["audio_url"]
+    mine = (tags or {}).get(row["id"], {})
+    lic = (licences or {}).get(row["id"], {})
     return schemas.TrackOut(
+        languages=mine.get("language", []), regions=mine.get("region", []),
+        styles=mine.get("style", []),
+        license=lic.get("license"), license_url=lic.get("license_url"),
+        attribution_url=lic.get("attribution_url"), credit=lic.get("credit"),
         id=row["id"], title=row["title"], artist=row["artist"],
         genre=row["genre"], duration_ms=row["duration_ms"],
         audio_url=audio, cover_url=row["cover_url"],
@@ -619,9 +636,14 @@ def _track_out(row, liked_ids: set[int] | None = None) -> schemas.TrackOut:
 
 
 def _tracks_out(rows, user_id: int) -> list[schemas.TrackOut]:
-    """Serialise a list, resolving every heart in one query."""
+    """Serialise a list, resolving every heart, tag and credit in one
+    query each. The credit travels with the track, so wherever a regional
+    song plays the app can show who made it and under which licence."""
+    rows = list(rows)
     liked = db.liked_track_ids(user_id)
-    return [_track_out(r, liked) for r in rows]
+    ids = [r["id"] for r in rows]
+    tags, licences = regional.tags_for(ids), regional.licences_for(ids)
+    return [_track_out(r, liked, tags, licences) for r in rows]
 
 
 def _user_playlist_out(row) -> schemas.UserPlaylistOut:
@@ -785,8 +807,7 @@ def list_liked(limit: int = Query(default=500, ge=1, le=1000),
                offset: int = Query(default=0, ge=0),
                user: dict = Depends(current_user)):
     rows = db.liked_tracks(user["id"], limit, offset)
-    # Every row here is liked by definition, so skip the extra query.
-    return [_track_out(r, {r["id"] for r in rows}) for r in rows]
+    return _tracks_out(rows, user["id"])
 
 
 @library_router.put("/likes/{track_id}", status_code=204)
@@ -936,13 +957,16 @@ def open_shared(token: str = Path(min_length=8, max_length=64)):
                        "This playlist is not shared, or the link was turned off",
                        404)
     tracks = db.user_playlist_tracks(row["id"])
+    ids = [t["id"] for t in tracks]
+    tags, licences = regional.tags_for(ids), regional.licences_for(ids)
     cover = row["cover_url"] or next(
         (t["cover_url"] for t in tracks if t["cover_url"]), None)
     return schemas.SharedPlaylistOut(
         name=row["name"], description=row["description"], cover_url=cover,
         owner_name=row["owner_name"], track_count=len(tracks),
         # No listener here, so no hearts: liked stays false for everyone.
-        tracks=[_track_out(t) for t in tracks])
+        # Credits still travel: a public page must attribute too.
+        tracks=[_track_out(t, None, tags, licences) for t in tracks])
 
 
 # ---------------------------------------------------- recently played
@@ -956,10 +980,15 @@ def list_recent(limit: int = Query(default=20, ge=1, le=50),
 @library_router.post("/recent/{track_id}", status_code=204)
 def log_recent(track_id: int,
                user: dict = Depends(current_user)) -> Response:
-    """Called by the player when a track actually starts."""
+    """Called by the player when a track actually starts.
+
+    Not recorded when the listener has personalisation off (or is in the
+    under-18 group): the recently-played list is listening history too.
+    """
     if db.track_by_id(track_id) is None:
         raise ApiError("TRACK_NOT_FOUND", "No track with that id", 404)
-    db.log_play(user["id"], track_id)
+    if prefs_ref.personalisation_effective(db.preferences_for(user["id"])):
+        db.log_play(user["id"], track_id)
     return Response(status_code=204)
 
 
@@ -1027,3 +1056,234 @@ def internal_tick(x_tick_secret: str = Header(default="")) -> dict:
         "failed": sum(1 for r in results if r.status == "failed"),
         "reasons": sorted({r.reason for r in results if r.reason}),
     }
+
+
+# ==================================================================
+# TuneMate 2.0, phase 1: preferences and listening history
+# ==================================================================
+@reference_router.get("/reference")
+def reference_lists() -> dict:
+    """The answer lists for onboarding: age groups, states, languages...
+
+    Public and static, so the client can cache it; the server validates
+    every answer against these same lists.
+    """
+    return prefs_ref.reference()
+
+
+def _preferences_out(user_id: int) -> schemas.PreferencesOut:
+    prefs = db.preferences_for(user_id)
+    listening = schemas.ListeningTotals(**db.listening_summary(user_id))
+    if prefs is None:
+        return schemas.PreferencesOut(listening=listening)
+    return schemas.PreferencesOut(
+        age_group=prefs["age_group"], country=prefs["country"],
+        region_code=prefs["region_code"], city=prefs["city"],
+        languages=prefs["languages"], genres=prefs["genres"],
+        artists=prefs["artists"], regional_styles=prefs["regional_styles"],
+        listening_times=prefs["listening_times"],
+        listening_contexts=prefs["listening_contexts"],
+        personalisation_on=bool(prefs["personalisation_on"]),
+        personalisation_effective=prefs_ref.personalisation_effective(prefs),
+        personalisation_locked=prefs_ref.locked_reason(prefs),
+        onboarding_step=prefs["onboarding_step"] or 0,
+        onboarding_completed=bool(prefs["onboarding_completed_at"]),
+        listening=listening,
+    )
+
+
+@me_router.get("/preferences", response_model=schemas.PreferencesOut)
+def get_preferences(user: dict = Depends(current_user)) -> schemas.PreferencesOut:
+    """Your own answers. Never anyone else's: the id comes from the token."""
+    return _preferences_out(user["id"])
+
+
+@me_router.patch("/preferences", response_model=schemas.PreferencesOut)
+def update_preferences(payload: schemas.PreferencesUpdate,
+                       user: dict = Depends(current_user)) -> schemas.PreferencesOut:
+    """Save some answers: one onboarding step at a time, or a profile edit.
+
+    Only the fields sent are changed. A state must belong to the country
+    (sent now, or saved before); choosing a state with no country sets it.
+    """
+    sent = payload.model_fields_set - {"complete"}
+    fields = {name: getattr(payload, name) for name in sent}
+
+    region = fields.get("region_code")
+    if region:
+        country = fields.get("country") or (db.preferences_for(user["id"]) or {}).get("country")
+        owner = prefs_ref.region_country(region)
+        if country and country != owner:
+            raise ApiError("REGION_COUNTRY_MISMATCH",
+                           "That state is not in the chosen country", 422)
+        fields.setdefault("country", owner)
+    if "country" in fields and fields["country"] is None:
+        fields["region_code"] = None            # no country, no state
+
+    # The listener may ask for personalisation on, but the under-18 group
+    # stays off regardless (personalisation_effective enforces it).
+    if "personalisation_on" in fields and fields["personalisation_on"] is None:
+        fields.pop("personalisation_on")
+
+    db.save_preferences(user["id"], fields, complete=payload.complete)
+    return _preferences_out(user["id"])
+
+
+def _local_hour(moment: datetime, timezone_name: str | None) -> int:
+    try:
+        zone = ZoneInfo(timezone_name or "UTC")
+    except (ZoneInfoNotFoundError, ValueError):
+        zone = ZoneInfo("UTC")
+    return moment.astimezone(zone).hour
+
+
+# A play claimed to start in the future, or longer ago than this, is not
+# stored: the clock on the device is wrong or the event is stale.
+EVENT_MAX_AGE_DAYS = 30
+EVENT_FUTURE_SLACK_SECONDS = 300
+
+
+@me_router.post("/listening-events", response_model=schemas.ListeningEventsOut)
+def record_listening(payload: schemas.ListeningEventsIn,
+                     user: dict = Depends(current_user)) -> schemas.ListeningEventsOut:
+    """Store finished plays sent by the player, in batches of up to 100.
+
+    Nothing is stored when personalisation is off or the listener is in the
+    under-18 group; the reply says so, and the client stops sending.
+    Plays of unknown tracks, or with impossible times, are dropped. The
+    seconds heard are capped at the track's length (plus slack for a slow
+    start), so a stuck client cannot inflate listening time.
+    """
+    received = len(payload.events)
+    if not prefs_ref.personalisation_effective(db.preferences_for(user["id"])):
+        return schemas.ListeningEventsOut(received=received, stored=0,
+                                          reason="personalisation_off")
+
+    wanted = sorted({e.track_id for e in payload.events})
+    lengths = {r["id"]: r["duration_ms"] for r in db.tracks_by_ids(wanted)}
+    known = set(lengths)
+    now = datetime.now(timezone.utc)
+    oldest = now - timedelta(days=EVENT_MAX_AGE_DAYS)
+    newest = now + timedelta(seconds=EVENT_FUTURE_SLACK_SECONDS)
+
+    rows = []
+    for event in payload.events:
+        started = event.started_at.astimezone(timezone.utc)
+        if event.track_id not in known or not (oldest <= started <= newest):
+            continue
+        seconds = event.seconds
+        length_ms = lengths.get(event.track_id)
+        if length_ms:
+            seconds = min(seconds, length_ms // 1000 + 30)
+        rows.append({
+            "track_id": event.track_id, "client_id": event.client_id,
+            "started_at": started.strftime("%Y-%m-%d %H:%M:%S"),
+            "seconds": seconds, "outcome": event.outcome,
+            "context": event.context, "offline": event.offline,
+            "local_hour": _local_hour(started, user.get("timezone")),
+        })
+    stored = db.insert_listening_events(user["id"], rows)
+    return schemas.ListeningEventsOut(received=received, stored=stored)
+
+
+@me_router.delete("/listening-history", response_model=schemas.HistoryCleared)
+def clear_listening_history(user: dict = Depends(current_user)) -> schemas.HistoryCleared:
+    """Delete your plays, your recently-played list and per-track feedback.
+
+    Likes, playlists, hobbies and preferences are kept.
+    """
+    return schemas.HistoryCleared(**db.clear_listening_history(user["id"]))
+
+
+# ==================================================================
+# TuneMate 2.0: regional music
+# ==================================================================
+# Only reviewed, openly licensed recordings carry tags (app/regional.py),
+# so everything here is real and playable; counts are never padded.
+def _check_country(country: str) -> str:
+    if country not in prefs_ref.REGIONS:
+        raise ApiError("UNKNOWN_COUNTRY", "Regional music is available for India (IN)", 404)
+    return country
+
+
+def _check_filters(country: str, region: str | None, language: str | None,
+                   style: str | None) -> None:
+    if region and prefs_ref.region_country(region) != country:
+        raise ApiError("UNKNOWN_REGION", "No such state or region", 422)
+    if language and language not in prefs_ref.LANGUAGE_CODES:
+        raise ApiError("UNKNOWN_LANGUAGE", "No such language", 422)
+    if style and style not in prefs_ref.STYLE_KEYS:
+        raise ApiError("UNKNOWN_STYLE", "No such style", 422)
+
+
+def _region_counts(country: str, counts: dict[str, int],
+                   only: list[dict] | None = None) -> list[schemas.RegionCount]:
+    rows = only if only is not None else prefs_ref.REGIONS[country]
+    return [schemas.RegionCount(code=r["code"], label=r["label"], type=r["type"],
+                                tracks=counts.get(r["code"], 0)) for r in rows]
+
+
+@regional_router.get("/{country}/overview", response_model=schemas.RegionalOverview)
+def regional_overview(country: str = Path(min_length=2, max_length=2),
+                      region: str | None = Query(default=None, max_length=8),
+                      user: dict = Depends(current_user)):
+    """Every state with its real song count (0 included), and the languages
+    and styles that have music: across the country, or within one state when
+    `region` is given, so a state page offers only filters that find songs."""
+    _check_country(country)
+    _check_filters(country, region, None, None)
+    regions = regional.tag_counts("region")
+    languages = regional.tag_counts("language", region)
+    styles = regional.tag_counts("style", region)
+    return schemas.RegionalOverview(
+        country=country, total=regional.count_tracks(),
+        regions=_region_counts(country, regions),
+        languages=sorted((schemas.TagCount(key=k, label=regional.language_label(k) or k,
+                                           tracks=n) for k, n in languages.items()),
+                         key=lambda t: -t.tracks),
+        styles=sorted((schemas.TagCount(key=k, label=regional.style_label(k) or k, tracks=n)
+                       for k, n in styles.items()), key=lambda t: -t.tracks),
+    )
+
+
+@regional_router.get("/{country}/tracks", response_model=schemas.TrackPage)
+def regional_tracks(country: str = Path(min_length=2, max_length=2),
+                    region: str | None = Query(default=None, max_length=8),
+                    language: str | None = Query(default=None, max_length=4),
+                    style: str | None = Query(default=None, max_length=20),
+                    q: str | None = Query(default=None, max_length=80),
+                    limit: int = Query(default=40, ge=1, le=100),
+                    offset: int = Query(default=0, ge=0),
+                    user: dict = Depends(current_user)):
+    """Regional songs, filtered by state, language and style, a page at a time."""
+    _check_country(country)
+    _check_filters(country, region, language, style)
+    q = (q or "").strip() or None
+    rows = regional.find_tracks(region, language, style, q, limit, offset)
+    return schemas.TrackPage(tracks=_tracks_out(rows, user["id"]),
+                             total=regional.count_tracks(region, language, style, q),
+                             limit=limit, offset=offset)
+
+
+@regional_router.get("/{country}/search", response_model=schemas.RegionalSearch)
+def regional_search(country: str = Path(min_length=2, max_length=2),
+                    q: str = Query(min_length=1, max_length=80),
+                    user: dict = Depends(current_user)):
+    """States whose name matches, and regional songs or artists that match."""
+    _check_country(country)
+    counts = regional.tag_counts("region")
+    places = regional.matching_regions(q, country)
+    rows = regional.find_tracks(search=q, limit=30)
+    return schemas.RegionalSearch(regions=_region_counts(country, counts, places),
+                                  tracks=_tracks_out(rows, user["id"]))
+
+
+@regional_router.get("/for-you", response_model=list[schemas.RegionalSection])
+def regional_for_you(user: dict = Depends(current_user)):
+    """Regional music picked from what you told us: your state, your
+    languages, your favourite styles. Empty when there is nothing real."""
+    prefs = db.preferences_for(user["id"])
+    sections = regional.sections_for(prefs)
+    return [schemas.RegionalSection(key=s["key"], title=s["title"], reason=s["reason"],
+                                    tracks=_tracks_out(s["rows"], user["id"]))
+            for s in sections]

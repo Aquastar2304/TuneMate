@@ -6,6 +6,7 @@ import {
 import { api } from "../api.js";
 import ImageCrop from "../components/ImageCrop.jsx";
 import { usePlayer } from "../player/PlayerProvider.jsx";
+import ProfilePreferences from "./ProfilePreferences.jsx";
 
 /* The listener as a person: an avatar menu in the top bar, and a profile
  * page with their details, their numbers, and their settings. */
@@ -94,7 +95,7 @@ function since(value) {
 
 export default function Profile({ user, onUserChange, onGo, onSignOut, hobbies,
                                   myPlaylists, pushState, onEnableNotifications,
-                                  onDisableNotifications, toast }) {
+                                  onDisableNotifications, toast, listening }) {
   const { likedCount } = usePlayer();
   const [editing, setEditing] = useState(false);
   const [name, setName] = useState(user?.display_name || "");
@@ -203,6 +204,9 @@ export default function Profile({ user, onUserChange, onGo, onSignOut, hobbies,
           </button>
         ))}
       </div>
+
+      <ProfilePreferences user={user} onUserChange={onUserChange} toast={toast}
+                          listening={listening} />
 
       <h2 style={{ margin: "30px 0 12px" }}>Settings</h2>
       <div className="settings">
