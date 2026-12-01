@@ -1,4 +1,6 @@
-import { useState } from "react";
+import { orderForDisplay, windowIndex } from "../displayOrder.js";
+import { isRealArt } from "../art.js";
+import { useMemo, useState } from "react";
 import TrackList from "../components/TrackList.jsx";
 import { ArrowLeft, Sparkles, Trash2 } from "lucide-react";
 import { Confirm, Empty, PlayBar } from "../components/Bits.jsx";
@@ -16,8 +18,12 @@ export default function HobbyPlaylist({ playlist, hobby, onBack, onRefresh,
     kind: "hobby", id: playlist.id, name: playlist.name,
     hobbyId: playlist.hobby_id,
   };
-  const heroCover = playlist.cover_url
-    || (playlist.tracks || []).find((t) => t.cover_url)?.cover_url;
+  // A hobby playlist is made by TuneMate, not arranged by the listener, so
+  // it is shown in a new order every 4.5 hours (displayOrder.js).
+  const tracks = useMemo(() => orderForDisplay(playlist.tracks || [], `hobby:${playlist.id}`),
+                         [playlist.tracks, playlist.id, windowIndex()]);   // eslint-disable-line react-hooks/exhaustive-deps
+  const heroCover = tracks.find((t) => isRealArt(t.cover_url))?.cover_url
+    || playlist.cover_url || tracks.find((t) => t.cover_url)?.cover_url;
 
   return (
     <>
@@ -60,7 +66,7 @@ export default function HobbyPlaylist({ playlist, hobby, onBack, onRefresh,
         </div>
       )}
 
-      <PlayBar tracks={playlist.tracks} context={context}>
+      <PlayBar tracks={tracks} context={context}>
         <button className="btn ghost small" onClick={onRefresh} disabled={busy}>
           {busy ? "Refreshing…" : "Refresh picks"}
         </button>
@@ -71,13 +77,13 @@ export default function HobbyPlaylist({ playlist, hobby, onBack, onRefresh,
         )}
       </PlayBar>
 
-      {playlist.tracks.length === 0 ? (
+      {tracks.length === 0 ? (
         <Empty title="This playlist came back empty">
           Try refreshing it.
         </Empty>
       ) : (
         <TrackList
-          tracks={playlist.tracks}
+          tracks={tracks}
           context={context}
           onAddTo={onAddTo}
         />

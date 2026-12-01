@@ -5,6 +5,8 @@ import { Loading, Section } from "../components/Bits.jsx";
 import HScroll from "../components/HScroll.jsx";
 import { usePlayer } from "../player/PlayerProvider.jsx";
 import { useReference } from "../regionalArt.js";
+import { orderForDisplay } from "../displayOrder.js";
+import { messageFor } from "../messages.js";
 
 /* Browse Categories.
  *
@@ -80,7 +82,9 @@ function RegionalByLanguage({ onSeeAll }) {
     let live = true;
     setSongs(null);
     api.regionalTracks({ language: picked, limit: 20 })
-      .then((page) => { if (live) setSongs(page.tracks.filter((t) => t.playable)); })
+      .then((page) => {
+        if (live) setSongs(orderForDisplay(page.tracks.filter((t) => t.playable), `browse:${picked}`));
+      })
       .catch(() => { if (live) setSongs([]); });
     return () => { live = false; };
   }, [picked]);
@@ -147,7 +151,7 @@ export default function Browse({ onOpenGenre, onOpenMood, onRegionalLanguage = (
         <h1>Categories</h1>
       </div>
 
-      <Section title="Regional" subtitle="Indian music, by language">
+      <Section title="Regional" subtitle={messageFor("browseRegional")}>
         <RegionalByLanguage onSeeAll={onRegionalLanguage} />
       </Section>
 

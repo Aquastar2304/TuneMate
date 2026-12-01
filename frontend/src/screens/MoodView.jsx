@@ -1,3 +1,4 @@
+import { orderForDisplay } from "../displayOrder.js";
 import { useEffect, useState } from "react";
 import { ArrowLeft, Music } from "lucide-react";
 import { api } from "../api.js";
@@ -19,7 +20,7 @@ export default function MoodView({ mood, label, onBack, onAddTo }) {
     setTracks(null);
     setProblem(null);
     api.moodTracks(mood, 50)
-      .then(setTracks)
+      .then((list) => setTracks(orderForDisplay(list, `mood:${mood}`)))
       .catch((error) => { setTracks([]); setProblem(error.message); });
   }, [mood]);
 

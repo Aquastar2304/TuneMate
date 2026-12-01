@@ -121,8 +121,12 @@ def _make(kind: str, spec: dict, cat, p, prev: list[int]) -> tuple[list[int], di
     fresh = cand.copy()
     for i in prev_pos:
         fresh[i] = False                       # yesterday's other songs rest a day
+    # Mood playlists keep a share of international songs (with album art);
+    # the regional and language ones are about Indian music and don't.
+    general = not (spec.get("regional") or spec.get("languages") or spec.get("new") or spec.get("missed"))
     picked = P.select(cat, s.total, fresh, k=SIZE - len(keep),
-                      seed=f"{p.user_id}:{p.today.isoformat()}:{kind}")
+                      seed=f"{p.user_id}:{p.today.isoformat()}:{kind}",
+                      quotas=[(~cat.tagged, P.INTERNATIONAL_SHARE)] if general else None)
     chosen = sorted(keep + picked, key=lambda i: -s.total[i])
     if len(chosen) < MIN_TRACKS:
         return [], {}

@@ -49,11 +49,10 @@ describe("mix covers", () => {
     expect(mixCovers(mix)).toEqual(["https://img/2.jpg"]);
   });
 
-  it("start from a different song for different mixes", () => {
-    const tracks = [1, 2, 3, 4, 5, 6, 7].map((i) => t(i, `https://img/${i}.jpg`));
-    const firsts = new Set(["daily_mix", "mood_today", "discovery_mix", "deep_focus", "late_night"]
-      .map((key) => mixCovers({ key, tracks })[0]));
-    expect(firsts.size).toBeGreaterThan(1);
+  it("follow the songs in the order shown", () => {
+    const tracks = [5, 3, 9, 1, 7].map((i) => t(i, `https://img/${i}.jpg`));
+    expect(mixCovers({ key: "daily_mix", tracks })).toEqual(
+      ["https://img/5.jpg", "https://img/3.jpg", "https://img/9.jpg", "https://img/1.jpg"]);
   });
 
   it("fall back to drawn artwork only when no song has real artwork", () => {

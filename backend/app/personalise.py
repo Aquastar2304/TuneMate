@@ -64,6 +64,7 @@ DEFAULT_WEIGHTS = {
 EXPLAINABLE = ("lang", "region", "genre", "mood", "activity", "artist", "engage", "novelty")
 
 COLLECTION_SIZE = 20
+INTERNATIONAL_SHARE = 0.3   # general mixes: at least this share of untagged, international songs
 MIN_TRACKS = 5
 DISCOVERY_QUOTA = 0.3
 MMR_LAMBDA = 0.78
@@ -559,9 +560,10 @@ def reason_text(reason: dict | None) -> str:
 def select(cat: Catalogue, total: np.ndarray, candidates: np.ndarray, k: int = COLLECTION_SIZE,
            per_artist: int = PER_ARTIST, outside: np.ndarray | None = None,
            quota: float = 0.0, seed: str = "", jitter: float = 0.04,
-           lam: float = MMR_LAMBDA) -> list[int]:
-    """MMR over the best POOL candidates, with an artist cap and an optional
-    quota of picks from `outside`. Returns catalogue positions."""
+           lam: float = MMR_LAMBDA, quotas: list | None = None) -> list[int]:
+    """MMR over the best POOL candidates, with an artist cap and quotas:
+    `outside` with `quota`, plus any (mask, share) pairs in `quotas` (e.g.
+    a share of international songs with album art). Returns positions."""
     idx = np.flatnonzero(candidates)
     if idx.size == 0:
         return []
@@ -575,16 +577,25 @@ def select(cat: Catalogue, total: np.ndarray, candidates: np.ndarray, k: int = C
     max_sim = np.zeros(len(pool), dtype=np.float32)
     taken = np.zeros(len(pool), dtype=bool)
     per: Counter = Counter()
-    out_mask = outside[pool] if outside is not None else np.zeros(len(pool), dtype=bool)
-    need_out = math.ceil(quota * k) if outside is not None and quota > 0 else 0
+    rules = []                                   # [mask over pool, needed, have]
+    if outside is not None and quota > 0:
+        rules.append([outside[pool], math.ceil(quota * k), 0])
+    for mask_all, share in quotas or ():
+        rules.append([mask_all[pool], math.ceil(share * min(k, len(pool))), 0])
+    # A quota can't ask for more than the pool holds.
+    for r in rules:
+        r[1] = min(r[1], int(r[0].sum()))
     picked: list[int] = []
-    out_count = 0
     keys = [cat.artist_key[j] for j in pool]
     while len(picked) < k:
         allowed = ~taken & np.array([per[a] < per_artist for a in keys], dtype=bool)
-        short = need_out - out_count
-        if short > 0 and (k - len(picked)) <= short and (allowed & out_mask).any():
-            allowed &= out_mask
+        short = [r for r in rules if r[1] - r[2] > 0]
+        if short and (k - len(picked)) <= sum(r[1] - r[2] for r in short):
+            needed = np.zeros(len(pool), dtype=bool)
+            for r in short:
+                needed |= r[0]
+            if (allowed & needed).any():
+                allowed &= needed
         if not allowed.any():
             break
         mmr = lam * rel - (1 - lam) * max_sim
@@ -593,8 +604,9 @@ def select(cat: Catalogue, total: np.ndarray, candidates: np.ndarray, k: int = C
         taken[j] = True
         per[keys[j]] += 1
         picked.append(int(pool[j]))
-        if out_mask[j]:
-            out_count += 1
+        for r in rules:
+            if r[0][j]:
+                r[2] += 1
         sim = 1.0 - np.linalg.norm(vecs - vecs[j], axis=1) / MAX_DIST
         max_sim = np.maximum(max_sim, sim)
     return spread(cat, picked)
@@ -707,7 +719,8 @@ def build_collections(user_id: int, now: dt.datetime | None = None,
         s = scored("daily_mix")
         cand = usable & (s.terms["recent"] < 1.0)
         picked = select(cat, s.total, cand, outside=outside if (p.region or langs) else None,
-                        quota=DISCOVERY_QUOTA, seed=seed("daily_mix"))
+                        quota=DISCOVERY_QUOTA, seed=seed("daily_mix"),
+                        quotas=[(~cat.tagged, INTERNATIONAL_SHARE)])
         if len(picked) >= MIN_TRACKS:
             out.append(finish(cat, p, s, "daily_mix", "Daily Mix", "Made from everything you like", picked))
 
@@ -748,7 +761,8 @@ def build_collections(user_id: int, now: dt.datetime | None = None,
         if target is not None:
             s = scored("mood_today", mood_target=target, mood_weight=2.0)
             cand = usable & (s.terms["recent"] < 1.0)
-            picked = select(cat, s.total, cand, seed=seed("mood_today"))
+            picked = select(cat, s.total, cand, seed=seed("mood_today"),
+                            quotas=[(~cat.tagged, INTERNATIONAL_SHARE)])
             if len(picked) >= MIN_TRACKS:
                 out.append(finish(cat, p, s, "mood_today", "Mood Today",
                                   f"For your {BAND_LABEL[band]}", picked, band=band, mood_reason=said))
@@ -817,7 +831,8 @@ def build_collections(user_id: int, now: dt.datetime | None = None,
         s = scored("hidden_gems")
         cand = unheard & mask(cat, lambda i: p.popularity.get(int(cat.ids[i]), 0) == 0
                               and cat.artist_key[i] not in played_artists)
-        picked = select(cat, s.total, cand, per_artist=1, seed=seed("hidden_gems"))
+        picked = select(cat, s.total, cand, per_artist=1, seed=seed("hidden_gems"),
+                        quotas=[(~cat.tagged, INTERNATIONAL_SHARE)])
         if len(picked) >= MIN_TRACKS:
             out.append(finish(cat, p, s, "hidden_gems", "Hidden Gems",
                               "A close match no one here has found yet", picked))

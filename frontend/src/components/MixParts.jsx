@@ -9,7 +9,7 @@ import { isRealArt, songArt } from "../art.js";
  *
  * A mix's cover is made from its own songs' real artwork: four as a
  * mosaic when there are four, else the first one full size, starting from
- * a different song for each mix so two mixes rarely look alike. Only when
+ * the first songs as shown, which differ from mix to mix. Only when
  * no song in the mix has real artwork is the drawn music art used.
  */
 
@@ -20,11 +20,11 @@ function hash(text) {
 }
 
 export function mixCovers(mix) {
+  // The songs as shown: the display order (displayOrder.js) already puts
+  // English songs with real album art first, different ones for each mix.
   const real = [...new Set(mix.tracks.map((t) => t.cover_url).filter(isRealArt))];
   if (!real.length) return [mix.tracks[0]?.cover_url || songArt(mix.tracks[0] || { id: hash(mix.key) })];
-  const start = hash(mix.key) % real.length;
-  const turned = real.slice(start).concat(real.slice(0, start));
-  return turned.length >= 4 ? turned.slice(0, 4) : turned.slice(0, 1);
+  return real.length >= 4 ? real.slice(0, 4) : real.slice(0, 1);
 }
 
 export function MixCover({ mix, className = "" }) {

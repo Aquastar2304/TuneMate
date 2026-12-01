@@ -101,7 +101,11 @@ describe("Regional overview", () => {
     await (await songs()).findByText("Janapada Song");
     fireEvent.click(screen.getByRole("button", { name: /Play all/ }));
     const [tracks, start, context] = playTracks.mock.calls[0];
-    expect(tracks.map((t) => t.id)).toEqual([1, 2, 3]);
+    // Plays exactly what is on screen, in the order shown (that order
+    // changes every 4.5 hours: displayOrder.js).
+    const shown = (await songs()).getAllByRole("listitem").map((li) => li.textContent);
+    expect(tracks.map((t) => t.title)).toEqual(shown);
+    expect(tracks.map((t) => t.id).sort()).toEqual([1, 2, 3]);
     expect(start).toBe(0);
     expect(context).toMatchObject({ kind: "regional", id: "IN" });
     expect(tracks[0].cover_url).toMatch(/^data:image\/svg\+xml/);   // generated, not blank

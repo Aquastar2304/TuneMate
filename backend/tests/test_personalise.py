@@ -317,3 +317,20 @@ def test_one_artist_never_plays_twice_in_a_row_when_avoidable(client):
         artists = [cat.artist_key[cat.pos[t]] for t in c["track_ids"]]
         repeats = sum(1 for a, b in zip(artists, artists[1:]) if a == b)
         assert repeats == 0, (c["key"], artists)
+
+
+def test_general_mixes_keep_international_songs_regional_ones_do_not_force_them(client):
+    _, uid = _account(client, {"age_group": "25_34", "languages": ["ml"], "region_code": "IN-KL",
+                               "country": "IN", "genres": ["folk"]})
+    _tag(_tracks(40, "Mal"), "language", "ml")
+    cat = P.catalogue()
+    result = P.recommendations(uid)
+    by_key = {c["key"]: c["track_ids"] for c in result["collections"]}
+    untagged = lambda ids: sum(1 for t in ids if not cat.tagged[cat.pos[t]])
+    assert untagged(by_key["daily_mix"]) >= P.COLLECTION_SIZE * P.INTERNATIONAL_SHARE
+    if "language_mix" in by_key:
+        assert untagged(by_key["language_mix"]) == 0              # a Malayalam mix stays Malayalam
+    day = daily.daily(uid)
+    focus = next((p for p in day["playlists"] if p["key"] == "deep_focus"), None)
+    if focus:
+        assert untagged(focus["track_ids"]) >= 1

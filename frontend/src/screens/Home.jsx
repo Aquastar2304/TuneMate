@@ -1,7 +1,9 @@
-import { useEffect, useState } from "react";
+import { useEffect, useMemo, useState } from "react";
 import { BarChart3, ChevronRight, Heart, MapPin, Music, Sparkles, X } from "lucide-react";
 import { MixCard } from "../components/MixParts.jsx";
-import { useMixes } from "../mixes.js";
+import { mixLeads, useMixes } from "../mixes.js";
+import { orderForDisplay, windowIndex } from "../displayOrder.js";
+import { greeting, messageFor } from "../messages.js";
 import "./insights.css";
 import { withCover } from "../regionalArt.js";
 import { api, formatGap, minutesUntil } from "../api.js";
@@ -15,12 +17,6 @@ import { ACTIVITIES } from "./Browse.jsx";
  * real in them: no empty shelves, no placeholder artwork.
  */
 
-function greeting() {
-  const hour = new Date().getHours();
-  if (hour < 12) return "Good morning";
-  if (hour < 18) return "Good afternoon";
-  return "Good evening";
-}
 
 export default function Home({ user, hobbies, hobbyPlaylists, myPlaylists,
                                onOpenHobbyPlaylist, onOpenPlaylist, onLiked,
@@ -71,6 +67,18 @@ export default function Home({ user, hobbies, hobbyPlaylists, myPlaylists,
 
   // Ticks on its own, so "in 4 min" counts down without leaving the page.
   const now = useNow();
+
+  // Discovery rows are shown in a new order every 4.5 hours (displayOrder.js).
+  const slot = windowIndex(now.getTime());
+  const shown = useMemo(() => {
+    const used = new Set(mixLeads);
+    return {
+      regional: regional.map((section) => ({
+        ...section, tracks: orderForDisplay(section.tracks, `home:${section.key}`, { usedLeads: used }),
+      })),
+      fresh: fresh ? orderForDisplay(fresh, "home:fresh", { usedLeads: used }) : fresh,
+    };
+  }, [regional, fresh, slot, mixes.reco]);   // eslint-disable-line react-hooks/exhaustive-deps
   const nextHobby = hobbies
     .map((hobby) => ({ hobby, minutes: minutesUntil(hobby, now) }))
     .filter((entry) => entry.minutes !== null)
@@ -94,7 +102,7 @@ export default function Home({ user, hobbies, hobbyPlaylists, myPlaylists,
   return (
     <>
       <div className="page-head">
-        <h1>{greeting() + name}</h1>
+        <h1>{greeting(now) + name}</h1>
       </div>
 
       {pushState === "default" && !hideReminders && (
@@ -143,7 +151,7 @@ export default function Home({ user, hobbies, hobbyPlaylists, myPlaylists,
 
       {collections.length > 0 && (
         <Section title="Made just for you"
-                 subtitle={mixes.reco.personalised ? "new every day" : "personalisation is off"}>
+                 subtitle={mixes.reco.personalised ? messageFor("madeForYou", now) : "personalisation is off"}>
           <div className="mix-row">
             {collections.map((mix) => (
               <MixCard key={mix.key} mix={mix} onOpen={() => onMix(`reco:${mix.key}`)} />
@@ -180,7 +188,7 @@ export default function Home({ user, hobbies, hobbyPlaylists, myPlaylists,
       )}
 
       {dailyLists.length > 0 && (
-        <Section title="Daily mixes" subtitle="made for today">
+        <Section title="Daily mixes" subtitle={messageFor("daily", now)}>
           <div className="mix-row">
             {dailyLists.map((mix) => (
               <MixCard key={mix.key} mix={mix} onOpen={() => onMix(`daily:${mix.key}`)} />
@@ -205,7 +213,7 @@ export default function Home({ user, hobbies, hobbyPlaylists, myPlaylists,
       {hobbies.length > 0 && (
         <Section
           title="Based on your hobbies"
-          subtitle="from your routine"
+          subtitle={messageFor("hobbies", now)}
           onMore={onAddMore}
           moreLabel="Add hobbies"
         >
@@ -247,7 +255,7 @@ export default function Home({ user, hobbies, hobbyPlaylists, myPlaylists,
         </Section>
       )}
 
-      {regional.map((section) => (
+      {shown.regional.map((section) => (
         <Section key={section.key} title={section.title} subtitle={section.reason}
                  onMore={() => {
                    const [kind, value] = section.key.split(":");
@@ -269,28 +277,28 @@ export default function Home({ user, hobbies, hobbyPlaylists, myPlaylists,
           <span className="rg-explore-icon"><MapPin size={26} /></span>
           <span style={{ flex: 1, minWidth: 0 }}>
             <strong>Explore India</strong>
-            <small>Folk, classical and devotional music from every state</small>
+            <small>{messageFor("regional", now)}</small>
           </span>
           <ChevronRight size={20} aria-hidden="true" />
         </button>
       </section>
 
-      {fresh && fresh.length > 0 && (
-        <Section title="Fresh in the catalogue" onMore={onExplore}>
+      {shown.fresh && shown.fresh.length > 0 && (
+        <Section title="Fresh in the catalogue" subtitle={messageFor("fresh", now)} onMore={onExplore}>
           <div className="grid">
-            {fresh.slice(0, 6).map((track) => (
+            {shown.fresh.slice(0, 6).map((track) => (
               <Card
                 key={track.id}
                 title={track.title}
                 subtitle={track.artist}
                 cover={track.cover_url}
                 onOpen={() => playTracks(
-                  fresh,
-                  fresh.findIndex((t) => t.id === track.id),
+                  shown.fresh,
+                  shown.fresh.findIndex((t) => t.id === track.id),
                   { kind: "catalogue", name: "Fresh in the catalogue" })}
                 onPlay={() => playTracks(
-                  fresh,
-                  fresh.findIndex((t) => t.id === track.id),
+                  shown.fresh,
+                  shown.fresh.findIndex((t) => t.id === track.id),
                   { kind: "catalogue", name: "Fresh in the catalogue" })}
                 playLabel={"Play " + track.title}
               />

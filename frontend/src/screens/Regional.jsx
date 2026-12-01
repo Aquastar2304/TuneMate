@@ -7,6 +7,8 @@ import { DownloadAllButton } from "../components/DownloadButton.jsx";
 import { usePlayer } from "../player/PlayerProvider.jsx";
 import { labelsFor, useReference, withCover } from "../regionalArt.js";
 import HScroll from "../components/HScroll.jsx";
+import { orderForDisplay } from "../displayOrder.js";
+import { messageFor } from "../messages.js";
 import "./regional.css";
 
 /* TuneMate Regional (2.0, phases 2-3).
@@ -76,7 +78,10 @@ function useRegionalTracks({ region, language, style, q }) {
     try {
       const page = await api.regionalTracks({ region, language, style, q, limit: PAGE, offset });
       if (mine !== request.current) return;
-      const tracks = page.tracks.map(withCover);
+      // Browsing: a new order every 4.5 hours. Searching: kept as found.
+      const tracks = q ? page.tracks.map(withCover)
+        : orderForDisplay(page.tracks.map(withCover),
+                          `regional:${region || "IN"}:${language || ""}:${style || ""}:${offset}`);
       setState((s) => ({
         tracks: offset ? [...(s.tracks || []), ...tracks] : tracks,
         total: page.total, loading: false, error: null,
@@ -182,7 +187,7 @@ export default function Regional({ regionCode = null, initialLanguage = null, on
         <header className="rg-hero">
           <p className="eyebrow">Regional</p>
           <h1>Sounds of India</h1>
-          <p className="hero-sub">Discover the music, culture and sounds of India.</p>
+          <p className="hero-sub">{messageFor("regionalPage")}</p>
         </header>
       )}
 
