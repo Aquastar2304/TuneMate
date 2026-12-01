@@ -1,22 +1,24 @@
 import { useEffect, useMemo, useRef, useState } from "react";
-import { ChevronLeft, ExternalLink, MapPin, Play, Search, Shuffle, X } from "lucide-react";
+import { ChevronLeft, MapPin, Play, Search, Shuffle, X } from "lucide-react";
 import { api } from "../api.js";
 import { Empty, Loading } from "../components/Bits.jsx";
 import TrackList from "../components/TrackList.jsx";
 import { DownloadAllButton } from "../components/DownloadButton.jsx";
 import { usePlayer } from "../player/PlayerProvider.jsx";
-import { labelsFor, sourceName, useReference, withCover } from "../regionalArt.js";
+import { labelsFor, useReference, withCover } from "../regionalArt.js";
+import HScroll from "../components/HScroll.jsx";
 import "./regional.css";
 
 /* TuneMate Regional (2.0, phases 2-3).
  *
- *   #/regional            India: search, language and style filters, every
- *                         state with its real song count, the songs
- *   #/regional/IN-KA      one state: its songs, filters, credits
+ *   #/regional            India: search, then rows of languages, styles
+ *                         and states that scroll sideways, then the songs
+ *   #/regional/IN-KA      one state: its songs and filters
  *
  * Only reviewed, openly licensed recordings are here (Wikimedia Commons,
- * Internet Archive). Counts are real: a state with no music yet says so
- * instead of being padded with something that does not belong to it.
+ * Internet Archive). Only languages, styles and states that have songs are
+ * shown; the rest are left out rather than shown empty. The credit each
+ * licence asks for stays with the song (Now Playing panel).
  */
 
 const PAGE = 40;
@@ -35,7 +37,7 @@ function FilterChips({ label, items, value, onChange }) {
   return (
     <div className="rg-filter">
       <span className="rg-filter-label">{label}</span>
-      <div className="chips rg-chips no-swipe" role="group" aria-label={label}>
+      <HScroll label={label} className="rg-chips">
         {items.map((item) => {
           const on = value === item.key;
           return (
@@ -46,50 +48,21 @@ function FilterChips({ label, items, value, onChange }) {
               {item.native && item.native !== item.label && (
                 <span className="rg-native">{item.native}</span>
               )}
-              <span className="rg-count">{item.tracks}</span>
             </button>
           );
         })}
-      </div>
+      </HScroll>
     </div>
   );
 }
 
 function StateTile({ region, onOpen }) {
-  const has = region.tracks > 0;
   return (
-    <button type="button" className={`rg-state ${has ? "has" : "none"}`}
-            onClick={() => onOpen(region.code)}
-            aria-label={`${region.label}, ${has ? `${region.tracks} songs` : "no songs yet"}`}>
+    <button type="button" className="rg-state has" onClick={() => onOpen(region.code)}>
+      <MapPin size={16} aria-hidden="true" />
       <span className="rg-state-name">{region.label}</span>
-      <span className="rg-state-count">
-        {has ? `${region.tracks} ${region.tracks === 1 ? "song" : "songs"}` : "No songs yet"}
-      </span>
       {region.type === "union_territory" && <span className="rg-ut">UT</span>}
     </button>
-  );
-}
-
-function Credits({ tracks }) {
-  const credited = tracks.filter((t) => t.credit || t.attribution_url);
-  if (!credited.length) return null;
-  return (
-    <details className="rg-credits">
-      <summary>Credits and licences ({credited.length})</summary>
-      <ul>
-        {credited.map((t) => (
-          <li key={t.id}>
-            <strong>{t.title}</strong>
-            <span>{t.credit || `${t.artist}, via ${sourceName(t)}`}</span>
-            {t.attribution_url && (
-              <a href={t.attribution_url} target="_blank" rel="noopener noreferrer">
-                Source <ExternalLink size={12} aria-hidden="true" />
-              </a>
-            )}
-          </li>
-        ))}
-      </ul>
-    </details>
   );
 }
 
@@ -116,12 +89,12 @@ function useRegionalTracks({ region, language, style, q }) {
   return { ...state, more: () => load(state.tracks?.length || 0) };
 }
 
-export default function Regional({ regionCode = null, onGo, onAddTo }) {
+export default function Regional({ regionCode = null, initialLanguage = null, onGo, onAddTo }) {
   const ref = useReference();
   const labels = useMemo(() => labelsFor(ref), [ref]);
   const [overview, setOverview] = useState(null);
   const [problem, setProblem] = useState(null);
-  const [language, setLanguage] = useState(null);
+  const [language, setLanguage] = useState(initialLanguage);
   const [style, setStyle] = useState(null);
   const [term, setTerm] = useState("");
   const q = useDebounced(term.trim());
@@ -142,7 +115,11 @@ export default function Regional({ regionCode = null, onGo, onAddTo }) {
     return () => { live = false; };
   }, [regionCode]);
   // A new state starts with no filters.
-  useEffect(() => { setLanguage(null); setStyle(null); setTerm(""); }, [regionCode]);
+  const first = useRef(true);
+  useEffect(() => {
+    if (first.current) { first.current = false; return; }   // keep a language passed in
+    setLanguage(null); setStyle(null); setTerm("");
+  }, [regionCode]);
 
   const region = regionCode
     ? overview?.regions.find((r) => r.code === regionCode) || null : null;
@@ -152,7 +129,7 @@ export default function Regional({ regionCode = null, onGo, onAddTo }) {
   const matchedStates = useMemo(() => {
     if (regionCode || !q || !overview) return [];
     const needle = q.toLowerCase();
-    return overview.regions.filter((r) => r.label.toLowerCase().includes(needle));
+    return overview.regions.filter((r) => r.tracks > 0 && r.label.toLowerCase().includes(needle));
   }, [overview, q, regionCode]);
 
   const chipSource = (regionCode && facets) || overview;
@@ -163,10 +140,10 @@ export default function Regional({ regionCode = null, onGo, onAddTo }) {
 
   const states = useMemo(() => {
     if (!overview) return [];
-    return [...overview.regions].sort((a, b) => (b.tracks - a.tracks)
-      || a.label.localeCompare(b.label));
+    // Only states with songs, most music first.
+    return overview.regions.filter((r) => r.tracks > 0)
+      .sort((a, b) => (b.tracks - a.tracks) || a.label.localeCompare(b.label));
   }, [overview]);
-  const withMusic = states.filter((s) => s.tracks > 0).length;
 
   const context = {
     kind: "regional", id: regionCode || "IN",
@@ -183,6 +160,11 @@ export default function Regional({ regionCode = null, onGo, onAddTo }) {
     return <div className="notice warn">{problem}</div>;
   }
   if (!overview) return <Loading label="Loading regional music" />;
+  // A state with no songs is never linked; a stale link goes back to India.
+  if (regionCode && !region?.tracks) {
+    setTimeout(() => onGo("regional"), 0);
+    return <Loading label="Loading regional music" />;
+  }
 
   const filtersOn = Boolean(language || style || q);
 
@@ -195,22 +177,12 @@ export default function Regional({ regionCode = null, onGo, onAddTo }) {
           </button>
           <p className="eyebrow">{region?.type === "union_territory" ? "Union territory" : "State"}</p>
           <h1><MapPin size={26} aria-hidden="true" /> {region?.label || labels.region(regionCode)}</h1>
-          <p className="hero-sub">
-            {region?.tracks
-              ? `${region.tracks} openly licensed ${region.tracks === 1 ? "recording" : "recordings"}`
-              : "No openly licensed recordings from here yet"}
-          </p>
         </header>
       ) : (
         <header className="rg-hero">
           <p className="eyebrow">Regional</p>
           <h1>Sounds of India</h1>
           <p className="hero-sub">Discover the music, culture and sounds of India.</p>
-          <p className="rg-stats">
-            <strong>{overview.total}</strong> songs ·{" "}
-            <strong>{withMusic}</strong> of {states.length} states and UTs ·{" "}
-            <strong>{overview.languages.length}</strong> languages
-          </p>
         </header>
       )}
 
@@ -231,11 +203,11 @@ export default function Regional({ regionCode = null, onGo, onAddTo }) {
       {matchedStates.length > 0 && (
         <section className="section">
           <div className="section-head"><h2>States</h2></div>
-          <div className="rg-states">
+          <HScroll label="States" className="rg-states-row">
             {matchedStates.map((r) => (
               <StateTile key={r.code} region={r} onOpen={(code) => onGo("regional", code)} />
             ))}
-          </div>
+          </HScroll>
         </section>
       )}
 
@@ -244,15 +216,11 @@ export default function Regional({ regionCode = null, onGo, onAddTo }) {
           <div className="section-head">
             <h2>States and union territories</h2>
           </div>
-          <div className="rg-states">
+          <HScroll label="States and union territories" className="rg-states-row">
             {states.map((r) => (
               <StateTile key={r.code} region={r} onOpen={(code) => onGo("regional", code)} />
             ))}
-          </div>
-          <p className="rg-honest">
-            We only add music its creators have openly licensed, so some states have
-            few or no songs yet. Each one shows its real count.
-          </p>
+          </HScroll>
         </section>
       )}
 
@@ -260,7 +228,6 @@ export default function Regional({ regionCode = null, onGo, onAddTo }) {
         <div className="section-head">
           <h2>
             {filtersOn ? "Matching songs" : regionCode ? "Songs" : "All regional songs"}
-            {list.tracks && <span className="rg-total"> · {list.total}</span>}
           </h2>
           {list.tracks?.length > 0 && (
             <div className="row">
@@ -279,11 +246,8 @@ export default function Regional({ regionCode = null, onGo, onAddTo }) {
         {list.error && <div className="notice warn">{list.error}</div>}
         {list.tracks === null && list.loading && <Loading label="Loading songs" />}
         {list.tracks && list.tracks.length === 0 && !list.loading && (
-          <Empty icon={<MapPin size={34} strokeWidth={1.8} />}
-                 title={filtersOn ? "Nothing matches" : "No songs here yet"}>
-            {filtersOn
-              ? "Try another language or style, or clear the search."
-              : "We have not found openly licensed recordings from here yet."}
+          <Empty icon={<MapPin size={34} strokeWidth={1.8} />} title="Nothing matches">
+            Try another language or style, or clear the search.
           </Empty>
         )}
         {list.tracks && list.tracks.length > 0 && (
@@ -295,7 +259,6 @@ export default function Regional({ regionCode = null, onGo, onAddTo }) {
                 {list.loading ? "Loading…" : "Load more"}
               </button>
             )}
-            <Credits tracks={list.tracks} />
           </>
         )}
       </section>

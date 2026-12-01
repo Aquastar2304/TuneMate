@@ -1,3 +1,4 @@
+import { withArt } from "./art.js";
 // One place that talks to the backend.
 //
 // Section 9 gives every error the same shape, so there is exactly one
@@ -104,7 +105,8 @@ async function request(path, { method = "GET", body, timeout = 30000,
       response.status
     );
   }
-  return payload;
+  // Every song gets a cover: its own, or music artwork drawn for it.
+  return withArt(payload);
 }
 
 export const api = {

@@ -91,36 +91,6 @@ export default function Recommendations({ hobbies, playlists, onOpen,
         </div>
       </Section>
 
-      <Section title="Where these came from"
-               subtitle="your own words, as TuneMate read them">
-        <div style={{ display: "flex", flexDirection: "column", gap: 10 }}>
-          {hobbies.map((hobby) => (
-            <div key={hobby.id} className="notice"
-                 style={{ background: "var(--card)",
-                          border: "1px solid var(--line)" }}>
-              <div className="chips" style={{ marginBottom: 8 }}>
-                <span className="chip on">{hobby.activity}</span>
-                <span className="chip">{hobby.mood}</span>
-                {hobby.start_time && (
-                  <span className="chip">
-                    {hobby.start_time}
-                    {hobby.end_time ? `–${hobby.end_time}` : ""}
-                  </span>
-                )}
-                <span className="chip">
-                  {(hobby.days || []).join(", ") || "DAILY"}
-                </span>
-              </div>
-              {hobby.source_sentence && (
-                <p style={{ color: "var(--dim)", fontSize: 13.5,
-                            fontStyle: "italic" }}>
-                  “{hobby.source_sentence}”
-                </p>
-              )}
-            </div>
-          ))}
-        </div>
-      </Section>
       {bin.layer}
     </>
   );

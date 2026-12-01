@@ -54,21 +54,19 @@ beforeEach(() => {
 afterEach(cleanup);
 
 describe("Regional overview", () => {
-  it("lists every state with its real count, including none", async () => {
+  it("shows only states that have songs, most music first, without counts", async () => {
     render(<Regional onGo={() => {}} />);
     expect(await screen.findByText("Sounds of India")).toBeTruthy();
-    expect(screen.getByRole("button", { name: "Karnataka, 2 songs" })).toBeTruthy();
-    expect(screen.getByRole("button", { name: "Kerala, no songs yet" })).toBeTruthy();
-    // States with music come first.
-    const names = screen.getAllByRole("button", { name: /songs|no songs yet/ })
-      .map((b) => b.getAttribute("aria-label").split(",")[0]);
-    expect(names.slice(0, 2)).toEqual(["Karnataka", "West Bengal"]);
+    const row = screen.getByRole("group", { name: "States and union territories" });
+    const names = within(row).getAllByRole("button").map((b) => b.textContent);
+    expect(names).toEqual(["Karnataka", "West Bengal"]);                // Kerala has none: hidden
+    expect(screen.queryByText(/no songs|songs ·|of 36|openly licensed recordings/i)).toBeNull();
   });
 
   it("opens a state when its tile is tapped", async () => {
     const onGo = vi.fn();
     render(<Regional onGo={onGo} />);
-    fireEvent.click(await screen.findByRole("button", { name: "West Bengal, 1 songs" }));
+    fireEvent.click(await screen.findByRole("button", { name: "West Bengal" }));
     expect(onGo).toHaveBeenCalledWith("regional", "IN-WB");
   });
 
@@ -90,9 +88,12 @@ describe("Regional overview", () => {
   it("search matches state names", async () => {
     render(<Regional onGo={() => {}} />);
     await screen.findByText("Sounds of India");
-    fireEvent.change(screen.getByLabelText("Search regional music"), { target: { value: "kera" } });
+    fireEvent.change(screen.getByLabelText("Search regional music"), { target: { value: "beng" } });
     expect(await screen.findByRole("heading", { name: "States" })).toBeTruthy();
-    expect(screen.getByRole("button", { name: "Kerala, no songs yet" })).toBeTruthy();
+    expect(within(screen.getByRole("group", { name: "States" })).getByRole("button", { name: "West Bengal" })).toBeTruthy();
+    // A state with no songs never appears, even when its name matches.
+    fireEvent.change(screen.getByLabelText("Search regional music"), { target: { value: "kera" } });
+    await waitFor(() => expect(screen.queryByRole("group", { name: "States" })).toBeNull());
   });
 
   it("Play all plays the real tracks through the player", async () => {
@@ -106,12 +107,11 @@ describe("Regional overview", () => {
     expect(tracks[0].cover_url).toMatch(/^data:image\/svg\+xml/);   // generated, not blank
   });
 
-  it("shows each song's credit and source link", async () => {
+  it("shows no credits section and no source links", async () => {
     render(<Regional onGo={() => {}} />);
     await (await songs()).findByText("Janapada Song");
-    expect(screen.getByText("Credits and licences (3)")).toBeTruthy();
-    const link = screen.getAllByRole("link", { name: /Source/ })[0];
-    expect(link.getAttribute("href")).toMatch(/^https:\/\/commons\.wikimedia\.org\//);
+    expect(screen.queryByText(/Credits and licences/)).toBeNull();
+    expect(screen.queryAllByRole("link")).toEqual([]);
   });
 });
 
@@ -119,7 +119,6 @@ describe("a state page", () => {
   it("shows the state, its count and only its songs", async () => {
     render(<Regional regionCode="IN-KA" onGo={() => {}} />);
     expect(await screen.findByRole("heading", { name: /Karnataka/ })).toBeTruthy();
-    expect(screen.getByText("2 openly licensed recordings")).toBeTruthy();
     const list = await songs();
     await list.findByText("Janapada Song");
     expect(list.queryByText("Baul Song")).toBeNull();
@@ -136,10 +135,11 @@ describe("a state page", () => {
     expect(screen.getByRole("button", { name: /Kannada/ })).toBeTruthy();
   });
 
-  it("says plainly when a state has nothing yet", async () => {
-    render(<Regional regionCode="IN-KL" onGo={() => {}} />);
-    expect(await screen.findByText("No openly licensed recordings from here yet")).toBeTruthy();
-    expect(await screen.findByText("No songs here yet")).toBeTruthy();
+  it("a state with no songs goes back to India instead of showing an empty page", async () => {
+    const onGo = vi.fn();
+    render(<Regional regionCode="IN-KL" onGo={onGo} />);
+    await waitFor(() => expect(onGo).toHaveBeenCalledWith("regional"));
+    expect(screen.queryByText(/no songs|no openly licensed/i)).toBeNull();
   });
 
   it("goes back to all of India", async () => {

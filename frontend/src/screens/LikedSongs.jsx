@@ -49,7 +49,7 @@ export default function LikedSongs({ onAddTo, onExplore }) {
           icon={<Heart size={34} strokeWidth={1.8} />}
           title="Songs you like will live here"
           action={<button className="btn" onClick={onExplore}>
-            Explore music
+            Browse music
           </button>}
         >
           Tap the heart on any track, anywhere in TuneMate.

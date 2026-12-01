@@ -1,6 +1,10 @@
 import { useEffect, useState } from "react";
+import { ChevronRight, Play } from "lucide-react";
 import { api } from "../api.js";
 import { Loading, Section } from "../components/Bits.jsx";
+import HScroll from "../components/HScroll.jsx";
+import { usePlayer } from "../player/PlayerProvider.jsx";
+import { useReference } from "../regionalArt.js";
 
 /* Browse Categories.
  *
@@ -14,9 +18,8 @@ import { Loading, Section } from "../components/Bits.jsx";
  *               the only editorial judgement here and it is stated in
  *               the open, below.
  *
- * Languages are deliberately absent. The catalogue holds one track
- * tagged "indian" and nothing in Telugu, Kannada or Hindi, so offering
- * those categories would be inventing data.
+ * Regional (2.0): the reviewed Indian recordings, by language. Only
+ * languages that have songs are offered, and each opens real songs.
  */
 
 const MOODS = [
@@ -50,7 +53,87 @@ function tile(hue) {
   };
 }
 
-export default function Browse({ onOpenGenre, onOpenMood }) {
+const LANG_HUES = [262, 28, 330, 190, 150, 8, 42, 288, 222, 110, 350, 205, 60, 175, 300];
+
+/* Regional, by language: a row of languages, then that language's songs.
+ * Both rows scroll sideways (swipe, drag or arrows). */
+function RegionalByLanguage({ onSeeAll }) {
+  const ref = useReference();
+  const { playTracks } = usePlayer();
+  const [languages, setLanguages] = useState(null);
+  const [picked, setPicked] = useState(null);
+  const [songs, setSongs] = useState(null);
+
+  useEffect(() => {
+    api.regionalOverview()
+      .then((o) => {
+        // Real languages first; "Instrumental (no lyrics)" at the end.
+        const langs = o.languages.filter((l) => l.tracks > 0)
+          .sort((a, b) => (a.key === "zxx") - (b.key === "zxx"));
+        setLanguages(langs);
+        setPicked((p) => p || langs[0]?.key || null);
+      })
+      .catch(() => setLanguages([]));
+  }, []);
+  useEffect(() => {
+    if (!picked) return undefined;
+    let live = true;
+    setSongs(null);
+    api.regionalTracks({ language: picked, limit: 20 })
+      .then((page) => { if (live) setSongs(page.tracks.filter((t) => t.playable)); })
+      .catch(() => { if (live) setSongs([]); });
+    return () => { live = false; };
+  }, [picked]);
+
+  if (languages === null) return <Loading label="Loading regional music" />;
+  if (!languages.length) return null;
+  const native = (code) => (ref?.languages || []).find((l) => l.code === code)?.native;
+  const name = languages.find((l) => l.key === picked)?.label || "";
+  const context = { kind: "regional", id: `lang-${picked}`, name: `Regional · ${name}` };
+
+  return (
+    <>
+      <HScroll label="Regional languages" className="br-langs">
+        {languages.map((l, i) => {
+          const n = native(l.key);
+          return (
+            <button key={l.key} className={`cat br-lang ${picked === l.key ? "on" : ""}`}
+                    style={tile(LANG_HUES[i % LANG_HUES.length])} aria-pressed={picked === l.key}
+                    onClick={() => setPicked(l.key)}>
+              {l.label}
+              {n && n !== l.label && <span className="cat-n">{n}</span>}
+            </button>
+          );
+        })}
+      </HScroll>
+
+      <div className="section-head br-songs-head">
+        <h3>{name}</h3>
+        <button className="more" onClick={() => onSeeAll(picked)}>
+          See all <ChevronRight size={14} aria-hidden="true" />
+        </button>
+      </div>
+      {songs === null && <Loading label="Loading songs" />}
+      {songs && songs.length > 0 && (
+        <HScroll label={`${name} songs`} className="br-songs">
+          {songs.map((t, i) => (
+            <button key={t.id} className="br-song" onClick={() => playTracks(songs, i, context)}
+                    aria-label={`Play ${t.title} by ${t.artist}`}>
+              <span className="br-song-art">
+                <img src={t.cover_url} alt="" loading="lazy" draggable="false" />
+                <span className="br-song-play" aria-hidden="true"><Play size={16} fill="currentColor" /></span>
+              </span>
+              <span className="br-song-title">{t.title}</span>
+              <span className="br-song-artist">{t.artist}</span>
+            </button>
+          ))}
+        </HScroll>
+      )}
+    </>
+  );
+}
+
+export default function Browse({ onOpenGenre, onOpenMood, onRegionalLanguage = () => {} }) {
   const [genres, setGenres] = useState(null);
 
   useEffect(() => {
@@ -64,6 +147,10 @@ export default function Browse({ onOpenGenre, onOpenMood }) {
         <h1>Categories</h1>
       </div>
 
+      <Section title="Regional" subtitle="Indian music, by language">
+        <RegionalByLanguage onSeeAll={onRegionalLanguage} />
+      </Section>
+
       <Section title="Moods">
         <div className="cats">
           {MOODS.map((mood) => (
@@ -75,8 +162,7 @@ export default function Browse({ onOpenGenre, onOpenMood }) {
         </div>
       </Section>
 
-      <Section title="Activities"
-               subtitle="each listens to the mood named on the tile">
+      <Section title="Activities">
         <div className="cats">
           {ACTIVITIES.map((activity) => (
             <button key={activity.id} className="cat" style={tile(activity.hue)}
@@ -88,8 +174,7 @@ export default function Browse({ onOpenGenre, onOpenMood }) {
         </div>
       </Section>
 
-      <Section title="Genres"
-               subtitle="read from the catalogue, not from a fixed list">
+      <Section title="Genres">
         {genres === null && <Loading label="Reading the catalogue" />}
         {genres !== null && (
           <div className="cats">
@@ -101,9 +186,6 @@ export default function Browse({ onOpenGenre, onOpenMood }) {
                 onClick={() => onOpenGenre(item.genre)}
               >
                 {item.genre}
-                <span className="cat-n">
-                  {item.track_count} {item.track_count === 1 ? "track" : "tracks"}
-                </span>
               </button>
             ))}
           </div>

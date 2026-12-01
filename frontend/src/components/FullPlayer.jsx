@@ -80,14 +80,6 @@ export default function FullPlayer({ onClose }) {
           <div style={{ minWidth: 0, flex: 1 }}>
             <h2 key={`t${track.id}`} className="fp-title text-in">{track.title}</h2>
             <p className="fp-artist">{track.artist}{track.genre ? ` · ${track.genre}` : ""}</p>
-            {track.credit && (
-              <p className="np-credit fp-credit">
-                {track.credit}
-                {track.attribution_url && (
-                  <> · <a href={track.attribution_url} target="_blank" rel="noopener noreferrer">source</a></>
-                )}
-              </p>
-            )}
           </div>
           <DownloadButton track={track} size={22} className="mini big" />
           <LikeButton trackId={track.id} title={track.title} size={24} className="mini big" />

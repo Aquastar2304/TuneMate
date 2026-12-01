@@ -4,7 +4,6 @@ import { usePlayer } from "../player/PlayerProvider.jsx";
 import { LikeButton } from "./Motion.jsx";
 import { DownloadButton } from "./DownloadButton.jsx";
 import { useSavedIds } from "../offline/downloads.js";
-import { sourceName } from "../regionalArt.js";
 
 /* The optional right-hand column on wide screens.
  *
@@ -62,18 +61,11 @@ export default function NowPlayingPanel({ onClose }) {
       <div className="fact">
         <span>Length</span><span>{formatDuration(track.duration_ms)}</span>
       </div>
-      <div className="fact">
-        <span>Source</span><span>{sourceName(track)}</span>
-      </div>
+      {/* The credit the song's Creative Commons licence asks to be shown. */}
       {track.credit && (
         <div className="fact">
           <span>Credit</span>
-          <span className="np-credit">
-            {track.credit}
-            {track.attribution_url && (
-              <> · <a href={track.attribution_url} target="_blank" rel="noopener noreferrer">source page</a></>
-            )}
-          </span>
+          <span className="np-credit">{track.credit}</span>
         </div>
       )}
       {context?.name && (

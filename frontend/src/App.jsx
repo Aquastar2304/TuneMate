@@ -19,7 +19,7 @@ import Auth from "./screens/Auth.jsx";
 import HobbyInput from "./screens/HobbyInput.jsx";
 import Review from "./screens/Review.jsx";
 import Home from "./screens/Home.jsx";
-import Explore from "./screens/Explore.jsx";
+import SearchResults from "./screens/Search.jsx";
 import Browse from "./screens/Browse.jsx";
 import MoodView from "./screens/MoodView.jsx";
 import Recommendations from "./screens/Recommendations.jsx";
@@ -462,16 +462,17 @@ function Workspace({ onSignOut }) {
   /* --------------------------------------------------------- views */
   const page = () => {
     switch (route.name) {
-      case "explore":
-        return <Explore
+      case "search":
+        return <SearchResults
                  key={"e" + (route.id || "all")}
                  initialQuery={typeof route.id === "string" ? route.id : ""}
                  onAddTo={setAdding} />;
       case "genre":
-        return <Explore key={"g" + route.id} initialGenre={String(route.id)}
+        return <SearchResults key={"g" + route.id} initialGenre={String(route.id)}
                         onAddTo={setAdding} />;
       case "browse":
         return <Browse onOpenGenre={(genre) => go("genre", genre)}
+                       onRegionalLanguage={(code) => go("regional", "", code)}
                        onOpenMood={(mood, label) => go("mood", mood, label)} />;
       case "mood":
         return <MoodView mood={String(route.id)} label={route.extra}
@@ -499,7 +500,7 @@ function Workspace({ onSignOut }) {
                         onCreate={createPlaylist}
                         onLiked={() => go("liked")}
                         onDownloads={() => go("downloads")}
-                        onExplore={() => go("explore")} />;
+                        onExplore={() => go("browse")} />;
       case "mix":
         return <Mix key={String(route.id)} mixId={route.id} onBack={() => back("home")}
                     onAddTo={setAdding} />;
@@ -508,20 +509,22 @@ function Workspace({ onSignOut }) {
                          month={typeof route.id === "string" && /^\d{4}-\d{2}$/.test(route.id) ? route.id : null}
                          onGo={go} />;
       case "downloads":
-        return <Downloads offline={!online} onExplore={() => go("explore")} />;
+        return <Downloads offline={!online} onExplore={() => go("browse")} />;
       case "liked":
         return <LikedSongs onAddTo={setAdding}
-                           onExplore={() => go("explore")} />;
+                           onExplore={() => go("browse")} />;
       case "playlist":
         return <UserPlaylist key={route.id} playlistId={route.id}
                              openAdd={route.extra === "add"}
                              onBack={() => back("library")}
                              onChanged={reloadLibrary}
                              onDeleted={() => go("library")}
-                             onExplore={() => go("explore")}
+                             onExplore={() => go("browse")}
                              onAddTo={setAdding} />;
       case "regional":
-        return <Regional regionCode={typeof route.id === "string" && route.id ? route.id : null}
+        return <Regional key={`${route.id || ""}:${route.extra || ""}`}
+                         regionCode={typeof route.id === "string" && route.id ? route.id : null}
+                         initialLanguage={route.extra || null}
                          onGo={go} onAddTo={setAdding} />;
       case "profile":
         return <Profile user={user} onUserChange={setUser} onGo={go} onSignOut={onSignOut}
@@ -548,7 +551,7 @@ function Workspace({ onSignOut }) {
                      onOpenHobbyPlaylist={openHobbyPlaylistById}
                      onOpenPlaylist={(id) => go("playlist", id)}
                      onLiked={() => go("liked")}
-                     onExplore={() => go("explore")}
+                     onExplore={() => go("browse")}
                      onBrowse={() => go("browse")}
                      onRegional={(code) => go("regional", code)}
                      onMix={(id) => go("mix", id)}
@@ -607,7 +610,7 @@ function Workspace({ onSignOut }) {
       <main className="main">
         <div className="wash" aria-hidden="true" />
         <div className="topbar">
-          <SearchBar onSubmit={(term) => go("explore", term)}
+          <SearchBar onSubmit={(term) => go("search", term)}
                      onOpenGenre={(genre) => go("genre", genre)} />
           <div className="spacer" />
           <ProfileMenu user={user} onGo={go} onSignOut={onSignOut} />

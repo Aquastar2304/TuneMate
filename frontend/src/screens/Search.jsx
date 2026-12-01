@@ -4,7 +4,7 @@ import { api } from "../api.js";
 import TrackList from "../components/TrackList.jsx";
 import { Empty, Loading, PlayBar } from "../components/Bits.jsx";
 
-/* Explore Music: the whole shared catalogue, browsable on its own terms.
+/* Search results: the whole shared catalogue, searched or filtered.
  *
  * This is the half of the app that has nothing to do with hobbies. Every
  * record is reachable here, including the ones with features but no
@@ -20,7 +20,7 @@ const SORTS = [
 
 const PAGE = 50;
 
-export default function Explore({ initialQuery = "", initialGenre = null,
+export default function SearchResults({ initialQuery = "", initialGenre = null,
                                   onAddTo }) {
   const [query, setQuery] = useState(initialQuery);
   const [genre, setGenre] = useState(initialGenre);
@@ -66,8 +66,10 @@ export default function Explore({ initialQuery = "", initialGenre = null,
   return (
     <>
       <div className="page-head">
-        <p className="eyebrow">Explore</p>
-        <h1>All music</h1>
+        <p className="eyebrow">Search</p>
+        <h1>{initialQuery ? `Results for “${initialQuery}”`
+          : initialGenre ? initialGenre.replace(/-/g, " ").replace(/^./, (c) => c.toUpperCase())
+          : "Find music"}</h1>
       </div>
 
       {/* ------------------------------------------------- filtering */}
@@ -117,8 +119,8 @@ export default function Explore({ initialQuery = "", initialGenre = null,
 
       {problem && <div className="notice warn">{problem}</div>}
 
-      {shown > 0 && <PlayBar tracks={tracks} context={{ kind: "explore",
-                                                        name: "Explore" }} />}
+      {shown > 0 && <PlayBar tracks={tracks} context={{ kind: "search",
+                                                        name: "Search" }} />}
 
       {loading && shown === 0 && <Loading label="Loading the catalogue" />}
 
@@ -131,7 +133,7 @@ export default function Explore({ initialQuery = "", initialGenre = null,
       {shown > 0 && (
         <TrackList
           tracks={tracks}
-          context={{ kind: "explore", name: "Explore" }}
+          context={{ kind: "search", name: "Search" }}
           onAddTo={onAddTo}
         />
       )}

@@ -140,10 +140,12 @@ def load_regional_catalogue(path: Path | None = None, force: bool = False) -> in
                 continue
             # A corrected title, link or credit in the file reaches rows
             # that were inserted by an earlier version of it.
+            cover = e.get("cover_url")
+            cover = cover if isinstance(cover, str) and cover.startswith("https://") else None
             conn.execute("UPDATE tracks SET title = ?, artist = ?, audio_url = ?, "
-                         "duration_ms = ? WHERE id = ?",
+                         "duration_ms = ?, cover_url = ? WHERE id = ?",
                          (e["title"].strip(), e["artist"].strip(), e["audio_url"],
-                          e.get("duration_ms"), track_id))
+                          e.get("duration_ms"), cover, track_id))
             conn.execute("DELETE FROM track_tags WHERE track_id = ?", (track_id,))
             for kind in ("language", "region", "style"):
                 for value in e[kind]:

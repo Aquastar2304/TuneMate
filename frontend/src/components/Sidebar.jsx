@@ -1,6 +1,6 @@
 import Logo from "./Logo.jsx";
 import {
-  ArrowDownToLine, BarChart3, Compass, Heart, Home, LayoutGrid, Library, ListMusic, MapPin, Plus, Sparkles,
+  ArrowDownToLine, BarChart3, Heart, Home, LayoutGrid, Library, ListMusic, MapPin, Plus, Sparkles,
 } from "lucide-react";
 import { usePlayer } from "../player/PlayerProvider.jsx";
 
@@ -10,7 +10,6 @@ import { usePlayer } from "../player/PlayerProvider.jsx";
 
 const DISCOVER = [
   { id: "home",    Icon: Home,       label: "Home" },
-  { id: "explore", Icon: Compass,    label: "Explore Music" },
   { id: "browse",  Icon: LayoutGrid, label: "Browse Categories" },
   { id: "regional", Icon: MapPin,    label: "Regional" },
 ];
@@ -97,7 +96,6 @@ export default function Sidebar({ route, onGo, playlists, onCreate }) {
 export function TabBar({ route, onGo }) {
   const tabs = [
     { id: "home",    Icon: Home,       label: "Home" },
-    { id: "explore", Icon: Compass,    label: "Explore" },
     { id: "browse",  Icon: LayoutGrid, label: "Browse" },
     { id: "regional", Icon: MapPin,    label: "Regional" },
     { id: "ai",      Icon: Sparkles,   label: "For you" },

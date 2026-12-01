@@ -59,7 +59,7 @@ export default function Library({ playlists, onOpen, onCreate, onLiked,
             <div className="row" style={{ justifyContent: "center" }}>
               <button className="btn" onClick={onCreate}>Create playlist</button>
               <button className="btn ghost" onClick={onExplore}>
-                Explore music
+                Browse music
               </button>
             </div>
           }

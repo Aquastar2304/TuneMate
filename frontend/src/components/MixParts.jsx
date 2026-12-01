@@ -3,34 +3,35 @@ import { Play, Sparkles, ThumbsDown, ThumbsUp, X } from "lucide-react";
 import { Overlay } from "./Bits.jsx";
 import { usePlayer } from "../player/PlayerProvider.jsx";
 import { moreLikeThis, notForMe } from "../mixes.js";
+import { isRealArt, songArt } from "../art.js";
 
 /* Pieces of "Made Just For You" and the daily playlists (Phase 4/5).
  *
- * A mix's cover is a mosaic of its first four songs' real artwork; when
- * fewer than four have artwork, a gradient with the mix's name instead.
- * Nothing is invented.
+ * A mix's cover is made from its own songs' real artwork: four as a
+ * mosaic when there are four, else the first one full size, starting from
+ * a different song for each mix so two mixes rarely look alike. Only when
+ * no song in the mix has real artwork is the drawn music art used.
  */
 
-const HUES = { daily_mix: 265, mood_today: 200, regional_favourites: 28, language_mix: 330,
-  activity_mix: 150, discovery_mix: 185, new_for_you: 95, hidden_gems: 45,
-  all_time_favourites: 350, throwback: 15, new_on_tunemate: 95, morning_energy: 40,
-  deep_focus: 215, workout_energy: 5, evening_unwind: 280, late_night: 245, weekend_vibes: 320,
-  regional_discoveries: 25, language_favourites: 330, missed: 170, new_independent: 110 };
+function hash(text) {
+  let h = 0;
+  for (const ch of String(text)) h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+  return h;
+}
+
+export function mixCovers(mix) {
+  const real = [...new Set(mix.tracks.map((t) => t.cover_url).filter(isRealArt))];
+  if (!real.length) return [mix.tracks[0]?.cover_url || songArt(mix.tracks[0] || { id: hash(mix.key) })];
+  const start = hash(mix.key) % real.length;
+  const turned = real.slice(start).concat(real.slice(0, start));
+  return turned.length >= 4 ? turned.slice(0, 4) : turned.slice(0, 1);
+}
 
 export function MixCover({ mix, className = "" }) {
-  const covers = mix.tracks.map((t) => t.cover_url).filter(Boolean).slice(0, 4);
-  const hue = HUES[mix.key] ?? 265;
-  if (covers.length === 4) {
-    return (
-      <span className={`mix-cover mosaic ${className}`} aria-hidden="true">
-        {covers.map((url, i) => <img key={i} src={url} alt="" loading="lazy" />)}
-      </span>
-    );
-  }
+  const covers = mixCovers(mix);
   return (
-    <span className={`mix-cover plain ${className}`} aria-hidden="true"
-          style={{ background: `linear-gradient(145deg, hsl(${hue} 70% 55%), hsl(${(hue + 40) % 360} 65% 35%))` }}>
-      <span>{mix.title}</span>
+    <span className={`mix-cover ${covers.length === 4 ? "mosaic" : "single"} ${className}`} aria-hidden="true">
+      {covers.map((url, i) => <img key={i} src={url} alt="" loading="lazy" />)}
     </span>
   );
 }

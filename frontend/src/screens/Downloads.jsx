@@ -68,7 +68,7 @@ export default function Downloads({ offline = false, onExplore, onRetry }) {
           icon={<ArrowDownToLine size={34} strokeWidth={1.8} />}
           title={offline ? "Nothing downloaded on this device" : "No downloads yet"}
           action={!offline && onExplore && (
-            <button className="btn" onClick={onExplore}>Explore music</button>
+            <button className="btn" onClick={onExplore}>Browse music</button>
           )}
         >
           {offline
