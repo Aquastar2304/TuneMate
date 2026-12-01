@@ -1,3 +1,4 @@
+import { useEntryState } from "../navigation.js";
 import { useEffect, useState } from "react";
 import { BarChart3, CalendarDays, ChevronLeft, ChevronRight, Clock, Music, Sparkles } from "lucide-react";
 import { api } from "../api.js";
@@ -131,7 +132,7 @@ export default function Insights({ month = null, onGo }) {
 }
 
 function Overview({ onOpenRecap }) {
-  const [period, setPeriod] = useState("all");
+  const [period, setPeriod] = useEntryState("period", "all");
   const [data, setData] = useState(null);
   const [problem, setProblem] = useState(null);
   const [prefs, setPrefs] = useState(null);

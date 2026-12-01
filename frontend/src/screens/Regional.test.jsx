@@ -70,10 +70,16 @@ describe("Regional overview", () => {
     expect(onGo).toHaveBeenCalledWith("regional", "IN-WB");
   });
 
-  it("filters songs by language", async () => {
-    render(<Regional onGo={() => {}} />);
+  it("opens a language as its own screen, so Back returns here", async () => {
+    const onGo = vi.fn();
+    render(<Regional onGo={onGo} />);
     await (await songs()).findByText("Janapada Song");
     fireEvent.click(screen.getByRole("button", { name: /Bengali/ }));
+    expect(onGo).toHaveBeenCalledWith("regional", "", "bn");
+  });
+
+  it("a language screen shows only that language", async () => {
+    render(<Regional initialLanguage="bn" onGo={() => {}} />);
     await waitFor(() => expect(api.regionalTracks).toHaveBeenLastCalledWith(
       expect.objectContaining({ language: "bn" })));
     await waitFor(async () => {

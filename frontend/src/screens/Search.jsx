@@ -1,3 +1,4 @@
+import { useEntryState } from "../navigation.js";
 import { useCallback, useEffect, useState } from "react";
 import { Search } from "lucide-react";
 import { api } from "../api.js";
@@ -22,10 +23,11 @@ const PAGE = 50;
 
 export default function SearchResults({ initialQuery = "", initialGenre = null,
                                   onAddTo }) {
-  const [query, setQuery] = useState(initialQuery);
-  const [genre, setGenre] = useState(initialGenre);
-  const [sort, setSort] = useState("recent");
-  const [playableOnly, setPlayableOnly] = useState(true);
+  // Kept with this history entry, so Back from a song returns to the same search.
+  const [query, setQuery] = useEntryState("q", initialQuery);
+  const [genre, setGenre] = useEntryState("genre", initialGenre);
+  const [sort, setSort] = useEntryState("sort", "recent");
+  const [playableOnly, setPlayableOnly] = useEntryState("playable", true);
 
   const [tracks, setTracks] = useState([]);
   const [total, setTotal] = useState(0);

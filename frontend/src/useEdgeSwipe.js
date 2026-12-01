@@ -6,16 +6,30 @@ import { useEffect } from "react";
  * arrow follows the finger and fills in once far enough; let go there and
  * `onBack` runs (the app's history-based back). Anything else cancels it:
  * a mostly vertical move (that is a scroll), a touch that starts on a
- * slider, a horizontal carousel, or anything marked .no-swipe, and any
- * time a popup is open or a song is being dragged.
+ * slider (volume, seek), a drag handle or the photo cropper, a sideways
+ * row that can still scroll back (so the swipe scrolls the row instead),
+ * and any time a popup is open or a song is being dragged. A sideways row
+ * already at its start does not block it: there is nothing to scroll back.
  *
  * On Android with gesture navigation the system takes the very edge for
- * its own back gesture, which the app also routes to the same history, so
- * both ways end up in the same place.
+ * its own back gesture and reports it as Back; with button navigation this
+ * swipe is the gesture. Either way it ends in the same back() of
+ * navigation.js, which counts one gesture once even if both report it.
  */
 const EDGE = 28;
 const TRIGGER = 76;
-const BLOCKERS = 'input[type="range"], .chips, .swipe, .crop-frame, .no-swipe, select, textarea';
+const BLOCKERS = 'input[type="range"], .crop-frame, .grip, select, textarea';
+const ROWS = '.no-swipe, .chips, .swipe, .hs-track, .mix-row, .tiles';
+
+/* A sideways row under the finger that can still move back to the left. */
+function rowCanScrollBack(target) {
+  let el = target.closest && target.closest(ROWS);
+  while (el) {
+    if (el.scrollLeft > 2) return true;
+    el = el.parentElement && el.parentElement.closest(ROWS);
+  }
+  return false;
+}
 
 export default function useEdgeSwipe(onBack) {
   useEffect(() => {
@@ -36,6 +50,7 @@ export default function useEdgeSwipe(onBack) {
       const t = e.touches[0];
       if (t.clientX > EDGE) return;
       if (e.target.closest && e.target.closest(BLOCKERS)) return;
+      if (rowCanScrollBack(e.target)) return;
       start = { x: t.clientX, y: t.clientY, active: false };
     };
 

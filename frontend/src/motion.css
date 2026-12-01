@@ -241,3 +241,17 @@
   * { animation-delay: 0ms !important; }
   .eq i { animation: none; transform: scaleY(0.6); }
 }
+
+
+/* Going forward slides the new screen in from the right; going back brings
+   the earlier screen in from the left, as in a native app. Phones only;
+   nothing moves for people who ask for reduced motion. */
+@keyframes page-from-right { from { opacity: 0; transform: translateX(28px); } }
+@keyframes page-from-left  { from { opacity: 0; transform: translateX(-28px); } }
+@media (max-width: 700px) {
+  .page[data-dir="forward"] { animation: page-from-right 0.26s var(--ease); }
+  .page[data-dir="back"]    { animation: page-from-left 0.26s var(--ease); }
+}
+@media (prefers-reduced-motion: reduce) {
+  .page[data-dir="forward"], .page[data-dir="back"] { animation: none; }
+}

@@ -1,6 +1,7 @@
 import { useCallback, useEffect, useRef, useState } from "react";
 import Logo from "./components/Logo.jsx";
 import useEdgeSwipe from "./useEdgeSwipe.js";
+import { useHashRoute, useHistoryOverlay, useScrollMemory } from "./navigation.js";
 import {
   nativePermission, nativeReminders, onReminderOpened, scheduleHobbyReminders,
 } from "./reminders.js";
@@ -54,107 +55,15 @@ import {
  * is what lets the music keep going while pages change.
  */
 
-function parseHash() {
-  const raw = window.location.hash.replace(/^#\/?/, "");
-  if (!raw) return { name: "home" };
-  const [name, id, extra] = raw.split("/").map(decodeURIComponent);
-  const numeric = Number(id);
-  return {
-    name,
-    id: id !== undefined && id !== "" && !Number.isNaN(numeric)
-      ? numeric : id,
-    extra,
-  };
-}
-
-// The screen to come back to: when Android closes the app in the
-// background and it is opened again, it starts on the last screen used
-// rather than Home. Shared links and the sign-in flow are not remembered.
-const LAST_ROUTE = "tm-last-route";
-const rememberable = (hash) => hash && hash !== "#/" && !hash.startsWith("#/shared/");
-
-function restoreLastRoute() {
-  try {
-    const saved = localStorage.getItem(LAST_ROUTE);
-    if ((!window.location.hash || window.location.hash === "#/") && rememberable(saved)) {
-      window.history.replaceState(null, "", saved);
-    }
-  } catch { /* storage blocked: start on Home */ }
-}
-
-// Where we are in this session's history: each entry carries its index in
-// history.state, stamped when it is first visited, whatever opened it (tab
-// bar links, buttons, notifications). Back then knows exactly whether
-// there is a previous screen, and the phone's Back, the edge swipe and the
-// in-app Back buttons all walk the same real history.
-function stampHistory() {
-  const state = window.history.state;
-  if (state && typeof state.idx === "number") return state.idx;
-  let last = 0;
-  try { last = Number(sessionStorage.getItem("tm-last-idx") || -1); } catch { last = -1; }
-  const idx = last + 1;
-  window.history.replaceState({ ...(state || {}), idx }, "");
-  return idx;
-}
-
-function useHashRoute() {
-  const [route, setRoute] = useState(() => { restoreLastRoute(); return parseHash(); });
-  const idx = useRef(0);
-
-  useEffect(() => {
-    // The entry we started on is the bottom of this session's history.
-    if (!(window.history.state && typeof window.history.state.idx === "number")) {
-      window.history.replaceState({ ...(window.history.state || {}), idx: 0 }, "");
-    }
-    idx.current = window.history.state.idx;
-    try { sessionStorage.setItem("tm-last-idx", String(idx.current)); } catch { /* blocked */ }
-
-    const onChange = () => {
-      idx.current = stampHistory();
-      try { sessionStorage.setItem("tm-last-idx", String(idx.current)); } catch { /* blocked */ }
-      setRoute(parseHash());
-      try {
-        const hash = window.location.hash;
-        if (rememberable(hash)) localStorage.setItem(LAST_ROUTE, hash);
-        else localStorage.removeItem(LAST_ROUTE);
-      } catch { /* storage blocked */ }
-    };
-    window.addEventListener("hashchange", onChange);
-    return () => window.removeEventListener("hashchange", onChange);
-  }, []);
-
-  const go = useCallback((name, id, extra) => {
-    const parts = [name];
-    if (id !== undefined && id !== null) parts.push(encodeURIComponent(id));
-    if (extra !== undefined && extra !== null) {
-      parts.push(encodeURIComponent(extra));
-    }
-    window.location.hash = "#/" + parts.join("/");
-  }, []);
-
-  // Back one screen. Returns false when there is nowhere to go back to.
-  const back = useCallback((fallback = "home") => {
-    if (idx.current > 0) {
-      window.history.back();
-      return true;
-    }
-    const here = parseHash().name;
-    if (here === fallback) return false;
-    // Opened straight onto this screen (a link, a restore): replace, so
-    // Back from the fallback does not bounce back here.
-    window.location.replace("#/" + fallback);
-    return true;
-  }, []);
-
-  return [route, go, back];
-}
 
 /* ------------------------------------------------------- signed in */
 function Workspace({ onSignOut }) {
-  const [route, go, back] = useHashRoute();
-  // Swipe in from the left edge: back to the previous screen.
+  const [route, go, back, direction] = useHashRoute();
+  // Swipe in from the left edge: back to the previous screen (navigation.js).
   const swipeBack = useCallback(() => { back("home"); }, [back]);
   useEdgeSwipe(swipeBack);
+  // Each screen keeps its scroll position; a new screen starts at the top.
+  useScrollMemory(".main", `${route.name}:${route.id ?? ""}:${route.extra ?? ""}`, direction);
 
   // The phone's Back button and back gesture (Android app). The app decides,
   // from its own history: close an open popup, else go back a screen, else
@@ -164,17 +73,19 @@ function Workspace({ onSignOut }) {
     const cap = window.Capacitor;
     if (!cap?.addListener || !cap?.Plugins?.App) return undefined;
     const listener = cap.addListener("App", "backButton", () => {
-      const scrim = document.querySelector(".scrim");
-      if (scrim) {
-        scrim.dispatchEvent(new MouseEvent("click", { bubbles: true }));
-        return;
-      }
+      // back() closes a popup or the player, or goes back a screen. Only on
+      // Home with nothing behind it does the app go to the background (the
+      // music keeps playing), never from an inner screen.
       if (!back("home")) cap.nativePromise("App", "minimizeApp").catch(() => {});
     });
     return () => listener?.remove?.();
   }, [back]);
   const { track, refreshLikes, playTracks, listening } = usePlayer();
   const online = useOnline();
+  // The full-screen player is a history entry: Back closes it and returns to
+  // the screen it was opened from; the music and the queue are untouched.
+  const [fullOpen, setFullOpen] = useState(false);
+  const [openFull, closeFull] = useHistoryOverlay("player", fullOpen, setFullOpen, () => Boolean(track));
 
   const [user, setUser] = useState(null);
   const [hobbies, setHobbies] = useState([]);
@@ -190,7 +101,6 @@ function Workspace({ onSignOut }) {
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState(null);
   const [panelOpen, setPanelOpen] = useState(true);
-  const [fullOpen, setFullOpen] = useState(false);
   const [adding, setAdding] = useState(null);     // track pending "add to"
   const [pushState, setPushState] = useState(notificationState());
   // A short message that appears above the player and goes away by itself,
@@ -629,7 +539,7 @@ function Workspace({ onSignOut }) {
               {problem}
             </div>
           )}
-          <div key={`${route.name}:${route.id ?? ""}:${route.extra ?? ""}`} className="page">
+          <div key={`${route.name}:${route.id ?? ""}:${route.extra ?? ""}`} className="page" data-dir={direction}>
             {page()}
           </div>
         </div>
@@ -637,9 +547,9 @@ function Workspace({ onSignOut }) {
 
       {showPanel && <NowPlayingPanel onClose={() => setPanelOpen(false)} />}
 
-      <Player onExpand={() => setFullOpen(true)}
+      <Player onExpand={openFull}
               panelOpen={showPanel} onTogglePanel={() => setPanelOpen((o) => !o)} />
-      {fullOpen && <FullPlayer onClose={() => setFullOpen(false)} />}
+      {fullOpen && <FullPlayer onClose={closeFull} />}
       <TabBar route={route} onGo={go} />
 
       {toast && (

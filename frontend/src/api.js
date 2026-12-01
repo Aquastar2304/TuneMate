@@ -24,8 +24,9 @@ export class ApiError extends Error {
 
 export const token = {
   get: () => localStorage.getItem(TOKEN_KEY),
-  set: (value) => localStorage.setItem(TOKEN_KEY, value),
-  clear: () => localStorage.removeItem(TOKEN_KEY),
+  // A new or ended session never sees another account's kept lists.
+  set: (value) => { clearCache(); localStorage.setItem(TOKEN_KEY, value); },
+  clear: () => { clearCache(); localStorage.removeItem(TOKEN_KEY); },
 };
 
 /* Wait for a sleeping backend to wake.
@@ -109,6 +110,21 @@ async function request(path, { method = "GET", body, timeout = 30000,
   return withArt(payload);
 }
 
+/* Read-only lists that hardly change (regional music, genres, the catalogue
+ * browse, reference data) are kept for a few minutes, so going back to a
+ * page shows it at once instead of loading it again. Saving preferences
+ * clears them, since "Regional for you" depends on the answers. */
+const CACHE_MS = 3 * 60 * 1000;
+var cache = new Map();          // var: token.clear() may run before this line
+function cached(path) {
+  const hit = cache.get(path);
+  if (hit && Date.now() - hit.at < CACHE_MS) return hit.promise;
+  const promise = request(path).catch((error) => { cache.delete(path); throw error; });
+  cache.set(path, { at: Date.now(), promise });
+  return promise;
+}
+export function clearCache() { cache.clear(); }
+
 export const api = {
   // Often the first call of a visit, so they get room for a cold start.
   register: (body) =>
@@ -169,12 +185,12 @@ export const api = {
     if (q) p.set("q", q);
     if (genre) p.set("genre", genre);
     if (playableOnly) p.set("playable_only", "true");
-    return request(`/catalogue/tracks?${p}`);
+    return q ? request(`/catalogue/tracks?${p}`) : cached(`/catalogue/tracks?${p}`);
   },
   moodTracks: (mood, limit = 50) =>
     request(`/catalogue/mood/${encodeURIComponent(mood)}?limit=${limit}`),
   genres: (minimum = 3) =>
-    request(`/catalogue/genres?minimum=${minimum}&playable_only=true`),
+    cached(`/catalogue/genres?minimum=${minimum}&playable_only=true`),
   searchAll: (q, limit = 20) =>
     request(`/catalogue/search/all?q=${encodeURIComponent(q)}&limit=${limit}`),
 
@@ -211,27 +227,28 @@ export const api = {
     request(`/shared/${encodeURIComponent(token)}`),
 
   // TuneMate 2.0: onboarding answers and listening history.
-  reference: () => request("/reference"),
+  reference: () => cached("/reference"),
   preferences: () => request("/me/preferences"),
-  savePreferences: (body) => request("/me/preferences", { method: "PATCH", body }),
+  savePreferences: (body) => { clearCache(); return request("/me/preferences", { method: "PATCH", body }); },
   sendListening: (events, { keepalive = false } = {}) =>
     request("/me/listening-events", { method: "POST", body: { events }, keepalive }),
   clearListening: () => request("/me/listening-history", { method: "DELETE" }),
 
   // TuneMate 2.0: regional music (reviewed, openly licensed recordings).
   regionalOverview: (country = "IN", region = null) =>
-    request(`/regional/${country}/overview${region ? `?region=${encodeURIComponent(region)}` : ""}`),
+    cached(`/regional/${country}/overview${region ? `?region=${encodeURIComponent(region)}` : ""}`),
   regionalTracks: ({ country = "IN", region, language, style, q, limit = 40, offset = 0 } = {}) => {
     const params = new URLSearchParams({ limit: String(limit), offset: String(offset) });
     if (region) params.set("region", region);
     if (language) params.set("language", language);
     if (style) params.set("style", style);
     if (q && q.trim()) params.set("q", q.trim());
-    return request(`/regional/${country}/tracks?${params}`);
+    return q && q.trim() ? request(`/regional/${country}/tracks?${params}`)
+      : cached(`/regional/${country}/tracks?${params}`);
   },
   regionalSearch: (q, country = "IN") =>
     request(`/regional/${country}/search?q=${encodeURIComponent(q)}`),
-  regionalForYou: () => request("/regional/for-you"),
+  regionalForYou: () => cached("/regional/for-you"),
 
   // TuneMate 2.0: Made Just For You, daily playlists, listening insights.
   recommendations: () => request("/me/recommendations", { timeout: 60000 }),

@@ -1,3 +1,4 @@
+import { useEntryState } from "../navigation.js";
 import { useEffect, useState } from "react";
 import { ChevronRight, Play } from "lucide-react";
 import { api } from "../api.js";
@@ -63,7 +64,7 @@ function RegionalByLanguage({ onSeeAll }) {
   const ref = useReference();
   const { playTracks } = usePlayer();
   const [languages, setLanguages] = useState(null);
-  const [picked, setPicked] = useState(null);
+  const [picked, setPicked] = useEntryState("lang", null);   // kept when coming back
   const [songs, setSongs] = useState(null);
 
   useEffect(() => {

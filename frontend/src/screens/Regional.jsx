@@ -1,3 +1,4 @@
+import { useEntryState } from "../navigation.js";
 import { useEffect, useMemo, useRef, useState } from "react";
 import { ChevronLeft, MapPin, Play, Search, Shuffle, X } from "lucide-react";
 import { api } from "../api.js";
@@ -99,9 +100,14 @@ export default function Regional({ regionCode = null, initialLanguage = null, on
   const labels = useMemo(() => labelsFor(ref), [ref]);
   const [overview, setOverview] = useState(null);
   const [problem, setProblem] = useState(null);
-  const [language, setLanguage] = useState(initialLanguage);
-  const [style, setStyle] = useState(null);
-  const [term, setTerm] = useState("");
+  // The language is part of the address (#/regional/<state>/<language>), so
+  // choosing one is a step in history and Back returns to the page before.
+  // The style and the search box belong to this history entry.
+  const language = initialLanguage;
+  const pickLanguage = (key) => (key ? onGo("regional", regionCode || "", key)
+    : regionCode ? onGo("regional", regionCode) : onGo("regional"));
+  const [style, setStyle] = useEntryState("style", null);
+  const [term, setTerm] = useEntryState("search", "");
   const q = useDebounced(term.trim());
   const { playTracks } = usePlayer();
 
@@ -119,12 +125,8 @@ export default function Regional({ regionCode = null, initialLanguage = null, on
       .catch(() => {});                 // fall back to the country-wide chips
     return () => { live = false; };
   }, [regionCode]);
-  // A new state starts with no filters.
-  const first = useRef(true);
-  useEffect(() => {
-    if (first.current) { first.current = false; return; }   // keep a language passed in
-    setLanguage(null); setStyle(null); setTerm("");
-  }, [regionCode]);
+  // Each state or language is its own screen (the page is rebuilt), so a
+  // new one starts with no filters of its own.
 
   const region = regionCode
     ? overview?.regions.find((r) => r.code === regionCode) || null : null;
@@ -202,7 +204,7 @@ export default function Regional({ regionCode = null, initialLanguage = null, on
         )}
       </label>
 
-      <FilterChips label="Language" items={languageItems} value={language} onChange={setLanguage} />
+      <FilterChips label="Language" items={languageItems} value={language} onChange={pickLanguage} />
       <FilterChips label="Style" items={styleItems} value={style} onChange={setStyle} />
 
       {matchedStates.length > 0 && (
