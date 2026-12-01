@@ -72,6 +72,15 @@ Around that core it is a complete streaming-style app:
 - **Screens:** the Regional screen (India overview with real counts for all 36 states and UTs, language and style filters, search, and state pages); "Regional for you" on Home, built from the listener's answers.
 - **Coverage:** uneven, with Rajasthan 121 and 18 states and UTs at 0. The app shows the real number, never padding.
 
+## Since Phases 4–6 (2026-12-01)
+- **Made Just For You:**
+  - up to ten mixes a day, built from your answers, likes, plays and skips, hobbies, and what other TuneMate listeners finish;
+  - every song says why it was picked, and "Not for me" removes it for good.
+- **Daily playlists:** stable for the day; about a third to a half carries over to the next day.
+- **Listening insights and monthly recap:** from your real plays only.
+- **Offline downloads:** Jamendo and the regional catalogue, never Audius. The app opens with no connection and plays them.
+- **Privacy:** personalisation off or under 18 means nothing is recorded and nothing is personalised, including "Regional for you".
+
 ## Tests
 - **Baseline:** **329 passed, 3 warnings, 84.9 s** (2026-12-01). The command must use the project venv: `~/.venvs/tunemate/Scripts/python.exe -m pytest -q` in `backend/`. The system Python lacks FastAPI and fails 5 test modules at import.
 - **No frontend or Android automated tests exist.** UI checks so far were manual, on the emulator and browser.

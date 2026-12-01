@@ -28,6 +28,10 @@ _load_dotenv()
 
 DATABASE_URL = os.getenv("DATABASE_URL", "sqlite:///./tunemate.db")
 JAMENDO_CLIENT_ID = os.getenv("JAMENDO_CLIENT_ID", "")
+
+# Recommendation weights (TuneMate 2.0, Phase 4), as JSON, to override the
+# defaults in app/personalise.py, e.g. {"lang": 1.2, "novelty": 0.5}.
+RECO_WEIGHTS = os.getenv("RECO_WEIGHTS", "")
 JWT_SECRET = os.getenv("JWT_SECRET", "")
 JWT_EXPIRY_HOURS = int(os.getenv("JWT_EXPIRY_HOURS", "168"))
 INTERNAL_TICK_SECRET = os.getenv("INTERNAL_TICK_SECRET", "")

@@ -1,6 +1,6 @@
 import Logo from "./Logo.jsx";
 import {
-  ArrowDownToLine, Compass, Heart, Home, LayoutGrid, Library, ListMusic, MapPin, Plus, Sparkles,
+  ArrowDownToLine, BarChart3, Compass, Heart, Home, LayoutGrid, Library, ListMusic, MapPin, Plus, Sparkles,
 } from "lucide-react";
 import { usePlayer } from "../player/PlayerProvider.jsx";
 
@@ -14,7 +14,10 @@ const DISCOVER = [
   { id: "browse",  Icon: LayoutGrid, label: "Browse Categories" },
   { id: "regional", Icon: MapPin,    label: "Regional" },
 ];
-const PERSONAL = [{ id: "ai", Icon: Sparkles, label: "AI Recommendations" }];
+const PERSONAL = [
+  { id: "ai", Icon: Sparkles, label: "AI Recommendations" },
+  { id: "insights", Icon: BarChart3, label: "Listening insights" },
+];
 const LIBRARY = [
   { id: "library", Icon: Library, label: "Your Library" },
   { id: "liked",   Icon: Heart,   label: "Liked Songs" },
@@ -55,7 +58,7 @@ export default function Sidebar({ route, onGo, playlists, onCreate }) {
         <p className="nav-label">For your hobbies</p>
         {PERSONAL.map((item) => (
           <Item key={item.id} item={item} onGo={onGo}
-                active={route.name === item.id || route.name === "hobby"} />
+                active={route.name === item.id || (item.id === "ai" && route.name === "hobby")} />
         ))}
       </div>
 

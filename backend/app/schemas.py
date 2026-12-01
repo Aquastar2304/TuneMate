@@ -597,6 +597,8 @@ class HistoryCleared(BaseModel):
     listening_events: int
     recently_played: int
     feedback: int
+    recommendation_runs: int = 0
+    daily_playlists: int = 0
 
 
 # ==================================================================
@@ -633,3 +635,125 @@ class RegionalSection(BaseModel):
     title: str
     reason: str                 # why it is shown, in plain words
     tracks: list[TrackOut]
+
+
+# ==================================================================
+# TuneMate 2.0: Made Just For You, daily playlists, insights
+# ==================================================================
+class Reason(BaseModel):
+    code: str
+    text: str
+    share: float | None = None          # part of the score, for "Why this song?"
+
+
+class RecommendedTrack(TrackOut):
+    reason: Reason | None = None
+    factors: list[Reason] = []
+
+
+class Mix(BaseModel):
+    key: str
+    title: str
+    subtitle: str
+    now: bool = False                   # daily playlists: suits this time of day
+    tracks: list[RecommendedTrack]
+
+
+class RecommendationsOut(BaseModel):
+    for_date: str                       # listener-local day
+    personalised: bool
+    locked_reason: str | None = None    # 'off' | 'minor'
+    needs: str | None = None            # what would make mixes possible
+    collections: list[Mix]
+
+
+class DailyOut(BaseModel):
+    for_date: str
+    playlists: list[Mix]
+
+
+class RecoFeedbackIn(BaseModel):
+    track_id: int = Field(ge=1)
+    signal: Literal["not_interested", "more_like_this"]
+    undo: bool = False
+
+
+class RecoReset(BaseModel):
+    recommendation_runs: int
+    recommendation_feedback: int
+    daily_playlists: int
+
+
+class Share(BaseModel):
+    key: str
+    label: str
+    seconds: int
+    share: float
+
+
+class ArtistPlays(BaseModel):
+    name: str
+    plays: int
+    seconds: int
+
+
+class TrackPlays(BaseModel):
+    track: TrackOut
+    plays: int
+    seconds: int
+
+
+class MonthTotal(BaseModel):
+    month: str                          # 'YYYY-MM', listener-local
+    seconds: int
+    plays: int
+
+
+class InsightTotals(BaseModel):
+    seconds: int
+    plays: int
+    tracks: int
+    artists: int
+    completes: int
+    skips: int
+    days_active: int
+
+
+class InsightsOut(BaseModel):
+    period: str
+    since: str | None                   # first recorded play, UTC
+    timezone: str
+    totals: InsightTotals
+    top_tracks: list[TrackPlays]
+    top_artists: list[ArtistPlays]
+    genres: list[Share]
+    languages: list[Share]
+    untagged_language_seconds: int
+    regions: list[Share]
+    untagged_region_seconds: int
+    hours: list[int]                    # 24 values, seconds per local hour
+    weekdays: list[int]                 # 7 values, Monday first
+    months: list[MonthTotal]
+    recap_months: list[str]
+
+
+class RecapOut(BaseModel):
+    month: str
+    label: str
+    title: str
+    totals: InsightTotals
+    top_tracks: list[TrackPlays]
+    top_artists: list[ArtistPlays]
+    genres: list[Share]
+    languages: list[Share]
+    regions: list[Share]
+    hours: list[int]
+    weekdays: list[int]
+    new_artists: list[str]
+    new_artist_count: int
+    busiest_weekday: str | None
+    peak_hour: int | None
+    top_genre: str | None
+    top_language: str | None
+    top_artist: str | None
+    top_track_title: str | None

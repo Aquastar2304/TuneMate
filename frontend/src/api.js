@@ -231,6 +231,15 @@ export const api = {
     request(`/regional/${country}/search?q=${encodeURIComponent(q)}`),
   regionalForYou: () => request("/regional/for-you"),
 
+  // TuneMate 2.0: Made Just For You, daily playlists, listening insights.
+  recommendations: () => request("/me/recommendations", { timeout: 60000 }),
+  recommendationFeedback: (trackId, signal, undo = false) =>
+    request("/me/recommendations/feedback", { method: "POST", body: { track_id: trackId, signal, undo } }),
+  resetRecommendations: () => request("/me/recommendations", { method: "DELETE" }),
+  daily: () => request("/me/daily", { timeout: 60000 }),
+  insights: (period = "all") => request(`/me/insights?period=${encodeURIComponent(period)}`),
+  recap: (month) => request(`/me/insights/recap/${encodeURIComponent(month)}`),
+
   recent: () => request("/library/recent"),
   logPlay: (trackId) =>
     request(`/library/recent/${trackId}`, { method: "POST" }),

@@ -307,3 +307,43 @@ CREATE TABLE IF NOT EXISTS track_licenses (
     credit          TEXT,
     downloadable    INTEGER NOT NULL DEFAULT 0
 );
+
+-- ==================================================================
+-- TuneMate 2.0, Phases 4 and 5: recommendations and daily playlists
+-- ==================================================================
+
+-- What "Made Just For You" showed, per collection: for "don't repeat
+-- yesterday", for "Why this song?", and for evaluation. Trimmed to the
+-- last 14 days per listener. Reset and Clear history delete these rows.
+CREATE TABLE IF NOT EXISTS recommendation_runs (
+    id          SERIAL PRIMARY KEY,
+    user_id     INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    collection  TEXT    NOT NULL,              -- 'daily_mix', 'discovery_mix', ...
+    for_date    TEXT    NOT NULL,              -- listener-local 'YYYY-MM-DD'
+    track_ids   TEXT    NOT NULL,              -- JSON array, ranked
+    reasons     TEXT    NOT NULL DEFAULT '{}', -- JSON {track_id: {code, params}}
+    weights     TEXT    NOT NULL DEFAULT '{}', -- JSON snapshot of the weights used
+    created_at  TEXT    NOT NULL DEFAULT (to_char(now() AT TIME ZONE 'UTC', 'YYYY-MM-DD HH24:MI:SS'))
+);
+CREATE INDEX IF NOT EXISTS idx_recruns_user
+    ON recommendation_runs(user_id, collection, for_date);
+
+-- "Not for me" (never recommend this again) and "More like this".
+CREATE TABLE IF NOT EXISTS recommendation_feedback (
+    user_id    INTEGER NOT NULL REFERENCES users(id)  ON DELETE CASCADE,
+    track_id   INTEGER NOT NULL REFERENCES tracks(id) ON DELETE CASCADE,
+    signal     TEXT    NOT NULL CHECK (signal IN ('not_interested','more_like_this')),
+    created_at TEXT    NOT NULL DEFAULT (to_char(now() AT TIME ZONE 'UTC', 'YYYY-MM-DD HH24:MI:SS')),
+    PRIMARY KEY (user_id, track_id, signal)
+);
+
+-- Daily playlists: made once per listener-local day, on first open, and
+-- kept for that day so they don't change under the listener.
+CREATE TABLE IF NOT EXISTS daily_playlists (
+    user_id    INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    kind       TEXT    NOT NULL,               -- 'morning_energy', 'deep_focus', ...
+    for_date   TEXT    NOT NULL,               -- listener-local 'YYYY-MM-DD'
+    track_ids  TEXT    NOT NULL,
+    reasons    TEXT    NOT NULL DEFAULT '{}',
+    PRIMARY KEY (user_id, kind, for_date)
+);

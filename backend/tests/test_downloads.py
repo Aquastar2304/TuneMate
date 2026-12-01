@@ -64,7 +64,7 @@ def tracks(client, tmp_path_factory):
                                 "withdrawn": []}), encoding="utf-8")
     regional.load_regional_catalogue(path, force=True)
     return {r["source_id"]: r["id"] for r in db.query(
-        "SELECT id, source_id FROM tracks WHERE source_id LIKE 'DL-%'")}
+        "SELECT id, source_id FROM tracks WHERE source_id LIKE ?", ("DL-%",))}
 
 
 _N = iter(range(10_000))

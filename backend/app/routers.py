@@ -15,12 +15,17 @@ import time
 from datetime import datetime, timedelta, timezone
 from zoneinfo import ZoneInfo, ZoneInfoNotFoundError
 
+from typing import Literal
+
 from fastapi import APIRouter, Depends, Header, Path, Query, Response, status
 from fastapi.responses import RedirectResponse
 
 from . import config, db, mailer, schemas, scheduler, twilio_verify
 from . import preferences as prefs_ref
 from . import regional
+from . import daily as daily_lists
+from . import insights as listening_insights
+from . import personalise
 from .pipeline import get_pipeline
 from .recommend import get_recommender, update_target_vector
 from .security import (
@@ -1188,6 +1193,101 @@ def record_listening(payload: schemas.ListeningEventsIn,
     return schemas.ListeningEventsOut(received=received, stored=stored)
 
 
+# ---------------------------------------------- Made Just For You (2.0)
+def _mixes(user_id: int, entries: list[dict]) -> list[schemas.Mix]:
+    """Turn stored ids and reasons into full tracks, one query for all."""
+    wanted = sorted({t for e in entries for t in e["track_ids"]})
+    rows = {r["id"]: r for r in db.tracks_by_ids(wanted)}
+    full = {t.id: t for t in _tracks_out([rows[i] for i in wanted if i in rows], user_id)}
+    out = []
+    for e in entries:
+        tracks = []
+        for tid in e["track_ids"]:
+            base = full.get(tid)
+            if base is None or not base.playable:
+                continue
+            reason = e["reasons"].get(str(tid)) or {}
+            factors = (e.get("factors") or {}).get(str(tid)) or []
+            tracks.append(schemas.RecommendedTrack(
+                **base.model_dump(),
+                reason=schemas.Reason(code=reason.get("code", "fits"),
+                                      text=personalise.reason_text(reason)) if reason else None,
+                factors=[schemas.Reason(code=f["code"], text=personalise.reason_text(f),
+                                        share=f.get("share")) for f in factors]))
+        out.append(schemas.Mix(key=e["key"], title=e["title"], subtitle=e["subtitle"],
+                               now=bool(e.get("now")), tracks=tracks))
+    return out
+
+
+@me_router.get("/recommendations", response_model=schemas.RecommendationsOut)
+def get_recommendations(user: dict = Depends(current_user)) -> schemas.RecommendationsOut:
+    """Today's "Made Just For You" collections, each track with the reason
+    it was picked. Made once per day (your local day) and kept for the day.
+    With personalisation off, only "New on TuneMate", built from nothing
+    about you."""
+    result = personalise.recommendations(user["id"])
+    return schemas.RecommendationsOut(
+        for_date=result["for_date"], personalised=result["personalised"],
+        locked_reason=result["locked_reason"], needs=result["needs"],
+        collections=_mixes(user["id"], result["collections"]))
+
+
+@me_router.post("/recommendations/feedback", status_code=204)
+def recommendation_feedback(payload: schemas.RecoFeedbackIn,
+                            user: dict = Depends(current_user)) -> Response:
+    """"Not for me" (never suggest it again) or "More like this"."""
+    if db.track_by_id(payload.track_id) is None:
+        raise ApiError("TRACK_NOT_FOUND", "No such track", 404)
+    personalise.give_feedback(user["id"], payload.track_id, payload.signal, payload.undo)
+    return Response(status_code=204)
+
+
+@me_router.delete("/recommendations", response_model=schemas.RecoReset)
+def reset_recommendations(user: dict = Depends(current_user)) -> schemas.RecoReset:
+    """Forget what was recommended and every "Not for me" / "More like this".
+    Preferences, likes and listening history are kept."""
+    return schemas.RecoReset(**personalise.reset(user["id"]))
+
+
+@me_router.get("/daily", response_model=schemas.DailyOut)
+def get_daily(user: dict = Depends(current_user)) -> schemas.DailyOut:
+    """Today's daily playlists: made on the first visit of your day, then
+    kept until tomorrow. Those suited to this time of day come first."""
+    result = daily_lists.daily(user["id"])
+    return schemas.DailyOut(for_date=result["for_date"],
+                            playlists=_mixes(user["id"], result["playlists"]))
+
+
+def _track_plays(user_id: int, items: list[dict]) -> list[schemas.TrackPlays]:
+    rows = db.tracks_by_ids([i["track_id"] for i in items])
+    full = {t.id: t for t in _tracks_out(rows, user_id)}
+    return [schemas.TrackPlays(track=full[i["track_id"]], plays=i["plays"], seconds=i["seconds"])
+            for i in items if i["track_id"] in full]
+
+
+@me_router.get("/insights", response_model=schemas.InsightsOut)
+def get_insights(period: Literal["7d", "30d", "365d", "all"] = Query(default="all"),
+                 user: dict = Depends(current_user)) -> schemas.InsightsOut:
+    """Your listening, counted from the plays TuneMate recorded."""
+    data = listening_insights.insights(user["id"], period)
+    data["top_tracks"] = _track_plays(user["id"], data.pop("top_track_ids"))
+    return schemas.InsightsOut(**data)
+
+
+@me_router.get("/insights/recap/{month}", response_model=schemas.RecapOut)
+def get_recap(month: str = Path(pattern=r"^\d{4}-(0[1-9]|1[0-2])$"),
+              user: dict = Depends(current_user)) -> schemas.RecapOut:
+    """"Your November in Music". Only for a month with real listening."""
+    data = listening_insights.recap(user["id"], month)
+    if data is None:
+        raise ApiError("NO_RECAP", "Not enough listening that month for a recap", 404)
+    data["top_tracks"] = _track_plays(user["id"], data.pop("top_track_ids"))
+    data.pop("untagged_language_seconds", None)
+    data.pop("untagged_region_seconds", None)
+    data.pop("months", None)
+    return schemas.RecapOut(**data)
+
+
 @me_router.delete("/listening-history", response_model=schemas.HistoryCleared)
 def clear_listening_history(user: dict = Depends(current_user)) -> schemas.HistoryCleared:
     """Delete your plays, your recently-played list and per-track feedback.
@@ -1283,8 +1383,12 @@ def regional_search(country: str = Path(min_length=2, max_length=2),
 @regional_router.get("/for-you", response_model=list[schemas.RegionalSection])
 def regional_for_you(user: dict = Depends(current_user)):
     """Regional music picked from what you told us: your state, your
-    languages, your favourite styles. Empty when there is nothing real."""
+    languages, your favourite styles. Empty when there is nothing real, and
+    empty when personalisation is off or the listener is under 18: picking
+    for someone from their answers is a personalised recommendation."""
     prefs = db.preferences_for(user["id"])
+    if not prefs_ref.personalisation_effective(prefs):
+        return []
     sections = regional.sections_for(prefs)
     return [schemas.RegionalSection(key=s["key"], title=s["title"], reason=s["reason"],
                                     tracks=_tracks_out(s["rows"], user["id"]))

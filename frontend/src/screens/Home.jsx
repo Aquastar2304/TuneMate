@@ -1,5 +1,8 @@
 import { useEffect, useState } from "react";
-import { ChevronRight, Heart, MapPin, Music, Sparkles, X } from "lucide-react";
+import { BarChart3, ChevronRight, Heart, MapPin, Music, Sparkles, X } from "lucide-react";
+import { MixCard } from "../components/MixParts.jsx";
+import { useMixes } from "../mixes.js";
+import "./insights.css";
 import { withCover } from "../regionalArt.js";
 import { api, formatGap, minutesUntil } from "../api.js";
 import useNow from "../useNow.js";
@@ -23,8 +26,18 @@ export default function Home({ user, hobbies, hobbyPlaylists, myPlaylists,
                                onOpenHobbyPlaylist, onOpenPlaylist, onLiked,
                                onExplore, onBrowse, onOpenMood, onAddMore,
                                onRegional = () => {},
+                               onMix = () => {}, onInsights = () => {}, onPreferences = () => {},
                                pushState, onEnableNotifications, onDeleteHobby }) {
   const { playTracks, likedCount } = usePlayer();
+  // Made Just For You and the daily playlists (made once per day).
+  const mixes = useMixes();
+  const collections = mixes.reco?.collections || [];
+  const dailyLists = mixes.daily?.playlists || [];
+  // The latest month with a recap, if there is one.
+  const [recapMonth, setRecapMonth] = useState(null);
+  useEffect(() => {
+    api.insights("7d").then((body) => setRecapMonth(body.recap_months[0] || null)).catch(() => {});
+  }, []);
   const [recent, setRecent] = useState(null);
   const [fresh, setFresh] = useState(null);
   // Regional music picked from the listener's own answers (state,
@@ -128,6 +141,25 @@ export default function Home({ user, hobbies, hobbyPlaylists, myPlaylists,
         </Section>
       )}
 
+      {collections.length > 0 && (
+        <Section title="Made just for you"
+                 subtitle={mixes.reco.personalised ? "new every day" : "personalisation is off"}>
+          <div className="mix-row">
+            {collections.map((mix) => (
+              <MixCard key={mix.key} mix={mix} onOpen={() => onMix(`reco:${mix.key}`)} />
+            ))}
+          </div>
+        </Section>
+      )}
+      {mixes.reco?.needs && (
+        <Section title="Made just for you">
+          <div className="notice" style={{ display: "flex", alignItems: "center", gap: 14, flexWrap: "wrap" }}>
+            <span style={{ flex: 1, minWidth: 200 }}>{mixes.reco.needs}</span>
+            <button className="btn small" onClick={onPreferences}>Tell us what you like</button>
+          </div>
+        </Section>
+      )}
+
       {recent === null && <Loading label="Loading your recent plays" />}
 
       {recent && recent.length > 0 && (
@@ -147,9 +179,32 @@ export default function Home({ user, hobbies, hobbyPlaylists, myPlaylists,
         </Section>
       )}
 
+      {dailyLists.length > 0 && (
+        <Section title="Daily mixes" subtitle="made for today">
+          <div className="mix-row">
+            {dailyLists.map((mix) => (
+              <MixCard key={mix.key} mix={mix} onOpen={() => onMix(`daily:${mix.key}`)} />
+            ))}
+          </div>
+        </Section>
+      )}
+
+      {recapMonth && (
+        <section className="section">
+          <button className="home-recap" onClick={() => onInsights(recapMonth)}>
+            <BarChart3 size={22} aria-hidden="true" />
+            <span>
+              <strong>Your {new Date(`${recapMonth}-01T00:00:00`).toLocaleDateString(undefined, { month: "long" })} in Music</strong>
+              <small>Your month, in songs and minutes</small>
+            </span>
+            <ChevronRight size={20} aria-hidden="true" />
+          </button>
+        </section>
+      )}
+
       {hobbies.length > 0 && (
         <Section
-          title="Made for you"
+          title="Based on your hobbies"
           subtitle="from your routine"
           onMore={onAddMore}
           moreLabel="Add hobbies"
@@ -177,7 +232,7 @@ export default function Home({ user, hobbies, hobbyPlaylists, myPlaylists,
       )}
 
       {hobbies.length === 0 && (
-        <Section title="Made for you">
+        <Section title="Based on your hobbies">
           <Empty
             icon={<Sparkles size={34} strokeWidth={1.8} />}
             title="No hobby playlists yet"

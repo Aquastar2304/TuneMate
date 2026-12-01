@@ -3,7 +3,7 @@ import { useRef } from "react";
 import { moved, useDragReorder } from "../useDragReorder.js";
 import { formatDuration } from "../api.js";
 import { usePlayer } from "../player/PlayerProvider.jsx";
-import { GripVertical, ListPlus, Minus, Play } from "lucide-react";
+import { GripVertical, ListPlus, Minus, Play, ThumbsDown } from "lucide-react";
 import { Equalizer, LikeButton } from "./Motion.jsx";
 import { DownloadButton } from "./DownloadButton.jsx";
 import { useSavedIds } from "../offline/downloads.js";
@@ -37,6 +37,7 @@ export default function TrackList({
   onAddTo = null, onRemove = null, onReorder = null,
   readOnly = false, startIndex = 0,
   removeTitle = "Remove from this playlist", removeAlways = false,
+  noteFor = null, onNotForMe = null,
 }) {
   const { track: current, playing, playTracks } = usePlayer();
   const savedIds = useSavedIds();
@@ -56,7 +57,7 @@ export default function TrackList({
   // so the duration never sits under them and every row lines up.
   const canDownload = !readOnly && tracks.some((t) => t.downloadable);
   const buttons = 1 + (readOnly ? 0 : 1) + (onAddTo && !readOnly ? 1 : 0)
-    + (onRemove ? 1 : 0) + (canDownload ? 1 : 0);
+    + (onRemove ? 1 : 0) + (canDownload ? 1 : 0) + (onNotForMe ? 1 : 0);
   const actionsWidth = buttons * 32 + (buttons - 1) * 6 + 8;
 
   const extraLabel = extraColumn === "liked_at" ? "Date added"
@@ -155,6 +156,16 @@ export default function TrackList({
                   )}
                   {item.artist}
                 </span>
+                {noteFor && (() => {
+                  // Why this song is here (Made Just For You): tap for the details.
+                  const note = noteFor(item);
+                  return note ? (
+                    <button className="t-reason" onClick={note.onClick}
+                            aria-label={`${note.text}. Why this song?`}>
+                      {note.text}
+                    </button>
+                  ) : null;
+                })()}
               </span>
             </span>
 
@@ -181,6 +192,12 @@ export default function TrackList({
               {!readOnly && <LikeButton trackId={item.id} title={item.title} />}
               {canDownload && (
                 <span className="only-wide dl-slot"><DownloadButton track={item} size={17} /></span>
+              )}
+              {onNotForMe && (
+                <button className="mini" onClick={() => onNotForMe(item)}
+                        aria-label={`Not for me: ${item.title}`} title="Not for me">
+                  <ThumbsDown size={16} />
+                </button>
               )}
               {onAddTo && !readOnly && (
                 <button

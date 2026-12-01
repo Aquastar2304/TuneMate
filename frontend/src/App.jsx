@@ -32,6 +32,8 @@ import Profile, { ProfileMenu } from "./screens/Profile.jsx";
 import Onboarding from "./screens/Onboarding.jsx";
 import Regional from "./screens/Regional.jsx";
 import Downloads from "./screens/Downloads.jsx";
+import Mix from "./screens/Mix.jsx";
+import Insights from "./screens/Insights.jsx";
 import { downloads, useDownloadCount } from "./offline/downloads.js";
 import { tokenOwner } from "./player/listening.js";
 import { WifiOff } from "lucide-react";
@@ -498,6 +500,13 @@ function Workspace({ onSignOut }) {
                         onLiked={() => go("liked")}
                         onDownloads={() => go("downloads")}
                         onExplore={() => go("explore")} />;
+      case "mix":
+        return <Mix key={String(route.id)} mixId={route.id} onBack={() => back("home")}
+                    onAddTo={setAdding} />;
+      case "insights":
+        return <Insights key={String(route.id || "all")}
+                         month={typeof route.id === "string" && /^\d{4}-\d{2}$/.test(route.id) ? route.id : null}
+                         onGo={go} />;
       case "downloads":
         return <Downloads offline={!online} onExplore={() => go("explore")} />;
       case "liked":
@@ -542,6 +551,9 @@ function Workspace({ onSignOut }) {
                      onExplore={() => go("explore")}
                      onBrowse={() => go("browse")}
                      onRegional={(code) => go("regional", code)}
+                     onMix={(id) => go("mix", id)}
+                     onInsights={(month) => go("insights", month)}
+                     onPreferences={() => go("profile")}
                      onOpenMood={(mood, label) => go("mood", mood, label)}
                      onAddMore={() => go("input")}
                      pushState={pushState}

@@ -1,10 +1,11 @@
 import { useEffect, useMemo, useState } from "react";
 import {
   CalendarClock, Eraser, Globe2, Headphones, History, Languages, MapPin, Music2,
-  ShieldCheck, Sparkles, UserRound,
+  RotateCcw, ShieldCheck, Sparkles, UserRound,
 } from "lucide-react";
 import { api } from "../api.js";
 import { Confirm } from "../components/Bits.jsx";
+import { forgetMixes } from "../mixes.js";
 import Onboarding from "./Onboarding.jsx";
 
 /* Profile → Music preferences and Privacy (TuneMate 2.0, phase 1).
@@ -96,8 +97,23 @@ export default function ProfilePreferences({ user, onUserChange, toast, listenin
     setBusy(true);
     try {
       await api.clearListening();
+      forgetMixes();
       setPrefs(await api.preferences());
       toast("Listening history cleared", "ok");
+    } catch (error) {
+      toast(error.message, "warn");
+    } finally {
+      setBusy(false);
+    }
+  };
+
+  const resetRecommendations = async () => {
+    setAsking(null);
+    setBusy(true);
+    try {
+      await api.resetRecommendations();
+      forgetMixes();
+      toast("Recommendations reset", "ok");
     } catch (error) {
       toast(error.message, "warn");
     } finally {
@@ -120,6 +136,12 @@ export default function ProfilePreferences({ user, onUserChange, toast, listenin
         <Confirm title="Clear listening history?"
                  body="This deletes every play TuneMate has recorded for you, your recently played list and your track feedback. Likes, playlists, hobbies and preferences stay. This cannot be undone."
                  confirmLabel="Clear history" onConfirm={clearHistory}
+                 onCancel={() => setAsking(null)} />
+      )}
+      {asking === "reset" && (
+        <Confirm title="Reset recommendations?"
+                 body={'Your mixes and daily playlists will be made again from scratch, and every "Not for me" and "More like this" is forgotten. Your preferences, likes and listening history stay.'}
+                 confirmLabel="Reset" danger={false} onConfirm={resetRecommendations}
                  onCancel={() => setAsking(null)} />
       )}
       {asking === "details" && (
@@ -165,10 +187,10 @@ export default function ProfilePreferences({ user, onUserChange, toast, listenin
             <strong>Personalisation</strong>
             <small>
               {locked
-                ? "Off for under-18 accounts. Suggestions use only the answers you gave."
+                ? "Off for under-18 accounts. Nothing you play is recorded and mixes aren't made for you."
                 : on
                   ? "On. TuneMate learns from what you play, finish and skip."
-                  : "Off. Nothing you play is recorded."}
+                  : "Off. Nothing you play is recorded and mixes aren't made for you."}
             </small>
           </span>
           <button role="switch" aria-checked={on} aria-label="Personalisation"
@@ -186,6 +208,16 @@ export default function ProfilePreferences({ user, onUserChange, toast, listenin
           </span>
           <button className="btn ghost small" disabled={busy} onClick={() => setAsking("history")}>
             Clear
+          </button>
+        </div>
+        <div className="setting">
+          <span className="set-ico"><RotateCcw size={18} /></span>
+          <span className="set-text">
+            <strong>Recommendations</strong>
+            <small>Start your mixes again and forget "Not for me" choices.</small>
+          </span>
+          <button className="btn ghost small" disabled={busy} onClick={() => setAsking("reset")}>
+            Reset
           </button>
         </div>
         <div className="setting">

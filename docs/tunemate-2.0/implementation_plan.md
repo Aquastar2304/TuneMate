@@ -44,7 +44,7 @@
   - the player prefers the local copy.
 - **APK:** only if S1(b) fails. Then a native offline screen, v8, overwriting `Downloads\TuneMate.apk`.
 
-> **Status (2026-12-01):** Phases 2 and 3 are done, with a state grid in place of the map. See DEVLOG.
+> **Status (2026-12-01):** all phases are done: 1, 1b (offline downloads), 2 and 3 (with a state grid in place of the map), 4, 5 and 6. See DEVLOG.
 
 ### Phase 2: the India map and regional metadata
 - **Data:**

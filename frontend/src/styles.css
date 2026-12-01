@@ -1002,8 +1002,11 @@ body.is-dragging, body.is-dragging * { user-select: none; cursor: grabbing; }
   .tracks-head { display: none; }
   /* Phones: the row itself is the play button, so the separate one goes
      and the heart gets a full-size touch target with room around it. */
-  .trow { grid-template-columns: minmax(0, 1fr) 44px 38px;
+  /* The actions column fits its buttons: a heart, and on some lists a
+     second button (Not for me, Remove download). */
+  .trow { grid-template-columns: minmax(0, 1fr) 44px auto;
           padding: 10px 0 10px 8px; gap: 8px; }
+  .trow .t-acts { gap: 2px; }
   .trow .row-play { display: none; }
   .trow .mini { width: 38px; height: 38px; font-size: 16px; }
   .trow .t-acts { justify-content: flex-end; }
@@ -1011,7 +1014,7 @@ body.is-dragging, body.is-dragging * { user-select: none; cursor: grabbing; }
   .main { scrollbar-gutter: auto; scrollbar-width: none; }
   .main::-webkit-scrollbar { display: none; }
   .trow .t-index, .trow .t-genre, .trow .t-extra { display: none; }
-  .tracks.reorderable .trow { grid-template-columns: 30px minmax(0, 1fr) 44px 38px; }
+  .tracks.reorderable .trow { grid-template-columns: 30px minmax(0, 1fr) 44px auto; }
   .tracks.reorderable .trow .t-index { display: block; }
   /* Phone layout: the handle is always shown, mouse or finger. */
   .tracks.reorderable .trow .grip { display: block; }
@@ -1288,4 +1291,50 @@ body.modal-open .main { overflow: hidden; }
   .shell.offline-shell { grid-template-rows: minmax(0, 1fr) calc(var(--player-h) + var(--sab)); }
   .shell.offline-shell .player { padding-bottom: var(--sab); }
   .shell.offline-shell.no-player { grid-template-rows: minmax(0, 1fr); padding-bottom: var(--sab); }
+}
+
+/* ------------------------------------------ Made Just For You (2.0) */
+.mix-cover {
+  display: grid; aspect-ratio: 1; width: 100%; border-radius: 10px; overflow: hidden;
+  box-shadow: 0 6px 18px rgba(0, 0, 0, 0.35);
+}
+.mix-cover.mosaic { grid-template-columns: 1fr 1fr; grid-template-rows: 1fr 1fr; }
+.mix-cover.mosaic img { width: 100%; height: 100%; object-fit: cover; display: block; }
+.mix-cover.plain { place-items: end start; padding: 12px; }
+.mix-cover.plain span {
+  font-family: inherit; font-weight: 800; font-size: 17px; line-height: 1.1; color: #fff;
+  text-shadow: 0 1px 6px rgba(0, 0, 0, 0.35);
+}
+.hero-art.mix-cover { width: 186px; height: 186px; }
+.hero-art.mix-cover.plain span { font-size: 24px; }
+.mix-now {
+  margin-left: 8px; padding: 1px 7px; border-radius: 999px; font-size: 11px; font-weight: 700;
+  background: var(--accent-soft); color: var(--accent); vertical-align: 2px;
+}
+.mix-row { display: grid; grid-auto-flow: column; grid-auto-columns: minmax(150px, 180px); gap: 14px;
+  overflow-x: auto; padding-bottom: 6px; scroll-snap-type: x mandatory; }
+.mix-row > * { scroll-snap-align: start; }
+.mix-foot { color: var(--dim); font-size: 12.5px; margin-top: 14px; }
+.trow .t-reason {
+  all: unset; cursor: pointer; display: block; max-width: 100%; margin-top: 2px;
+  color: var(--accent); font-size: 12px; overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
+}
+.trow .t-reason:hover { text-decoration: underline; }
+.trow .t-reason:focus-visible { outline: 2px solid var(--accent); border-radius: 4px; }
+
+.why-sheet { position: relative; max-width: 420px; }
+.why-close { position: absolute; top: 10px; right: 10px; }
+.why-sheet .eyebrow { display: flex; align-items: center; gap: 6px; }
+.why-artist { color: var(--muted); margin-bottom: 14px; }
+.why-factors { list-style: none; padding: 0; margin: 0 0 16px; display: flex; flex-direction: column; gap: 12px; }
+.why-factors li { display: flex; flex-direction: column; gap: 6px; font-size: 14px; }
+.why-bar { height: 6px; border-radius: 3px; background: var(--elevated); overflow: hidden; }
+.why-bar span { display: block; height: 100%; background: var(--accent); border-radius: 3px; }
+.why-said { color: var(--ok); font-size: 13px; margin-bottom: 10px; }
+.why-said.warn { color: var(--danger); }
+.why-actions { justify-content: space-between; }
+
+@media (max-width: 700px) {
+  .hero-art.mix-cover { width: 132px; height: 132px; }
+  .mix-row { grid-auto-columns: minmax(138px, 46%); }
 }

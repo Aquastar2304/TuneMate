@@ -117,3 +117,61 @@
   - with the web server and backend both stopped, the app opened, "Play your downloads" showed the 16 songs, and a song played from its saved file;
   - seeking worked.
 - **Not checked:** the Android app (loads the live site) in flight mode. It needs the deployed site and an emulator run.
+
+## 2026-12-01: Phases 4, 5 and 6 (recommendations, daily playlists, insights, hardening)
+
+### Phase 4: Made Just For You (`app/personalise.py`)
+- **Scoring:** an explainable hybrid score for every playable track. It uses:
+  - language, home state and played states, genre and regional style, mood/taste (six audio features);
+  - the hobby fit, artists named or often played, engagement, how many listeners liked or finished a track, and novelty;
+  - minus skips and anything heard recently or shown yesterday.
+  - The weights are in `DEFAULT_WEIGHTS` and can be overridden with the `RECO_WEIGHTS` environment variable (JSON).
+- **Selection:** MMR re-ranking with an artist cap; a 30% discovery quota outside the home state and languages; a jitter seeded by day; and no artist twice in a row when avoidable (checked against every arrangement of up to 8 songs).
+- **Collections:** Daily Mix, Mood Today, Regional Favourites, Language Mix, For <hobby>, Discovery Mix, New Music For You, Hidden Gems, All-Time Favourites, Throwback.
+  - A collection with fewer than 5 real candidates is hidden, never padded.
+  - Throwback needs plays or likes over 30 days old.
+- **Reasons:**
+  - Every song carries the largest term of its score as its reason, so it is true by construction.
+  - "Why this song?" shows the top three terms and their shares.
+  - Mood Today only says "what you play in the …" when it was learnt from plays; otherwise it says "Suits the …".
+- **Stored:** `recommendation_runs`, one row per collection per listener-local day, kept 14 days. The same day gives the same lists.
+- **Feedback:**
+  - "Not for me" removes a song at once and for good.
+  - "More like this" feeds the taste profile.
+  - Reset recommendations forgets all of it; Clear history also clears runs and daily playlists.
+- **Privacy:**
+  - With personalisation off or under 18, nothing personal is used and nothing is stored; only "New on TuneMate" is shown.
+  - **Fixed on the way:** "Regional for you" ignored the personalisation switch and the under-18 rule. It now returns nothing in those cases, and Profile's wording says so.
+
+### Phase 5: daily playlists and insights
+- **Daily playlists (`app/daily.py`):**
+  - Morning Energy, Deep Focus, Workout Energy, Evening Unwind, Late Night Thoughts, Weekend Vibes (weekends only), Regional Discoveries, Language Favourites, Songs You Might Have Missed, New Independent Music.
+  - Made on the first visit of the listener's day and stored in `daily_playlists`.
+  - Next day: songs the listener enjoyed carry over (at most half), up to 40% in all. "Not for me" and recent skips never return.
+  - The ones that suit the current time of day come first, marked "Now".
+- **Insights (`app/insights.py`, `#/insights`):**
+  - Totals, top songs and artists, genres, languages and states (with untagged time reported, not guessed), hours, weekdays and months.
+  - All in the listener's timezone, counted from the first recorded play, with the period switchable (7 days, 30 days, year, all).
+  - Charts are hand-made SVG with screen-reader summaries.
+- **Monthly recap (`#/insights/YYYY-MM`):** only for months with 5 or more plays. Total time, top song, artist, genre and language, new artists, busiest day, peak hour.
+- **Home order:** Made just for you → Jump back in → Daily mixes → recap card → Based on your hobbies (renamed from "Made for you") → Regional for you → Explore India → Fresh → Browse → Library.
+
+### Phase 6: hardening
+- **Postgres:** the full backend suite ran against a throwaway local Postgres 16 (Docker) as well as SQLite. 411 passed on each. One test-only SQLite date expression and one literal `%` were made database-neutral.
+- **Security review of the new endpoints:**
+  - all six need a session and touch only the caller's rows;
+  - track ids are checked;
+  - signal and period are enums and the month is a pattern;
+  - SQL is never built from input;
+  - shared playlists expose nothing new.
+- **Layout:** the phone track row's action column now fits two buttons (it overlapped the duration). Checked at 375, 768 and 1280 px.
+- **Performance:** first build of all collections took 0.19 s on the local catalogue (3,975 playable tracks); a stored day is reused in 0.03 s.
+- **Tests:**
+  - backend 411 passed (SQLite and Postgres);
+  - frontend 66 passed;
+  - build OK.
+- **Browser check** (local, phone/tablet/desktop):
+  - Home mixes, a mix with reasons, "Why this song?", "Not for me";
+  - Insights (54 plays, hours in IST) and the November recap.
+- **Not done:** the Android emulator run. Signing in to the app needs an account on the live site, which was not created without asking. Test on the phone: open Home, a mix, Insights, and flight mode with downloads.
+- **Still open:** F1 (Jamendo's filtered API returns 0) is on Jamendo's side.

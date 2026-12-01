@@ -1038,7 +1038,8 @@ def listening_summary(user_id: int) -> dict:
 def clear_listening_history(user_id: int) -> dict:
     """Delete everything recorded about what this listener played.
 
-    Plays, the recently-played list and per-track feedback go. Likes,
+    Plays, the recently-played list, per-track feedback and the mixes made
+    from them go. Likes,
     playlists, hobbies and preferences stay: those are things the listener
     chose, not things that were recorded about them.
     """
@@ -1051,6 +1052,11 @@ def clear_listening_history(user_id: int) -> dict:
                 "DELETE FROM recently_played WHERE user_id = ?", (user_id,)).rowcount,
             "feedback": conn.execute(
                 "DELETE FROM feedback WHERE user_id = ?", (user_id,)).rowcount,
+            # Mixes and daily playlists were made from those plays (2.0).
+            "recommendation_runs": conn.execute(
+                "DELETE FROM recommendation_runs WHERE user_id = ?", (user_id,)).rowcount,
+            "daily_playlists": conn.execute(
+                "DELETE FROM daily_playlists WHERE user_id = ?", (user_id,)).rowcount,
         }
         conn.commit()
         return {k: max(v, 0) for k, v in counts.items()}
