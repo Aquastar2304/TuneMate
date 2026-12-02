@@ -1,3 +1,4 @@
+import { useDismiss } from "../navigation.js";
 import { useEffect, useState } from "react";
 import { createPortal } from "react-dom";
 import { usePlayer } from "../player/PlayerProvider.jsx";
@@ -95,7 +96,7 @@ export function Loading({ label = "Loading" }) {
 export function Confirm({ title, body, confirmLabel = "Delete",
                           danger = true, onConfirm, onCancel }) {
   return (
-    <Overlay>
+    <Overlay onDismiss={onCancel}>
     <div className="scrim" role="dialog" aria-modal="true"
          onClick={(e) => { if (e.target === e.currentTarget) onCancel(); }}>
       <div className="modal">
@@ -117,11 +118,14 @@ export function Confirm({ title, body, confirmLabel = "Delete",
 /* Every popup is drawn at the top of the page (a portal), not inside the
  * screen that opened it, so no scrolling or animated parent can clip or
  * shift it; and the page behind stays still while it is open. */
-export function Overlay({ children }) {
+export function Overlay({ children, onDismiss = null }) {
   useEffect(() => {
     document.body.classList.add("modal-open");
     return () => document.body.classList.remove("modal-open");
   }, []);
+  // Back (Android, the edge swipe, the browser) closes it with onDismiss;
+  // without one, Back is used up here instead of leaving the screen.
+  useDismiss(onDismiss);
   return createPortal(children, document.body);
 }
 
@@ -139,7 +143,7 @@ export function NameDialog({ title, initial = "", placeholder = "My playlist",
     if (!empty) onSubmit(value.trim());
   };
   return (
-    <Overlay>
+    <Overlay onDismiss={onCancel}>
     <div className="scrim" role="dialog" aria-modal="true" aria-label={title}
          onClick={(e) => { if (e.target === e.currentTarget) onCancel(); }}>
       <form className="modal" onSubmit={submit} noValidate>

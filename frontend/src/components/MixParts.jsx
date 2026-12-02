@@ -83,7 +83,7 @@ export function WhySheet({ track, onClose, onDone }) {
   };
 
   return (
-    <Overlay>
+    <Overlay onDismiss={onClose}>
       <div className="scrim" role="dialog" aria-modal="true" aria-label={`Why ${track.title}?`}
            onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}>
         <div className="modal why-sheet">

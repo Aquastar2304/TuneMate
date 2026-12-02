@@ -191,7 +191,7 @@ export default function TrackList({
               )}
               {!readOnly && <LikeButton trackId={item.id} title={item.title} />}
               {canDownload && (
-                <span className="only-wide dl-slot"><DownloadButton track={item} size={17} /></span>
+                <span className="dl-slot"><DownloadButton track={item} size={17} /></span>
               )}
               {onNotForMe && (
                 <button className="mini" onClick={() => onNotForMe(item)}

@@ -63,7 +63,7 @@ export default function AddSongs({ playlist, onClose, onAdded }) {
   };
 
   return (
-    <Overlay>
+    <Overlay onDismiss={onClose}>
     <div className="scrim sheet-scrim" role="dialog" aria-modal="true" aria-label="Add songs"
          onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}>
       <div className="modal add-songs">

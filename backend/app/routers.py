@@ -26,6 +26,8 @@ from . import regional
 from . import daily as daily_lists
 from . import insights as listening_insights
 from . import personalise
+from . import notify
+from . import recent
 from .pipeline import get_pipeline
 from .recommend import get_recommender, update_target_vector
 from .security import (
@@ -635,6 +637,8 @@ def _track_out(row, liked_ids: set[int] | None = None,
         source=_column(row, "source"),
         downloadable=regional.download_allowed(_column(row, "source"), bool(audio),
                                                lic or None),
+        download_reason=regional.download_reason(_column(row, "source"), bool(audio),
+                                                 lic or None),
         liked=row["id"] in liked_ids if liked_ids is not None else False,
         liked_at=_column(row, "liked_at"),
         added_at=_column(row, "added_at"),
@@ -696,6 +700,9 @@ def refresh_playlist(playlist_id: int, user: dict = Depends(current_user)):
     tracks = get_recommender().recommend(mood=hobby["mood"], target=target)
     db.upsert_playlist(user["id"], hobby["id"], row["name"],
                        [t.id for t in tracks])
+    notify.create(user["id"], "playlist", f"{row['name']} has new songs",
+                  f"Refreshed for {hobby['activity']}.", f"#/hobby/{playlist_id}",
+                  f"refresh:{playlist_id}:{int(time.time())}")
 
     refreshed = db.playlist_by_id(playlist_id, user["id"])
     base = _playlist_out(refreshed)
@@ -1246,7 +1253,11 @@ def recommendation_feedback(payload: schemas.RecoFeedbackIn,
 def reset_recommendations(user: dict = Depends(current_user)) -> schemas.RecoReset:
     """Forget what was recommended and every "Not for me" / "More like this".
     Preferences, likes and listening history are kept."""
-    return schemas.RecoReset(**personalise.reset(user["id"]))
+    counts = personalise.reset(user["id"])
+    notify.create(user["id"], "account", "Recommendations reset",
+                  "Your mixes will be made again from scratch.", "#/",
+                  f"reset:{int(time.time())}")
+    return schemas.RecoReset(**counts)
 
 
 @me_router.get("/daily", response_model=schemas.DailyOut)
@@ -1288,13 +1299,71 @@ def get_recap(month: str = Path(pattern=r"^\d{4}-(0[1-9]|1[0-2])$"),
     return schemas.RecapOut(**data)
 
 
+# ----------------------------------------------------- notifications
+def _settle_notifications(user_id: int) -> None:
+    """The ones due by date rather than by an event (welcome, monthly recap),
+    written before anything is counted so the bell and the list agree."""
+    notify.create(user_id, "account", "Welcome to TuneMate",
+                  "Your mixes, daily playlists and reminders will show up here.",
+                  "#/", "welcome")
+    notify.check_recap(user_id)
+
+
+@me_router.get("/notifications", response_model=schemas.NotificationsOut)
+def list_notifications(user: dict = Depends(current_user)) -> schemas.NotificationsOut:
+    """Your notifications, newest first, and how many are unread. Only ever
+    your own: the id comes from the session."""
+    _settle_notifications(user["id"])
+    return schemas.NotificationsOut(
+        unread=notify.unread_count(user["id"]),
+        items=[schemas.NotificationOut(**n) for n in notify.list_for(user["id"])])
+
+
+@me_router.get("/notifications/unread", response_model=schemas.UnreadOut)
+def unread_notifications(user: dict = Depends(current_user)) -> schemas.UnreadOut:
+    _settle_notifications(user["id"])
+    return schemas.UnreadOut(unread=notify.unread_count(user["id"]))
+
+
+@me_router.post("/notifications/{notification_id}/read", response_model=schemas.UnreadOut)
+def read_notification(notification_id: int, user: dict = Depends(current_user)) -> schemas.UnreadOut:
+    notify.mark_read(user["id"], notification_id)
+    return schemas.UnreadOut(unread=notify.unread_count(user["id"]))
+
+
+@me_router.post("/notifications/read-all", response_model=schemas.UnreadOut)
+def read_all_notifications(user: dict = Depends(current_user)) -> schemas.UnreadOut:
+    notify.mark_all_read(user["id"])
+    return schemas.UnreadOut(unread=0)
+
+
+# ------------------------------------------------------ jump back in
+@me_router.get("/recent-items", response_model=list[schemas.RecentItem])
+def recent_items(user: dict = Depends(current_user)):
+    """Recent songs and recent playlists/mixes together, newest first."""
+    items = recent.recent_items(user["id"])
+    rows = [i["row"] for i in items if i["type"] == "track"]
+    tracks = {t.id: t for t in _tracks_out(rows, user["id"])}
+    out = []
+    for i in items:
+        if i["type"] == "track":
+            out.append(schemas.RecentItem(type="track", track=tracks[i["row"]["id"]]))
+        else:
+            out.append(schemas.RecentItem(**{k: v for k, v in i.items() if k != "row"}))
+    return out
+
+
 @me_router.delete("/listening-history", response_model=schemas.HistoryCleared)
 def clear_listening_history(user: dict = Depends(current_user)) -> schemas.HistoryCleared:
     """Delete your plays, your recently-played list and per-track feedback.
 
     Likes, playlists, hobbies and preferences are kept.
     """
-    return schemas.HistoryCleared(**db.clear_listening_history(user["id"]))
+    cleared = db.clear_listening_history(user["id"])
+    notify.create(user["id"], "account", "Listening history cleared",
+                  "TuneMate no longer has a record of what you played before now.",
+                  "#/profile", f"cleared:{int(time.time())}")
+    return schemas.HistoryCleared(**cleared)
 
 
 # ==================================================================

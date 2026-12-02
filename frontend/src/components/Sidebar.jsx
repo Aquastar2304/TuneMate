@@ -1,6 +1,6 @@
 import Logo from "./Logo.jsx";
 import {
-  ArrowDownToLine, BarChart3, Heart, Home, LayoutGrid, Library, ListMusic, MapPin, Plus, Sparkles,
+  ArrowDownToLine, BarChart3, Heart, Home, Library, ListMusic, MapPin, Plus, Search, Sparkles,
 } from "lucide-react";
 import { usePlayer } from "../player/PlayerProvider.jsx";
 
@@ -10,7 +10,7 @@ import { usePlayer } from "../player/PlayerProvider.jsx";
 
 const DISCOVER = [
   { id: "home",    Icon: Home,       label: "Home" },
-  { id: "browse",  Icon: LayoutGrid, label: "Browse Categories" },
+  { id: "search",  Icon: Search,     label: "Search" },
   { id: "regional", Icon: MapPin,    label: "Regional" },
 ];
 const PERSONAL = [
@@ -49,7 +49,9 @@ export default function Sidebar({ route, onGo, playlists, onCreate }) {
 
       <div className="nav-group">
         {DISCOVER.map((item) => (
-          <Item key={item.id} item={item} onGo={onGo} active={route.name === item.id} />
+          <Item key={item.id} item={item} onGo={onGo}
+                active={route.name === item.id
+                  || (item.id === "search" && ["browse", "genre", "mood"].includes(route.name))} />
         ))}
       </div>
 
@@ -96,7 +98,7 @@ export default function Sidebar({ route, onGo, playlists, onCreate }) {
 export function TabBar({ route, onGo }) {
   const tabs = [
     { id: "home",    Icon: Home,       label: "Home" },
-    { id: "browse",  Icon: LayoutGrid, label: "Browse" },
+    { id: "search",  Icon: Search,     label: "Search" },
     { id: "regional", Icon: MapPin,    label: "Regional" },
     { id: "ai",      Icon: Sparkles,   label: "For you" },
     { id: "library", Icon: Library,    label: "Library" },
@@ -105,6 +107,7 @@ export function TabBar({ route, onGo }) {
     <nav className="tabbar" aria-label="Sections">
       {tabs.map(({ id, Icon, label }) => {
         const active = route.name === id || (id === "ai" && route.name === "hobby")
+          || (id === "search" && ["browse", "genre", "mood"].includes(route.name))
           || (id === "library" && route.name === "downloads");
         return (
           <button key={id} className={active ? "active" : ""} onClick={() => onGo(id)}

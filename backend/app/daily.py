@@ -162,7 +162,14 @@ def daily(user_id: int, now: dt.datetime | None = None) -> dict:
                        "VALUES (?, ?, ?, ?, ?)", (user_id, kind, day, json.dumps(ids), json.dumps(reasons)))
         db.execute("DELETE FROM daily_playlists WHERE user_id = ? AND for_date < ?",
                    (user_id, (today - dt.timedelta(days=7)).isoformat()))
+        first_of_day = not stored
         stored = _stored(user_id, day)
+        made = [k for k in wanted if k in stored and len(json.loads(stored[k]["track_ids"] or "[]")) >= MIN_TRACKS]
+        if first_of_day and made:
+            from .notify import create as notify
+            notify(user_id, "daily", "Your daily mixes are ready",
+                   f"{len(made)} playlists for today, like {KINDS[made[0]]['title']}.",
+                   f"#/mix/daily:{made[0]}", f"daily:{day}")
 
     excluded = P.excluded_ids(user_id)
     band = P.band_of(here.hour)

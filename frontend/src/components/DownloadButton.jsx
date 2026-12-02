@@ -1,5 +1,5 @@
 import { useState } from "react";
-import { ArrowDownToLine, Check, CircleAlert, X } from "lucide-react";
+import { ArrowDownToLine, Ban, Check, CircleAlert, X } from "lucide-react";
 import { downloads, useDownloads } from "../offline/downloads.js";
 
 /* Download controls (Phase 1b). Shown only for songs the server marked
@@ -23,9 +23,25 @@ function Ring({ value, size }) {
   );
 }
 
-export function DownloadButton({ track, size = 18, className = "mini", source = downloads }) {
+export function DownloadButton({ track, size = 18, className = "mini", source = downloads,
+                                showUnavailable = false }) {
   const state = useDownloads(source);
-  if (!track?.downloadable || !track.audio_url) return null;
+  const [said, setSaid] = useState(false);
+  if (!track?.downloadable || !track.audio_url) {
+    // Where there is room (the players), say why instead of hiding it.
+    if (!showUnavailable || !track) return null;
+    const why = track.download_reason || "This song can't be downloaded";
+    return (
+      <span className="dl-wrap">
+        <button className={`${className} dl-btn off`} aria-disabled="true"
+                aria-label={`Download not available: ${why}`} title={why}
+                onClick={() => { setSaid(true); setTimeout(() => setSaid(false), 3200); }}>
+          <Ban size={size - 2} />
+        </button>
+        {said && <span className="dl-why" role="status">{why}</span>}
+      </span>
+    );
+  }
   const id = track.id;
   const saved = state.saved.has(id);
   const progress = state.progress.has(id) ? state.progress.get(id) : undefined;

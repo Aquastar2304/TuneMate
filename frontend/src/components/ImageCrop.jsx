@@ -84,7 +84,7 @@ export default function ImageCrop({ file, round = false, size = 256, title = "Cr
   };
 
   return (
-    <Overlay>
+    <Overlay onDismiss={onCancel}>
     <div className="scrim" role="dialog" aria-modal="true" aria-label={title}
          onClick={(e) => { if (e.target === e.currentTarget) onCancel(); }}>
       <div className="modal crop-modal">

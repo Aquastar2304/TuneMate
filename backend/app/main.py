@@ -43,11 +43,16 @@ async def lifespan(app: FastAPI):
     # The reviewed regional catalogue (data/regional/tracks.json). Skipped
     # in one query when the file has not changed since the last boot. A
     # problem here must not stop the API: the rest of the app still works.
-    from .regional import load_regional_catalogue
+    from .regional import load_audius_rights, load_regional_catalogue
     try:
         load_regional_catalogue()
     except Exception:                                   # noqa: BLE001
         log.exception("regional catalogue could not be applied")
+    # Which Audius songs their artists allow to be downloaded.
+    try:
+        load_audius_rights()
+    except Exception:                                   # noqa: BLE001
+        log.exception("Audius download rights could not be applied")
 
     began = time.perf_counter()
     from .pipeline import get_pipeline

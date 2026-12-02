@@ -910,6 +910,12 @@ def recommendations(user_id: int, now: dt.datetime | None = None) -> dict:
                 _store_run(user_id, c.key, today, entry)
         if personalised and built:
             _trim_runs(user_id, here.date())
+            if not stored:                       # the first mixes of this day
+                from .notify import create as notify
+                first = next(k for k in ORDER if k in built)
+                notify(user_id, "mixes", "New mixes made for you",
+                       f"{len(built)} mixes for today, starting with {built[first]['title']}.",
+                       f"#/mix/reco:{first}", f"mixes:{today}")
 
     out = []
     for key in ORDER:

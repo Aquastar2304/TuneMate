@@ -75,6 +75,46 @@ export const currentIdx = () => {
 export const entryKey = () => `${currentIdx()}|${window.location.hash || "#/"}`;
 
 let lastBackAt = 0;
+
+/* Open popups, top last. Each registers how it closes (useDismiss), so Back
+ * closes the top one. A popup that can't be dismissed (first-run setup)
+ * registers nothing to call: Back is then swallowed rather than taken as
+ * "leave the app". Found on Android: a dialog with no close-on-backdrop
+ * handler used to eat every Back while it was open. */
+const dismissers = [];
+
+export function useDismiss(onDismiss) {
+  const live = useRef(onDismiss);
+  live.current = onDismiss;
+  useEffect(() => {
+    const entry = { close: () => (live.current ? live.current() : undefined) };
+    dismissers.push(entry);
+    return () => {
+      const at = dismissers.lastIndexOf(entry);
+      if (at >= 0) dismissers.splice(at, 1);
+    };
+  }, []);
+}
+
+/* A backdrop with no handler of its own: press its own Cancel-like button. */
+function closeScrim(scrim) {
+  scrim.dispatchEvent(new MouseEvent("click", { bubbles: true }));
+  setTimeout(() => {
+    if (!scrim.isConnected) return;
+    const buttons = [...scrim.querySelectorAll("button")];
+    const cancel = buttons.find((b) => /^(close|cancel|not now|skip|done|no)$/i.test(
+      (b.getAttribute("aria-label") || b.textContent || "").trim()));
+    cancel?.click();
+  }, 0);
+}
+
+function remember() {
+  try {
+    const hash = window.location.hash;
+    if (rememberable(hash)) localStorage.setItem(LAST_ROUTE, hash);
+    else localStorage.removeItem(LAST_ROUTE);
+  } catch { /* storage blocked */ }
+}
 const overlayHandlers = new Map();      // name -> {open(), close()}
 
 export function useHashRoute() {
@@ -91,14 +131,6 @@ export function useHashRoute() {
     }
     idx.current = currentIdx();
     store.set(LAST_IDX, idx.current);
-
-    const remember = () => {
-      try {
-        const hash = window.location.hash;
-        if (rememberable(hash)) localStorage.setItem(LAST_ROUTE, hash);
-        else localStorage.removeItem(LAST_ROUTE);
-      } catch { /* storage blocked */ }
-    };
 
     // A new screen (state not stamped yet) or a return to one (stamped).
     const onHashChange = () => {
@@ -153,6 +185,21 @@ export function useHashRoute() {
     window.location.hash = hash;
   }, []);
 
+  /** Change this screen's address without adding a history entry (typing
+   *  in search: Back then leaves search in one step, not one per letter). */
+  const replace = useCallback((name, id, extra) => {
+    const parts = [name];
+    if (id !== undefined && id !== null && id !== "") parts.push(encodeURIComponent(id));
+    if (extra !== undefined && extra !== null) parts.push(encodeURIComponent(extra));
+    const hash = "#/" + parts.join("/");
+    if (hash === window.location.hash) return;
+    window.history.replaceState({ ...(window.history.state || {}), idx: idx.current }, "", hash);
+    shownHash.current = hash;
+    setDirection("replace");
+    setRoute(parseHash());
+    remember();
+  }, []);
+
   /**
    * Back one step. Returns false only on the root screen with nothing
    * behind it (the Android app then goes to the background).
@@ -162,10 +209,15 @@ export function useHashRoute() {
     if (now - lastBackAt < BACK_GAP) return true;       // the same gesture, reported twice
     lastBackAt = now;
 
-    // 1. An open popup closes first.
-    const scrim = document.querySelector(".scrim");
-    if (scrim) {
-      scrim.dispatchEvent(new MouseEvent("click", { bubbles: true }));
+    // 1. An open popup closes first (or, if it can't be closed, Back is
+    //    used up here and never leaves the app).
+    if (dismissers.length) {
+      dismissers[dismissers.length - 1].close();
+      return true;
+    }
+    const scrims = document.querySelectorAll(".scrim");
+    if (scrims.length) {
+      closeScrim(scrims[scrims.length - 1]);
       return true;
     }
     // 2. A screen (or the player) behind this one: go to it.
@@ -187,7 +239,7 @@ export function useHashRoute() {
     return false;
   }, []);
 
-  return [route, go, back, direction];
+  return [route, go, back, direction, replace];
 }
 
 /**

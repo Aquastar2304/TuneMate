@@ -1,0 +1,7507 @@
+{
+"version": 1,
+"checked": "2026-12-02",
+"source": "Audius API /v1/tracks/{id}: is_downloadable, download_conditions, license",
+"tracks": {
+"072Vk": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/elmotochh/sincerely-105366"
+},
+"07Ey9": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/sober_rob/bladee-reality-surf-sober-mix-92722"
+},
+"0A02k": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/tomwoods/lesson-learned"
+},
+"0AJAm": {
+"downloadable": false,
+"license": null,
+"permalink": "/ThysMusic/thys-into-safety-optimism-in-negative-space"
+},
+"0EW89": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/nessly24k/affairs-~-nessly-289666"
+},
+"0K15M": {
+"downloadable": false,
+"license": null,
+"permalink": "/bludetiger/06-cotton-candy-lemonade"
+},
+"0PPR5": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/LUCALUSH/luca-lush-serotonin"
+},
+"0RBOV": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/Santangelo/baby\u2019s-song"
+},
+"0RBV6": {
+"downloadable": false,
+"license": null,
+"permalink": "/caseybaerr/take-it-personal"
+},
+"0RdV6": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/mirmusica/geotheory-07-dusky-rain-groove-sasha-rome-remix"
+},
+"0Rjlqmm": {
+"downloadable": false,
+"license": null,
+"permalink": "/BlackHoleRec/ciaran-mcauley-linney-reach-for-you-maratone-remix"
+},
+"0Rjyk": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/itsmeneedle/astral-projection"
+},
+"0Rzd2": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/Sangrepura/mind-the-gap-sangrex-remix"
+},
+"0XbXV": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/DeanEvenson/inner-light"
+},
+"0Xq5V": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/brokenblythe/ville-ruokonen-as-darkness-settles-in-remix"
+},
+"0avKWj": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/mannobeats/manno-beats-x-hilzy-jah-jah-bless"
+},
+"0dK44": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/themusicblender/quinn-speechless-feat.-selena-li-353522"
+},
+"0gWvxQm": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/bato.tv/mind-machine"
+},
+"0v0QV": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/masego/im-not-going-to-the-moon"
+},
+"0vKa2": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/faroutofficial/seven-lions-andrew-bayer-returning-to-you-far-out-remix"
+},
+"0vVXM": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/vindata/circa-now"
+},
+"0vWqB44": {
+"downloadable": false,
+"license": null,
+"permalink": "/Aurelios/mr-probz-robin-schulz-waves-aurelios-remix"
+},
+"0vlNxZV": {
+"downloadable": false,
+"license": null,
+"permalink": "/bafubeats/isoknock-4evr-bafu-remix"
+},
+"0vwbYV6": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/LemonadeJetpack/sail-abrasion"
+},
+"0ywO5j": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/stevieappleton/touch-me"
+},
+"15j3Q": {
+"downloadable": false,
+"license": null,
+"permalink": "/dreamsneverdie/1-sloe-jack-wired"
+},
+"17zad": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/disclosure/audius-gang-demo-mm-004-412641"
+},
+"1AKlW": {
+"downloadable": false,
+"license": null,
+"permalink": "/guster/terrified-326685"
+},
+"1AQkY": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/mAncient_one/jason-upton-never-alone-martin-dr.-martin-luther-king-jr.-289085"
+},
+"1AybVrE": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/manhattanbeats/trappin"
+},
+"1B0b72E": {
+"downloadable": false,
+"license": null,
+"permalink": "/kevinmckay/kevin-mckay-notelle-circles-extended-mix"
+},
+"1BpvJKd": {
+"downloadable": false,
+"license": null,
+"permalink": "/BlackHoleRec/mirage-shifting-horizon"
+},
+"1Elv3": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/noiryon/who-am-i-148541"
+},
+"1G2aYOW": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/brokenblythe/hydroplaning"
+},
+"1G49WyQ": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/music_by_LA/ill-be-k_vip-mix"
+},
+"1GNOd": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/uezuriiwav/vesper-remix-contest-entry"
+},
+"1GwOy": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/welelowelelo/hope"
+},
+"1OJyy": {
+"downloadable": false,
+"license": null,
+"permalink": "/whookilledkenny/rounds"
+},
+"1OXNr": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/AllanKingdom/reasons"
+},
+"1OpmE": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/cousinlitt/clout-chasers-fuck-em"
+},
+"1VPWKaY": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/langvmusic/all-eyes-on-me-bo-burnham-cover-|-64bpm"
+},
+"1VWrWwX": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/Yirsi/aegis"
+},
+"1VYAY": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/DOMEOFDOOM/dabow-trap-on-my-mind-tsuruda-remix"
+},
+"1VZPX": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/Byte/sunday"
+},
+"1VlJ8N3": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/rodridii/rodridi-paulo-londra-frijo-no-la-puedo-olvidar"
+},
+"1YBqr": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/langvmusic/the-river-of-time-juxta-feat.-lang|v-446141"
+},
+"1YGkQ": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/langvmusic/whistlin-past-the-graveyard-hawkinswaits-cover-449785"
+},
+"1YaYW": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/Dreameaterism/youll-miss-me-437785"
+},
+"1a02bX3": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/unlikepluto/smoke-in-my-heart-remix"
+},
+"1a98NpW": {
+"downloadable": false,
+"license": null,
+"permalink": "/MaoSkaaymx/tijerazo-mao-skaay-x-maxx-gallo"
+},
+"1az7W": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/fellsmusic/cheat-codes-ghost-story-with-all-time-low-fells-remix"
+},
+"1d7E3": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/mrbencura/a-stroll-audius-exclusive"
+},
+"1dOG0kz": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/jailomusic/jailo-pipe-dream-feat-ncwebas"
+},
+"1dmbRjr": {
+"downloadable": false,
+"license": null,
+"permalink": "/IsaiahBrownMusic/mirrors"
+},
+"1gzN3": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/POME/attraction"
+},
+"1j0EW53": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/isaacsolo/heaven"
+},
+"1j9P5": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/Borgore/pha\u0301o-2-phu\u0301t-hon-borgore-remix-229341"
+},
+"1jlwY": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/Blondish/blondish-roxanne-rework-234041"
+},
+"22b0RBy": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/Siavoshie/unreality"
+},
+"2Ar70": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/TheFerow/bye-bye-to-nonsense"
+},
+"2Ax5K": {
+"downloadable": false,
+"license": null,
+"permalink": "/bradywattbass/good-medicine-feat-james-casey"
+},
+"2AxwpR0": {
+"downloadable": false,
+"license": null,
+"permalink": "/Almostalmosthuman/scherzo-for-septic-tank-and-orchestra"
+},
+"2GpX6": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/vivaxswan/hello-adele-viv\u00e1swan-cover"
+},
+"2PEEp": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/wuki/hotline-stay-and-bling-wukileak--425934"
+},
+"2PPA3": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/Dreameaterism/crosstalk-instrumental-435934"
+},
+"2PaK6": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/madeintyo/ned-flanders-{stwo-mix}"
+},
+"2R012": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/capshun/juelz-capshun-fallen"
+},
+"2R5qp": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/olliesantos/lead-your-mind"
+},
+"2R5yd": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/CASADESANTI/t\u00fa-y-yo"
+},
+"2RAN3": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/iration/daylight-saving-backyard-sessions"
+},
+"2RR63": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/Daktyl/smoke"
+},
+"2RkJ6": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/kitaurasyuji1/my-hometown"
+},
+"2RmO6": {
+"downloadable": false,
+"license": null,
+"permalink": "/AfterMyFall/escape"
+},
+"2Rxwg73": {
+"downloadable": true,
+"license": "All rights reserved",
+"permalink": "/Byte/haze"
+},
+"2Rzb2": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/Dreameaterism/fly-low"
+},
+"2dm90": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/Sirasounds/diamon-hands-demo-ft.-foryounyou-243578"
+},
+"2jJ7G": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/rosesleeves/hope-that-you-know"
+},
+"2l28pG2": {
+"downloadable": false,
+"license": null,
+"permalink": "/AspireHigher/bluuher-time-lapse"
+},
+"2o3N2": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/MedmSean/partica-x-audius-beat-battle-136278"
+},
+"2o510": {
+"downloadable": false,
+"license": null,
+"permalink": "/coldbrew/pokemon-124734"
+},
+"2z1bAG": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/SelahOnline/o-come-all-ye-faithful-adore-him"
+},
+"2zV6y": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/Pri2m/horizon--357234"
+},
+"2zX2P2y": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/coolcompanymusic/i-dont-wanna-be-in-love-but-i-dont-wanna-be-alone"
+},
+"2zbdx52": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/unlikepluto/sunlight-or-demise"
+},
+"2zrO3": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/looselion/stop-your-lonesome-390878"
+},
+"31xBvKZ": {
+"downloadable": false,
+"license": null,
+"permalink": "/kevinmckay/kevin-mckay-n2n-mila-falls-paradise-extended-vip"
+},
+"323Rk": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/vanity_among/nobody-love-me"
+},
+"32vREgE": {
+"downloadable": false,
+"license": null,
+"permalink": "/sheloves/people-love-to-judge"
+},
+"3GBa1lq": {
+"downloadable": false,
+"license": null,
+"permalink": "/leothekind/skeletons"
+},
+"3GvmZ": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/makzo/cocktail-hour-w-leavv-seb-zillner"
+},
+"3J2NZ": {
+"downloadable": false,
+"license": null,
+"permalink": "/carsmac89/time-changes-276223"
+},
+"3J4NE": {
+"downloadable": false,
+"license": "Attribution CC BY",
+"permalink": "/dancoly/dan-coly-my-hard-night-328467"
+},
+"3J7x0": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/fknstarboy/interstellar-335567"
+},
+"3JP40": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/azzaguitarist/gods-country-303667"
+},
+"3JdXM": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/Mr_Jello/mr.-jello-sunset-drive-320623"
+},
+"3JyqMkB": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/TribeMafia/i-swear-i-really-wanted-to-make-a-\u201crap\u201d-album"
+},
+"3OMY0": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/StriJunior/sing-me-backhome-416967"
+},
+"3OlGax8": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/floydzion/boiling"
+},
+"3Oq7dYv": {
+"downloadable": false,
+"license": null,
+"permalink": "/isabella_losada/libre"
+},
+"3OwV1Rk": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/RFlowersMusic/nakamarra-hiatus-kaiyote-cover"
+},
+"3RBEB3M": {
+"downloadable": false,
+"license": null,
+"permalink": "/rofandyrot/eye-of-the-divine"
+},
+"3RJy8": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/simiux/around"
+},
+"3RgNOWE": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/vntmofficial/vntm-oiseaux"
+},
+"3RpQJ": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/BlackHoleRec/richard-durand-susana-i-matter-to-you-xijaro-pitch-remix"
+},
+"3Rr4k": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/_Byzl_/mind-the-gap-byzl-remix"
+},
+"3RrRk": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/ShipWrekDJ/ship-wrek-help-feat-john-the-blind"
+},
+"3m4ZJzq": {
+"downloadable": false,
+"license": null,
+"permalink": "/finnuh/subz-vs-blankface-vs-finnuh-infinite-passout"
+},
+"3mBPJ": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/boyjugo/crease-200467"
+},
+"3obgB": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/wreckitraph/hello"
+},
+"3oydV": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/harrisonlace/i-love-you"
+},
+"3voMM": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/kurtis_tyler/lions-blood-vocal-topline-contest"
+},
+"3vwdZ": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/frizofficial/friz-of-soul-in-our-thoughts"
+},
+"3vwyE": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/temerity/mahogany-finish"
+},
+"3wNNxM": {
+"downloadable": false,
+"license": null,
+"permalink": "/NGHTMRE/everybody-knows"
+},
+"414j7j9": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/ChrisScholar/test-my-soul-feat-big-tobz"
+},
+"41ZdxM0": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/fivefootshort/prince-tui-teka-lets-stay-together-fivefootshort-house-edit"
+},
+"42VlJba": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/bardzmusic/louis-futon-david-blaine-bardz-remix"
+},
+"43KPE": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/jan_larz/ljazzbeats-retro-feel-jan-larz-remix"
+},
+"43KXy": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/OfficialAlpha23/whatevr"
+},
+"43PYy": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/Xcelencia/soltera-w-los-hitmen"
+},
+"449Gz30": {
+"downloadable": false,
+"license": null,
+"permalink": "/isaacsolo/blue"
+},
+"4A29E": {
+"downloadable": false,
+"license": null,
+"permalink": "/carsmac89/yes-i-do-276221"
+},
+"4A9bb": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/drowningMAN/hangover-311921"
+},
+"4AZEqOa": {
+"downloadable": false,
+"license": null,
+"permalink": "/MAiWORLD/nights-demo-2"
+},
+"4Ar0xd9": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/kevinmckay/soul-trouble"
+},
+"4WA0Z": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/Dreameaterism/moir\u00e9-177821"
+},
+"4WQoE": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/StriJunior/north-to-alaska-233365"
+},
+"4b8Xj": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/fifirong/fifi-rong-dream-on-master"
+},
+"4bA6r": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/ahrenmerz/summit-432721"
+},
+"4bJkkGE": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/10dV/silver-lining-good-mood-pop"
+},
+"4baRa": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/Weezer/tell-me-what-you-want-from-\"wave-break\"-452465"
+},
+"4bvPZ": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/disclosure/in-my-arms-edit"
+},
+"4gdrZ": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/Cryptoglyphics21/touch-by-elyse-rainbow"
+},
+"4j0qa": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/smolbean/vete-bad-bunny-157665"
+},
+"4j2VZ": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/harriscole/hey-september-106321"
+},
+"4kM0d": {
+"downloadable": true,
+"license": "Attribution ShareAlike CC BY-SA",
+"permalink": "/Worshipwme/begin"
+},
+"4zNvj": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/lagoonychonga/mirame-396265"
+},
+"4zdNy": {
+"downloadable": false,
+"license": null,
+"permalink": "/topshelfrecords/clarity-feat.-manam-421365"
+},
+"4zjXy": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/kitaurasyuji1/moment-of-self-destruction--344365"
+},
+"50R4AmM": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/chakrarecords/arash-raouf-masiha-fattahi-mersa-bi-baadegan-|-\u0628\u06cc-\u0628\u0627\u062f\u06af\u0627\u0646"
+},
+"50XBEJ6": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/jadedofficial/show-my-love-radio-edit"
+},
+"50jB6m2": {
+"downloadable": false,
+"license": null,
+"permalink": "/connorprice_/happier"
+},
+"50v5gWX": {
+"downloadable": false,
+"license": null,
+"permalink": "/Ljazz_beats/my-garden"
+},
+"51QJo3J": {
+"downloadable": false,
+"license": null,
+"permalink": "/BobbySaint/zombie-afro-soca-mix"
+},
+"51aqkZx": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/kitaurasyuji1/happy-holidays"
+},
+"51k62": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/FuntCaseUK/beautiful-people-funtcase-remix--171346"
+},
+"51zrY66": {
+"downloadable": false,
+"license": null,
+"permalink": "/mollymcphaul/overthinking-demo"
+},
+"52A9M": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/edditter/afternoon-light"
+},
+"52Jo6J": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/iration/irl"
+},
+"52O5ZEX": {
+"downloadable": false,
+"license": null,
+"permalink": "/MorrisTheFriend/runaway"
+},
+"52X0zR2": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/collegemusic/dwyer-illucinations"
+},
+"5403Y": {
+"downloadable": false,
+"license": null,
+"permalink": "/ofhumanity/the-madness-of-humanity-ghost-captain"
+},
+"54JWV4x": {
+"downloadable": false,
+"license": "Attribution-NonCommercial CC BY-NC",
+"permalink": "/umphreysmcgee/staircase-instrumental"
+},
+"54Jg6": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/looselion/need-more-love-jerome-truman-1"
+},
+"54Qp9XV": {
+"downloadable": false,
+"license": null,
+"permalink": "/eastofjune/little-bird"
+},
+"54Y6kvM": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/marsjam67/jam-track-12-04-23"
+},
+"54bq6": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/wearefurymusic/we-are-fury-poem-of-a-killer-with-elijah-cruise"
+},
+"54vXY": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/kitaurasyuji1/bolero-on-the-battlefield"
+},
+"5Bj76PJ": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/Predacid/predacid-dylan-kenway-7-rings-remix"
+},
+"5BpV2": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/mAncient_one/oceans-hillsong-cover-by-enni-francis-ft-kanaan-francis-289090"
+},
+"5Bz57": {
+"downloadable": false,
+"license": null,
+"permalink": "/ManoElia/love-269846"
+},
+"5K5PJ": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/zunapalooza/wish-you-were-here-pink-floyd-zunapalooza-cover-458646"
+},
+"5K8w7": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/RamonPang/flume-eprom-spring-ramonpang-remix"
+},
+"5KZ0g": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/adembomusic/u-adembo"
+},
+"5KzrVRJ": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/voltra/composite"
+},
+"5O5mV": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/mikeepsse/mike-epsse-beef"
+},
+"5OR12": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/snoozegod/more-than-friends-w-blackbear-jerry-good-yung-pinchlil-aaron"
+},
+"5OdMEW1": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/jacknifemusic/jacknife-need2know"
+},
+"5OqY2": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/viniloversus/la-huella"
+},
+"5Oqw7": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/zunapalooza/perseus-zunapalooza"
+},
+"5Q4vY": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/wltv/bodhi-wltv-nobuddy-108046"
+},
+"5QBxJ": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/boysnoize/\"dspe\"-unreleased-91290"
+},
+"5QMGM": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/midnightalpha/get-you-167902"
+},
+"5QO1jG7": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/imzeropoint/zero-point-canufeel"
+},
+"5QPPrm2": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/smoke_dza/harlem-world-97-feat-flying-lotus-estelle"
+},
+"5Qb57": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/justbighillsNL/just-big-hills-shinjuku-132390"
+},
+"5Qog5P1": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/luciahaze/back-to-you"
+},
+"5d5R317": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/weaverbeats/chronic-w-binx"
+},
+"5dYNa9X": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/michael/these-days-demo"
+},
+"5j3B1": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/madeintyo/throw-it-back-jarreau-vandal-mix-412502"
+},
+"5jkRvQg": {
+"downloadable": false,
+"license": null,
+"permalink": "/isabella_losada/nadie-losi"
+},
+"5lKrg": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/Starlight/lost-in-space"
+},
+"5lx6V": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/kitaurasyuji1/adventure-of-4-cats"
+},
+"5lz0x": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/cloud_music/cloud-x-elixir-fallen"
+},
+"5x9Jxj6": {
+"downloadable": false,
+"license": null,
+"permalink": "/glasgowunderground/colorjaxx-let-me-love-you-extended-mix"
+},
+"5z9AM": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/Powfu/xxxxxxxxxxxxxx"
+},
+"5zBxXV6": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/warrobit/todo-por-amor"
+},
+"5zGGJ": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/RamonPang/isoxo-chamber-ramonpang-flip"
+},
+"5zVoy0x": {
+"downloadable": false,
+"license": null,
+"permalink": "/enoughrec/05_elvii_marten_-_east_baltic_winter_piano_1"
+},
+"5zYxV": {
+"downloadable": false,
+"license": null,
+"permalink": "/iration/coastin-2"
+},
+"61pY9": {
+"downloadable": true,
+"license": "All rights reserved",
+"permalink": "/anabellamondi/la-negra-del-tamunangue"
+},
+"636ZkoK": {
+"downloadable": false,
+"license": null,
+"permalink": "/leothekind/dirty_diana"
+},
+"638zG": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/muriel_cordero/lmr-1"
+},
+"63Bbm": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/Madeaux/moonlight-blue-moon-vip"
+},
+"63KXG": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/packrecs/suave-punk-tongue"
+},
+"63MPm": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/FELDT/10k-in-the-sub-type-beat-2"
+},
+"63Wal": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/iration/energy-live-from-paradise-in-st-augustine-fl"
+},
+"63bll": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/nonacytlem/swoon"
+},
+"63rz3": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/frost/frost-x-ero808-onyx-blackhole"
+},
+"63v93": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/angelbaby/minted-feat-brandyn"
+},
+"63wqG": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/themusicblender/plain-singularity"
+},
+"643zE": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/quantapeiron/seasons-109784"
+},
+"64Nvm": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/boyjugo/rolling-ft.-lavoyce--91740"
+},
+"64QQmlm": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/freshep/rico"
+},
+"6E2AG": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/santpoort/feather-light-melodies-ft.-little-green--361940"
+},
+"6EKM9": {
+"downloadable": false,
+"license": null,
+"permalink": "/Calibre/break-out-387584"
+},
+"6J4qE": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/enumaelishok/insatiable-gluttony-of-obscurity"
+},
+"6NB8b": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/BlackBeaches/heathens-301284"
+},
+"6Nvwb": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/wearestereofox/steezy-prime-daydream-ft-slowheal-289140"
+},
+"6RN8l": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/vantagenoise/must-b-love"
+},
+"6Y1EQ": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/1w_u/3-6-9-439684"
+},
+"6YpPXGE": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/Dreameaterism/dreameater-broken-blythe-i-can-do-better"
+},
+"6Yxz42l": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/iration/cant-look-back"
+},
+"6a0j9": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/mrcarmack/superstar-moves-carmack-remix-kami-smoko-ono-254484"
+},
+"6aONQ": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/6eve9/07-change-my-name-205384"
+},
+"6aVGGaK": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/iration/hawaiian-roller-coaster-ride"
+},
+"6agZj6Z": {
+"downloadable": false,
+"license": null,
+"permalink": "/CamArcher/voltage"
+},
+"6k52d2E": {
+"downloadable": false,
+"license": null,
+"permalink": "/cure97/yeat-lil-wayne-lyfestyl\u00eb-cured-by-cure97"
+},
+"6kJdG": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/mcclenney/sos"
+},
+"6kOvR7Z": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/trvpinsteinbeats/i-tried-phonk"
+},
+"6kjjb": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/Fatherdude/death-of-me"
+},
+"70429": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/mb64mac/warm-sea-70429"
+},
+"72Rbr": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/Borgore/timbaland-give-it-to-me-borgore-maahez-remix"
+},
+"732vj": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/angelbaby/view-from-the-moon-feat-stolar"
+},
+"737EW": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/nocapshows/mark-hoppus-x-travis-barker-whats-my-age-again-the-rock-show"
+},
+"73Ooq": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/pixelwaxmusic/goin-up"
+},
+"73Qmv": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/Tizzle/change-my-view"
+},
+"796A5v9": {
+"downloadable": false,
+"license": null,
+"permalink": "/jimi_latifi/lust"
+},
+"7A2YXOr": {
+"downloadable": false,
+"license": null,
+"permalink": "/holasoyneto/mandragora_-_turn-up-neto-master-test"
+},
+"7AqQRWA": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/chillhopmusic/middle-school-fresh"
+},
+"7G8Bj": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/chromonicci/diddles"
+},
+"7GMEME7": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/shock_medusa/rainstorm"
+},
+"7Gq0P": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/Gunk/black-number-1-type-o-negative-cover"
+},
+"7M0bj": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/dunnowhomusic/madeintyo-feat-aap-ferg-ned-flanders-dunnowho-edit"
+},
+"7M15lEP": {
+"downloadable": false,
+"license": null,
+"permalink": "/frijmusic/proxy-zero"
+},
+"7M9Ng": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/saiseiband/pray-for-me"
+},
+"7O7Bg": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/wearestereofox/alcynoos-x-parental-x-aywee-tha-seed-x-dan-amozig-deck-328169"
+},
+"7ONrj": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/99dynamicwater/coches-de-choque-326725"
+},
+"7OYJ8Vy": {
+"downloadable": false,
+"license": null,
+"permalink": "/unlikepluto/rip-me-apart"
+},
+"7OYPrxP": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/rm47rm47rm47/beetgozon-dj-kwamzy-remix-feat-prince-african-child"
+},
+"7P4dMgr": {
+"downloadable": false,
+"license": null,
+"permalink": "/coolcompanymusic/when-i-get-my-turn-capyac-remix"
+},
+"7P93q": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/Tizzle/lost-in-california-428425"
+},
+"7W4Vr": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/dirtyaudio/rayray-dirty-audio-losing-my-mind"
+},
+"7YmNr": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/deadmau5/deadmau5-nextra-stem-drop-402369"
+},
+"7d1qA": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/DillonFrancis/dillon-francis-real-love-feat-aleyna-tilki"
+},
+"7dar7": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/enumaelishok/unlimited-sin-beast-in-black-cover-ft-lobo-heimdall-1"
+},
+"7djKlb9": {
+"downloadable": false,
+"license": null,
+"permalink": "/emaflu/fuego-emaflu-tiano-bless"
+},
+"7lZ5P": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/FRQNCY/frq-ncy-drift...-233469"
+},
+"7y5ZE9": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/wizzyandwiley/wizzy-wiley-boyez-sound-freak"
+},
+"807kMOm": {
+"downloadable": true,
+"license": "All rights reserved",
+"permalink": "/dirtyaudio/dirty-audio-typhon-what-you-gonna-do"
+},
+"8200BE9": {
+"downloadable": false,
+"license": null,
+"permalink": "/DimMakRecords/dani-thorne-crunchi-god-is-a-dj-feat-cray"
+},
+"82YarRm": {
+"downloadable": false,
+"license": "Attribution CC BY",
+"permalink": "/Reza_hasanvand70/you-1"
+},
+"83gZa": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/TheAudibleC/lang_v-bring-it-on-home-remix"
+},
+"83kga": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/sadbalmain/cure"
+},
+"83wxp": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/Lowratermusic/her-instrumental"
+},
+"855Zl": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/Dreameaterism/outtatime-feat.-deathpanda-instrumental-435932"
+},
+"85jyv": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/MAiWORLD/royalty-453976"
+},
+"87ERl": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/EIME/you-are-me-268732"
+},
+"8EXGP": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/dll/self-pity-blues-wah-guitar-rage-jam-remix"
+},
+"8El1a": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/bktherula/no-way"
+},
+"8MdaJ": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/OpenseaRarible/subliminal-booster"
+},
+"8Mzdl": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/realcolliebuddz/twisted-agenda-feat-bounty-killer-massive-b"
+},
+"8OK83": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/alvagomezz/luces-de-ciudad"
+},
+"8Oyyl": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/chrisdogzout/dogzout-x-alcynoos-green-tea"
+},
+"8PPrvXO": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/3BallMTY/3ballmty-int\u00e9ntalo-feat-am\u00e9rica-sierra-el-bebeto"
+},
+"8YJKW": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/Xcelencia/real-ft-harrison-first"
+},
+"8Z7mW": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/cloudkid/confetti-ghost"
+},
+"8ZGGyj9": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/soulfulandnice/retro-babe"
+},
+"8krmp": {
+"downloadable": false,
+"license": null,
+"permalink": "/chiefdijon/just-add-rain"
+},
+"8z0E3": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/Niobo/practising-piano-89332"
+},
+"91yg2w": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/localdialect/saranyu-2"
+},
+"923WV2O": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/bassicodj/justin-bieber-what-do-you-mean-bassico-edit"
+},
+"92Nl0": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/topshelfrecords/\uc1e0\uc0ac\uc2ac-ahhhh-these-chains-281455"
+},
+"93Kjo": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/dreamsneverdie/sloe-jack-mine"
+},
+"93MvO": {
+"downloadable": false,
+"license": null,
+"permalink": "/gloomer2000/13-gloomy-the-chicken-or-egg-paradox"
+},
+"93Q4O": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/Lookas/mess"
+},
+"93Vpk": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/tokyopill/e-t-h-e-r-e-a-l"
+},
+"93ZjM": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/Dreameaterism/dypak-bliss-seeker-dreameater-remix"
+},
+"93gvldk": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/dirtyaudio/dirty-audio-deep-in-la"
+},
+"93v00": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/brokenblythe/star-hunter-cinematic-synthwave"
+},
+"95JRO": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/deadcrow/arrival-387255"
+},
+"95bRa": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/bipeula_lofi/april-350499"
+},
+"95k4v72": {
+"downloadable": false,
+"license": null,
+"permalink": "/vntmofficial/vntm-principle"
+},
+"95ma0": {
+"downloadable": false,
+"license": "Attribution-NoDerivs CC BY-ND",
+"permalink": "/elyagazaky/si-o-no-feat.-farruko-354099"
+},
+"95p2650": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/CriticalMusic/envy-klinical-gecko"
+},
+"95z6j": {
+"downloadable": true,
+"license": "All rights reserved",
+"permalink": "/DeffieDeff/genesis-block-399811"
+},
+"9Nb80": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/unisonermusic/unisoner-i-dont-wanna-feel-old"
+},
+"9NpxG": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/uezuriiwav/emotional-metaverse-remix-contest-3rd-place"
+},
+"9O8Ba": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/TribeMafia/stop-now"
+},
+"9OE9R8a": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/Elment/fade-away"
+},
+"9OJXM": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/yurielesmusica/bye-bye-bye"
+},
+"9OjvPx2": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/chillhopmusic/aso-sunsets"
+},
+"9OoEm0a": {
+"downloadable": false,
+"license": null,
+"permalink": "/AspireHigher/shwilly-x-kyokee-x-z0rp-slow-burn"
+},
+"9Oy0O": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/alvagomezz/buscandote-\ud83c\udf0d"
+},
+"9PZzA": {
+"downloadable": true,
+"license": "All rights reserved",
+"permalink": "/DMVU/dmvu-lantern-bearer-remix-contest"
+},
+"9R5GjYA": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/marsjam67/23-08-2023-orchestra"
+},
+"9RzJG": {
+"downloadable": false,
+"license": null,
+"permalink": "/EASTGHOST/skin-144355"
+},
+"9b1KM": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/EducatedOutlaw69/mad-rush-in-slow-motion--430955"
+},
+"9bV70": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/langvmusic/tears-in-heaven-lang|v-music"
+},
+"9bWYQbo": {
+"downloadable": false,
+"license": null,
+"permalink": "/EkoZuMusic/illgates-x-eko-zu-by-a-thread-feat-astralogik"
+},
+"9d1Vvy2": {
+"downloadable": false,
+"license": null,
+"permalink": "/cure97/tyler-the-creator-mommanem-cured-by-cure97-bauti"
+},
+"9dEJa": {
+"downloadable": false,
+"license": null,
+"permalink": "/nikitaproject/sid-jenkins-one-shot-1"
+},
+"9dMmG": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/SammyArriaga/country-side-feat-cooper-alan"
+},
+"9do58O2": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/mizterbonezzmusic/mizter-bonezz-y-banda-la-inquebrantable-la-pesadilla-americana"
+},
+"9dxBw": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/exploitedrec/claptone-no-eyes-feat-jaw-radio-edit-exploited"
+},
+"9dz6yak": {
+"downloadable": false,
+"license": null,
+"permalink": "/collegemusic/hewie-lou-do-a-kickflip"
+},
+"9kvgj": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/iration/guava-lane-live"
+},
+"9kyWO": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/LaneRiley/paper-thin"
+},
+"9mAZM": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/subfvce/orchid"
+},
+"9mJjA": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/KayzoMusic/stay-kayzo-rmx"
+},
+"9myX2": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/blondie/salsa-guacamole"
+},
+"9p642": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/wuki/50-cent-crossing-wukileak"
+},
+"9yQzjG": {
+"downloadable": false,
+"license": null,
+"permalink": "/lightmotif/embrace"
+},
+"A7Qk7": {
+"downloadable": false,
+"license": null,
+"permalink": "/langvmusic/|at|night|-360628"
+},
+"A7Qzm": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/trillsammy/trill-sammy-jetfuel-361628"
+},
+"A9lNq": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/mikeshinoda/skrrt-skrrt"
+},
+"AA3kg": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/brendavega/walk-em-225128"
+},
+"AAP3g": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/floatinginroses/magnoliast-sonder-254872"
+},
+"AAPON90": {
+"downloadable": false,
+"license": null,
+"permalink": "/crunchimusic/wake-up"
+},
+"AGbMR": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/snoozegod/voyage-w-mondo-loops-poetics"
+},
+"AKarm": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/Subtronics/subtronics-obnoxious-final-album-bonus-track-17"
+},
+"AM8OK": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/VNCCII_OFFICIAL/roll-up-2-the-vnccii-v3rs3"
+},
+"AMBkk": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/FloorJansen_/into-the-unknown-459372"
+},
+"AMNj0": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/ahrenmerz/encounter-432728"
+},
+"AMQBw": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/thook/see-thru-446028"
+},
+"AY2EGv": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/3BallMTY/3ballmty-don-omar-int\u00e9ntalo-remix"
+},
+"AbP3g": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/Blondish/circle-of-life-blondish-edit"
+},
+"Ak5lk": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/lincolnjesser/hypnotized"
+},
+"Ak6Rm": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/sunnylukas/\u5f02\u5730\u604b"
+},
+"AkXEJ87": {
+"downloadable": false,
+"license": null,
+"permalink": "/unlikepluto/glory"
+},
+"AkZ2g": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/tarune__/goodnight-baby"
+},
+"Akg2q": {
+"downloadable": false,
+"license": null,
+"permalink": "/pandelic/wheelhouse-of-wonder-welcome-home"
+},
+"Akmd3": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/jan_larz/dypak-bliss-seeker-jan-larz-rmx"
+},
+"AkxMK": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/Slangdogs/slang-dogs-pulah"
+},
+"AxPGg": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/hiroyuki1006ina/silent-night-169028"
+},
+"AxwY3": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/Abelationmusic/the-ice-king-85828"
+},
+"B0Q25j": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/mizterbonezzmusic/mizter-bonezz-meltdown"
+},
+"B0ypBK1": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/stereosteve/tenor-uke"
+},
+"B29pm": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/Blondish/the-rythm-of-the-night-blondish-edit"
+},
+"B9pom": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/freemyeyes/far-away"
+},
+"B9xBA": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/Onebotband/real-i-audius-exclusive-remixable"
+},
+"BJ1ZPRx": {
+"downloadable": false,
+"license": null,
+"permalink": "/BlackHoleRec/circa96-x-ton-tb-electronic-malfunction"
+},
+"BJjpY": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/tsuruda/cough142-shits-about-to-get-real-214142"
+},
+"BK898jQ": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/RFlowersMusic/divided-sky-phish-cover"
+},
+"BNyzByQ": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/rodridii/rodridi-cruzando-el-charco-g-sony-uri-fantastic"
+},
+"BRG99": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/disclosure/market-monday"
+},
+"BRmE7v9": {
+"downloadable": true,
+"license": "All rights reserved",
+"permalink": "/DJHappyColors/que-nota-ft-johmpo-x-nonms"
+},
+"BRvaZzP": {
+"downloadable": false,
+"license": "Attribution-NonCommercial-NoDerivs CC BY-NC-ND",
+"permalink": "/Anthonix/pok\u00e9mon-swordshield-marnies-theme-anthonix-remix"
+},
+"BRwdJ": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/letslinkmusic/link-blue-turbo-remix-327186"
+},
+"BZjBp": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/bostn64/dabow-lyny-caliente-bostn-remix"
+},
+"BZjJQ": {
+"downloadable": false,
+"license": null,
+"permalink": "/kaiencruz/5.-3am-in-cape-town"
+},
+"BZrbm": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/KayzoMusic/kayzo-x-whales-replay-remix-contest"
+},
+"BaRMQ": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/SNOmad1/scion"
+},
+"BaZNp": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/EIME/united-space"
+},
+"BqOJgQA": {
+"downloadable": false,
+"license": null,
+"permalink": "/Borgore/passion-pit-sleepyhead-borgore-remix-again"
+},
+"BqrGA": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/1w_u/impakt-x-wu-journey-419086"
+},
+"BxqQB4Y": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/iamattican/neonhelm-attican-in-my-dreams-elliptical-sun"
+},
+"ByZxx": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/lilhbk/hbk-way-up-prod-by-nofriends"
+},
+"D8a7l": {
+"downloadable": false,
+"license": null,
+"permalink": "/milkz/astray-31132"
+},
+"D99wj": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/hibikilla30/\u6b7b\u795e-angel-of-death-66511"
+},
+"DB9RY": {
+"downloadable": false,
+"license": "Attribution CC BY",
+"permalink": "/Lido/life-of-peder-part-one-11786"
+},
+"DBMQj": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/RFlowersMusic/friday-harbor-improvisation-61886"
+},
+"DEB2w": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/RFlowersMusic/images-book-1-reflets-dans-leau-claude-debussy-32971"
+},
+"DN9oY": {
+"downloadable": false,
+"license": null,
+"permalink": "/justdaviddavis/voodoo-79554"
+},
+"DO7Ev": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/sourabh_kishore/o-holy-lord-in-love-with-you-christian-gospel-song-21081"
+},
+"DORjX": {
+"downloadable": false,
+"license": "Attribution CC BY",
+"permalink": "/EASTGHOST/dvocean-18937"
+},
+"DOgbZ": {
+"downloadable": false,
+"license": "Attribution CC BY",
+"permalink": "/sxmniak/deep-sleep-3737"
+},
+"DOy24": {
+"downloadable": false,
+"license": null,
+"permalink": "/collegemusic/stan-forebee-santpoort-waywards-48081"
+},
+"DrAEG": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/Sykotix/ode-to-cygn-day-ones-46774"
+},
+"DrBdQ": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/KayRemix/cowboy-56830"
+},
+"DrMpg": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/BluBeaClub/giorgio-e-augusto-79374"
+},
+"DyvKE": {
+"downloadable": true,
+"license": "All rights reserved",
+"permalink": "/Lido/how-to-do-nothing-instrumental-63579"
+},
+"E0j1r": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/famousfriend/alone-together-249471"
+},
+"E0zRMd4": {
+"downloadable": false,
+"license": null,
+"permalink": "/TGUT/bloodymary"
+},
+"E224w": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/zunapalooza/engel-rammstein-cover-87971"
+},
+"E2aWr": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/oatmello/blue-w-yasper-108671"
+},
+"E7Vy7": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/killthenoise/dazed-and-confused-kill-the-noise-flip--306771"
+},
+"E7dzJ": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/dirtyaudio/back-in-blood--318571"
+},
+"E7wE7": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/ruku/for-you-285827"
+},
+"EGOyJ": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/musicloverr/\u0939\u0928\u0941\u092e\u093e\u0928-\u091a\u093e\u0932\u0940\u0938\u093e-hanuman-chalisa-i-i-shree-hanuman-chalisa"
+},
+"EJZ6o": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/joshpan/the-fourth-wall"
+},
+"ENJOR": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/chucksutton/all-or-nothin-premiered-on-hbos-insecure"
+},
+"ENXv2gR": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/RAC/sonhar"
+},
+"EY0l8": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/23oddcats/life-on-other-planets"
+},
+"EYB8oVN": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/chillhopmusic/swum-benno-arena"
+},
+"EYj78": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/conharri/im-afraid-of-time"
+},
+"Ea93r": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/hi_mija/set-me-free"
+},
+"EaAVM": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/WolfZ/where-are-bob-dylan"
+},
+"EaVG4": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/kaelinellis/caffeine"
+},
+"Ead6Q": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/alfonsolugo/forbidden-fruit-ft-jasmine-crowe"
+},
+"EadpJ": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/XanGriffin/aurora-audius-exclusive"
+},
+"Eak24": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/tomfinster/tom-finster-bleep-taken-from-year-of-i-lp"
+},
+"EakkR": {
+"downloadable": true,
+"license": "All rights reserved",
+"permalink": "/Byte/saturday"
+},
+"EgGOw": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/OllieRaps/ollie-sandcastles"
+},
+"EqNW8qr": {
+"downloadable": false,
+"license": null,
+"permalink": "/daniv.daniv/daniv-ivaago-disound"
+},
+"EqjGM": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/thook/ground-level-418471"
+},
+"Eqxa7": {
+"downloadable": false,
+"license": null,
+"permalink": "/langvmusic/|after|today|-360627"
+},
+"Exd49o4": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/edekit/ground-score-hunter"
+},
+"G0a7oa": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/brokenblythe/meteor-colony-1"
+},
+"G0wyE": {
+"downloadable": true,
+"license": "All rights reserved",
+"permalink": "/Skrillex/kliptown-empyrean-98562"
+},
+"G2A0E": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/MedmSean/legend-of-the-simp-da-remix"
+},
+"G2q8pOm": {
+"downloadable": false,
+"license": null,
+"permalink": "/artdob_music/same-sad-song"
+},
+"GE6Om": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/nonacytlem/sleeping-alone-223362"
+},
+"GE6ljza": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/stevebcee/is-anybody-out-there-spy-vip"
+},
+"GJA2Zyj": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/iration/island-time"
+},
+"GJABx": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/themusicblender/kutsu-block"
+},
+"GJPQG": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/grouptherapydot/big-steppa"
+},
+"GJvKa": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/goodtimesahead/turn-on-the-lights"
+},
+"GNY0v": {
+"downloadable": true,
+"license": "All rights reserved",
+"permalink": "/SanPachoMusic/san-pacho-borat"
+},
+"GNjRv": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/saknoel/watch-this"
+},
+"GOPrEa": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/packrecs/godly-the-ruler-my-sweet-caroline"
+},
+"GQ6lw": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/manilakilla/take-me-higher-ft-fknsyd"
+},
+"GQKVb": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/RFlowersMusic/body-and-soul"
+},
+"GQX6j": {
+"downloadable": true,
+"license": "All rights reserved",
+"permalink": "/MaekiMaii/01-dante-feat-dissip\u00e9-prod-rkp"
+},
+"GQxNEkG": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/enablemusicgroup/rats-reebok-ultra-comet"
+},
+"GRjQb": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/ZenSupremacy/swell-i-want-to-take-you-everywhere"
+},
+"GY4Bl": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/diplo/diplo-one-by-one-feat.-elderbrook-andhim-387962"
+},
+"GYYgbrb": {
+"downloadable": true,
+"license": "All rights reserved",
+"permalink": "/alsharif760/corey-james-ft-henko-back-in-time-al-sharif-extended-remix"
+},
+"GYrml": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/antiguaswingclub/swing-420-380262"
+},
+"Gw61gGw": {
+"downloadable": false,
+"license": null,
+"permalink": "/niraya/i-see-you"
+},
+"GwxYj": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/Dielectriclull/boreal"
+},
+"GxgY7": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/Arifvip/e0a6aee0a6a7e0a781e0a6b0_e0a695e0a6a3e0a78de0a6a0e0a787_e0a69be0a79f_e0a695e0a6bee0a6b2e0a787e0a6aee0a6be____e0a686e0a6b0e0a6ace0a6bf_e0a6ace0a6bee0a682256k"
+},
+"J536Z": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/hallucinate/badmon-dub-audius-exclusive-86551"
+},
+"J58mk": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/iamjsan/groovy-life-105351"
+},
+"J5GaY": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/inverness/inverness-lost-my-mind-ft.-william-bolton-95251"
+},
+"J5ZpVG7": {
+"downloadable": false,
+"license": null,
+"permalink": "/arcandoofficial/arcando-mr-brightside-with-livingston-crain-cover"
+},
+"J5pRo": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/nobuddy/open-spaces-108351"
+},
+"J74wM8p": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/usibe/trees"
+},
+"J769pO7": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/collegemusic/ondi-vil-juli-wasted"
+},
+"J7GvGAd": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/KayRemix/kay-zambi-35-gangsta"
+},
+"J7Xoxyp": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/rodridii/uri-bam-rodridi-olvidarte"
+},
+"JE0GNWY": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/floydzion/algorithms-1"
+},
+"JE25o": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/itsmeneedle/energy-w-explore"
+},
+"JGPb6": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/DJRodriguezGT/vallenatos-mix-live-dj-rodriguez-y-milton-gomez-irr-451295"
+},
+"JGY92": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/pavelduglas/\u043f\u0430\u0432\u0435\u043b-\u0434\u0443\u0433\u043b\u0430\u0441-im-got-alone-deep-listening"
+},
+"JGgl0": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/mikeshinoda/uproar-438895"
+},
+"JNB8Y": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/MDMD/gta-x-diplo-boy-oh-boy-mdmd-remix-audius-exclusive-1"
+},
+"JNBMk": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/iration/coastin-live-from-soho"
+},
+"JNPd0": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/brokenblythe/starfunk\u0010city-prod-starlight-distraction"
+},
+"JNQld": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/opankagh/wo-acoustic"
+},
+"JNrO1P0": {
+"downloadable": false,
+"license": null,
+"permalink": "/mollymcphaul/knock-knock-demo"
+},
+"JNyY0": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/iamTHREESIXTY/dazed"
+},
+"JPEJ0": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/AstrosMendoza/i-want-2-break-free-astros-de-mendoza-vikingos-del-norte-edit"
+},
+"JPP72": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/Xdmrecords/noizekid-sico-vox-daizak-dylan-jesse-p\u00e9gate-extended-mix"
+},
+"JZ3K5b6": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/Stranjah/newjeans-x-stranjah-super-shy-remix"
+},
+"JZPO2": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/topshelfrecords/\uace1\uc120\uacfc-\ud22c\uacfc\uad11-curve-and-light-281451"
+},
+"JZZQ6": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/SNOmad1/am\u00e9lie-piano"
+},
+"JZo9k": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/Britec/didot-301195"
+},
+"JZoBd": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/aceandthedeck/satan-worships-me-300495"
+},
+"JaJl0": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/ivylab/syd-body-ivy-labs-tw-tw-bootleg"
+},
+"Jb1Z7": {
+"downloadable": false,
+"license": null,
+"permalink": "/madeintyo/bet-uncut-stwo-mix-412507"
+},
+"Jb9V7": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/evenson/how-can-i-sleep--390595"
+},
+"JbArp": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/vanity_among/fly-into-black"
+},
+"JbQdd": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/Lemondropsmusic/relax-live-instrumentation-368695"
+},
+"JbWyY": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/EducatedOutlaw69/what-lies-ahead-you-with-me-or-you-with-the-lies--415395"
+},
+"JbXXp": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/kumocollective/midnight-alpha-madj-2082-374407"
+},
+"Jby66": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/XanGriffin/let-it-go--388595"
+},
+"JgK5k": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/unitedbytruth/youve-got-a-friend-red-is-the-rose"
+},
+"JgKj1YZ": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/langvmusic/all-eyes-on-me-bo-burnham-cover"
+},
+"JjMw7d": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/Gramatik/gramatik-good-love"
+},
+"Jp6vz": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/iration/one-way-track-pandora-sessions"
+},
+"Jp8zkxp": {
+"downloadable": true,
+"license": "All rights reserved",
+"permalink": "/NCSounds/sunrise-remix-competition"
+},
+"JpG2K76": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/BlackHoleRec/lange-christian-burns-force-field"
+},
+"JpvZ0": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/DarnellWilliams/ham"
+},
+"K5V8w": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/grouptherapydot/brand-new"
+},
+"K5lEr": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/hi_mija/digressions"
+},
+"K5xNr": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/imnoahguy/stop-bangin-my-line"
+},
+"K79kr": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/Dreamplay7/i-walk-like-rollo"
+},
+"K7dv2": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/MyNameIsRob/cango-vibes"
+},
+"K963o": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/brokenblythe/joey-pecoraro-learning-how-to-walk-remix"
+},
+"K9o92": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/submersivemusic/ghastly-help-submersive-remix"
+},
+"KE6Gl": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/kitaurasyuji1/passionbach-flute-by-jijikita-286448"
+},
+"KE8Ar": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/BlackBeaches/extinction-301304"
+},
+"KK2rO": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/harriscole/fsh-audius-exclusive-140992"
+},
+"KKVwz": {
+"downloadable": true,
+"license": "All rights reserved",
+"permalink": "/jonilism/progress-95748"
+},
+"KMYwvB": {
+"downloadable": false,
+"license": null,
+"permalink": "/wishpig_/if"
+},
+"KV2Kw": {
+"downloadable": true,
+"license": "All rights reserved",
+"permalink": "/magmalows/united-state-of-freedom"
+},
+"KV2oO": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/dll/theres-a-place-slowed-and-reverb"
+},
+"KV69z": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/langvmusic/16-shells-from-a-30.06-tom-waits-cover-vocal-stem-455492"
+},
+"KVBal": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/fifirong/fifi-rong-true-love-427204"
+},
+"KVqZz": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/kitaurasyuji1/nirvana\u6d85\u69c3"
+},
+"KbB89": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/mrseeo/the-last-shell-in-shotgun-171392"
+},
+"KbRV8Z2": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/byvesin/vesin-allnite-forthcoming"
+},
+"Kbor9": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/oshimakesmusic/2016-249404"
+},
+"Kbzrl": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/nikpurohit/alina-baraz-\u2014-more-than-enough-nik-p-remix-179704"
+},
+"KdBb44y": {
+"downloadable": false,
+"license": null,
+"permalink": "/PaperSkies/paper-skies-nytrix-freefalling"
+},
+"KdG9Bk9": {
+"downloadable": true,
+"license": null,
+"permalink": "/capshun/eli-brown-diamonds-on-my-mind-capshun-remix"
+},
+"KdvX8ay": {
+"downloadable": false,
+"license": null,
+"permalink": "/BlackHoleRec/dim3nsion-revelation"
+},
+"Kp81y": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/ddmusic1/corvette-cassette-dream-dama-rmx"
+},
+"KpOgy": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/GBA/purple-flowers"
+},
+"Kpogz": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/UmDotDot/messy-illiot"
+},
+"Kv49jX2": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/broeybeats/stereo-luv-extended-mix"
+},
+"Kv91gYr": {
+"downloadable": false,
+"license": null,
+"permalink": "/cumulusfrisbee/fuse-sync-ft-lytmus"
+},
+"KxPJNkY": {
+"downloadable": false,
+"license": null,
+"permalink": "/josepitaoficial/ay-amor-jose-pita"
+},
+"KxmWE6y": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/iration/new-style"
+},
+"Kz4m2": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/brokenblythe/starpower-at-a-red-light-prod-harrison-lace\ud83c\udf1f"
+},
+"KzJqr": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/looselion/hell-i-roam-400348"
+},
+"KzPmO": {
+"downloadable": false,
+"license": null,
+"permalink": "/trillsammy/oz-on-the-beat--409304"
+},
+"KzxGz": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/uncle_ski/ikoyi-groove-361948"
+},
+"L5Om6": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/dazz/get-out-my-mind-25146"
+},
+"LKWVl": {
+"downloadable": true,
+"license": "All rights reserved",
+"permalink": "/miquela/hard-feelings-79604"
+},
+"LKyMw": {
+"downloadable": false,
+"license": null,
+"permalink": "/thepuresoul/dsptv-hindi-5-47848"
+},
+"LMaPm": {
+"downloadable": false,
+"license": "Attribution CC BY",
+"permalink": "/sxmniak/astrals-w-joe-nora-3738"
+},
+"LMokG": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/sourabh_kishore/please-help-o-lord-christian-gospel-song-21082"
+},
+"LREZz": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/ChristianJaLon/\"journeying\"-by-christian-jalon-prod.-by-wax-roof-20661"
+},
+"LRR1R": {
+"downloadable": false,
+"license": null,
+"permalink": "/collegemusic/ambulo-overseas-and-alone-19061"
+},
+"LW4YZ": {
+"downloadable": false,
+"license": null,
+"permalink": "/thriftysoul_/o.t.w-73908"
+},
+"LWRok": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/hibikilla30/wha-gwaan-midnight-57208"
+},
+"LWwo9": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/crassonmusic/bluebells-forever-41752"
+},
+"LWyN9": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/rickyreed/ricky-reed-terrace-martin-st.-panther-real-magic-75808"
+},
+"LWzYB": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/Iaintthesame/testimony-explicit-58408"
+},
+"LjxaB": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/Jamshield/corona-jehifavaa-nafsu-62377"
+},
+"LwMOp": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/playnice/myself-72436"
+},
+"LwN9K": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/peterkuli/candy-store-w-johnny-high-69580"
+},
+"LwZ12": {
+"downloadable": true,
+"license": "All rights reserved",
+"permalink": "/Jamshield/biruvethivey-abu-aaya-62836"
+},
+"LwaQ5": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/chocatxstencchi/gecoepus-pt-5-xxx_meet-your-doom_tentacion-66080"
+},
+"Lwp6k": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/trealboiiii/jeciembre-23680"
+},
+"LxqM7": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/StriJunior/release-me-77175"
+},
+"M20QE1V": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/RLGRIME/rl-grime-montell2099-borderline-feat-emeline"
+},
+"M2KMB": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/SneakyFox/urge-to-change-acoustic"
+},
+"M2a1b5m": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/ardenrecords/sleep-culture-bimbop-cucumber"
+},
+"M2kxqEG": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/JustAGent/freak-of-nature"
+},
+"M2lBj": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/TheSquareKeys/let-me-be"
+},
+"M2wwo": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/fifirong/fifi-rong-out-of-clock"
+},
+"M61kX": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/iration/lost-and-found-live-from-the-cove"
+},
+"M67RV": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/lblvnc/leblanc-cornfield-chase"
+},
+"M6jdx": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/hi_mija/im-with-the-dj"
+},
+"M6m2aYm": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/iration/shoyu"
+},
+"M6qVx": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/mindypiano/under-the-sky-with-you"
+},
+"M6rrQ": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/BrennenGrey/premiere-brennen-grey-way-back"
+},
+"MGRKG": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/jessicajolia/sunset"
+},
+"MGl425V": {
+"downloadable": false,
+"license": null,
+"permalink": "/unlikepluto/one-on-one"
+},
+"MKWom": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/Powfu/xxxxxxxxxxxxx"
+},
+"MVJEX": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/kitaurasyuji1/violin-concerto-by-bach-con-leggerezzalightly--226538"
+},
+"MVqM7aG": {
+"downloadable": false,
+"license": null,
+"permalink": "/SNOmad1/100-kmh"
+},
+"MWAMRRx": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/langvmusic/tobacco-road-cover"
+},
+"MWNAj": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/mrcarmack/purple-hills-remix-w-tsuruda-336138"
+},
+"MWWaylo": {
+"downloadable": false,
+"license": null,
+"permalink": "/Mississippi/old-road"
+},
+"MWppWYX": {
+"downloadable": false,
+"license": null,
+"permalink": "/theprototypes/the-prototypes-electric"
+},
+"MYW4pJx": {
+"downloadable": false,
+"license": null,
+"permalink": "/JustAGent/everything-will-be-ok"
+},
+"MYby8Wm": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/joncaseybeats/nghtmre-trials-jon-casey-remix"
+},
+"Ma2Rj": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/tsuruda/bobby-hill-99682"
+},
+"MaN3gAQ": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/chillhopmusic/swum-idealism-break"
+},
+"MaWVR59": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/Starlight/starfunk-city-the-downtown-distraction"
+},
+"MaoBEWo": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/OwseyMusic/falling-through-the-years"
+},
+"Mayam9m": {
+"downloadable": false,
+"license": null,
+"permalink": "/NOWAVE/nowave-renegade-master"
+},
+"Mg62r5B": {
+"downloadable": true,
+"license": null,
+"permalink": "/NCSounds/biometrix-immy-odon-apolloontherun-like-fire-remix-contest"
+},
+"Mgjk9": {
+"downloadable": false,
+"license": null,
+"permalink": "/Josephb401/014-engrandecido-sea-dios-385082"
+},
+"MgkGx": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/kitaurasyuji1/passion\u2170beethoven-style-416538"
+},
+"Ml5gG1o": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/camouflybeats/kaleidoscope-boys-a-liar-version"
+},
+"MlEWQ": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/Tizzle/trees-426082"
+},
+"MlGqZ": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/JVCKJ/money-memories-438782"
+},
+"Mow1jyx": {
+"downloadable": true,
+"license": null,
+"permalink": "/Sudakra/gurudevo"
+},
+"MpaOg3Q": {
+"downloadable": false,
+"license": null,
+"permalink": "/jimi_latifi/chase-the-sun"
+},
+"MpoxmXV": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/bitbird/throttle-helloworld-weightless-feeling-acoustic"
+},
+"N60zx": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/jan_larz/mystichang-jan-larz-night-blooming"
+},
+"N67Aw": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/anie_delgado/indie-bands-cigarettes"
+},
+"N69VQ": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/albertcandela/emotional-metaverse-remix-contest"
+},
+"N6B70": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/FELDT/bazaar"
+},
+"N6XWY": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/23oddcats/skrrt"
+},
+"N6Xjw2Q": {
+"downloadable": false,
+"license": null,
+"permalink": "/edditter/lapse"
+},
+"N6Z78": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/imnoahguy/5-mo-minutes"
+},
+"N6mBw": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/joshadaniel/josha-daniel-close-to-me"
+},
+"N6yv4": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/Lowratermusic/xnxxrf"
+},
+"NQ14kMp": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/langvmusic/tobacco-road-instrumental"
+},
+"NQ8p5zN": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/snailmusic/snails-the-anthem-vip"
+},
+"NQvkNP7": {
+"downloadable": true,
+"license": null,
+"permalink": "/mAncient_one/forged-in-strife-pt-2"
+},
+"NQw09gx": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/kevjumba/pallet-town-kevjumba-and-zooty"
+},
+"NQwgp": {
+"downloadable": false,
+"license": null,
+"permalink": "/Shaolinn/lie-4-me"
+},
+"NVJw4": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/Gunk/broken-system"
+},
+"NVNvY": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/majerius/min-theophilus-sunday-married-flute-worship"
+},
+"NYAzp": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/RIOTmusic/riot-the-mob-vip-222698"
+},
+"NYNXp": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/kennybeats/mf-doom-great-day_kb-edit-229210"
+},
+"NaJr6wQ": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/ProdbyMiracle/catching-feelings-remix-contest-entry"
+},
+"NaxNZ": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/jan_larz/azahar-mystic-hang-jan-larz"
+},
+"NkYXZ": {
+"downloadable": false,
+"license": null,
+"permalink": "/Peacefullmusic/wolf-of-shambhala-260210"
+},
+"NkyW0": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/quantapeiron/sunny-beach-303310"
+},
+"Nl3m4": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/wuki/world-caves-in-wukileak--456454"
+},
+"Nl9RQ": {
+"downloadable": false,
+"license": "Attribution-NonCommercial-NoDerivs CC BY-NC-ND",
+"permalink": "/jwcudd/boomerang"
+},
+"NlR00": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/peterkuli/pretty-boy-444154"
+},
+"Nloa0": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/kitaurasyuji1/love-song-\uff0dcontemporary-music-style\uff0d-434254"
+},
+"No008": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/goodsociety/ayotemi-stretch-limousine-prod.-blue-cloud-376410"
+},
+"NoB4N": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/LilyEnd/yolk-379398"
+},
+"NoKZN": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/deathpact/song-six-410198"
+},
+"NoNpYbw": {
+"downloadable": false,
+"license": null,
+"permalink": "/HeavyH/become-one"
+},
+"NoP5r6Z": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/unlikepluto/paranoia"
+},
+"NorPpOp": {
+"downloadable": false,
+"license": null,
+"permalink": "/mizterbonezzmusic/tony-rosado-ya-te-olvide-mizter-bonezz-psytrance-edit-1"
+},
+"NovJw": {
+"downloadable": true,
+"license": "All rights reserved",
+"permalink": "/samharadev/shiva-mantra-om-trayambakam"
+},
+"Nv5PZ": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/remycooper/remy-cooper-mau-lose-control-ft-maryncharlie"
+},
+"Nvokx": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/kitaurasyuji1/invasion-in-2022"
+},
+"NvqkVKY": {
+"downloadable": false,
+"license": null,
+"permalink": "/evenson/sadly-i-still-love-you"
+},
+"NvyOQ": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/collegemusic/honey-know-what-u-want-feat-culpeo"
+},
+"NzRxyoN": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/snoozegod/aolcom"
+},
+"Nzrpq3x": {
+"downloadable": false,
+"license": null,
+"permalink": "/mizterbonezzmusic/amnesia"
+},
+"NzzE4": {
+"downloadable": false,
+"license": "Attribution-NonCommercial-ShareAlike CC BY-NC-SA",
+"permalink": "/ezzyland/wap9000-slow-magic-manila-killa-ezzyland-cardi-b-megan-the-89054"
+},
+"NzzRG50": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/sinego/mala"
+},
+"NzzWY": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/przm/kumarion-want-it-przm-remix-88398"
+},
+"O5a1m0V": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/collegemusic/anatole-muster-andris-mattson-c\u0327ag\u0306r\u0131-sertel-cable-car"
+},
+"O67jrVl": {
+"downloadable": true,
+"license": null,
+"permalink": "/DiegoAntoine/666-amokk-diego-antoine-remix"
+},
+"O6BER": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/basketsjarrod/ivoryghost-x-baskets-in-your-eyes"
+},
+"O6Ylz": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/albertcandela/retro-feel-ljazzbeats-remix-albert-candela-2"
+},
+"O6brR": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/Madeaux/faces"
+},
+"O795R": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/anishkumar/anish-kumar-barry-can\u2019t-swim-blackpool-boulevard"
+},
+"OGOpg": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/MaoSkaaymx/gipsy-woman-cumbia-remix"
+},
+"OGP0Q": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/SneakyFox/oddly-acoustic"
+},
+"OJOvv": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/cantoautor3/santa-maria-del-camino-371937"
+},
+"OJaG4": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/kumocollective/hendrik-joerges-past-worlds-nobody-else-408837"
+},
+"OJy5Q": {
+"downloadable": false,
+"license": null,
+"permalink": "/Calibre/hold-the-dark-387581"
+},
+"OPaE1": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/mixfeed/alok-sevenn-byob-239881"
+},
+"OWq0GlQ": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/BlackHoleRec/ladybyrd-every-second-york-remix"
+},
+"Ogr1lJZ": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/localdialect/feels-like-heaven-ft-robertson"
+},
+"Olo1g": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/zunapalooza/she-who-would-be-queen-zunapalooza"
+},
+"Ooo24": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/nomusicbad/fine-boy-poor-boy"
+},
+"Ooq9R": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/Tizzle/take-9"
+},
+"Ov2Bv": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/Morethanindie/sos-angels"
+},
+"OvKw6aV": {
+"downloadable": false,
+"license": null,
+"permalink": "/plPirate/playlist-pirates-anthem"
+},
+"OvZ54": {
+"downloadable": false,
+"license": "Attribution-NonCommercial-NoDerivs CC BY-NC-ND",
+"permalink": "/jwcudd/make-out"
+},
+"OvovV": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/Dreameaterism/outtatime-feat.-deathpanda-437781"
+},
+"OxRxQag": {
+"downloadable": true,
+"license": null,
+"permalink": "/NGHTMRE/nghtmre-street-remix-contest"
+},
+"Oxmk4": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/LUCALUSH/tnght-higher-ground-luca-lush-remix"
+},
+"OyR9wQ": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/BlackHoleRec/fonzerelli-if-youre-lonely"
+},
+"P36OzJ": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/unlikepluto/ridiculous"
+},
+"P60w1": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/kitaurasyuji1/love"
+},
+"P62d7": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/i99music/i99-welcomefin"
+},
+"P65d7": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/langvmusic/68-blues-in-e-minor"
+},
+"P6681": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/opankagh/wo"
+},
+"P6ZM1": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/sophiaalexa/the-way-you-see-me"
+},
+"P6l1k": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/SelahOnline/step-into-my-story"
+},
+"P6qG0": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/lizayohannes/a-little-bit-more"
+},
+"P6rXJ": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/boysnoize/sperm"
+},
+"P7N80": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/Borgore/lorna-papi-chulo-borgore-maahez-remix"
+},
+"P7vdrW0": {
+"downloadable": false,
+"license": null,
+"permalink": "/OLYsounds/catalina"
+},
+"P9Jmk": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/camouflybeats/xnteup"
+},
+"PJ6OX": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/camouflybeats/kaleidoscope-meu-feat-alexander-lewis"
+},
+"PQKmN": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/phortran/new-frontiers-333945"
+},
+"PQNbp": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/DefiAgainst/karolos-kouklakis-irini-derebei-tin-mana-mou-tin-agapo-312089"
+},
+"PQPR5": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/DefiAgainst/karolos-kouklakis-irini-derebei-voriades-306989"
+},
+"PV00R": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/chaingangof1974/wanting-this"
+},
+"PV14p": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/sablevalley/isoxo-redloop"
+},
+"PV1d7": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/isaacsolo/you-took-that-photo"
+},
+"PVZkdZm": {
+"downloadable": true,
+"license": null,
+"permalink": "/HUZZY/band4band-central-cee-lil-baby-huzzy-flip"
+},
+"PVmN0": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/attlas/begotten"
+},
+"PVoO5": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/Ghostinreallife/ghost-in-real-life-metamorphosis"
+},
+"PVovm": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/wasteurself/i-guess-the-beach-isnt-so-bad-by-yourself"
+},
+"PWZa0": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/Onebotband/warai-\u7b11\u3044-audius-exclusive"
+},
+"PWybN": {
+"downloadable": true,
+"license": "All rights reserved",
+"permalink": "/kennybeats/kennybeats_stonkanthem-240445"
+},
+"Pbo55": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/GoshoteMusic/lets-dive-into-blue-dreams-goshote"
+},
+"PgR3X": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/fraskitomusic/imagina-imagine-391001"
+},
+"Pgarm": {
+"downloadable": true,
+"license": "All rights reserved",
+"permalink": "/VernacularGames/a-sad-song-403589"
+},
+"PgjKp": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/Corleon/zinos-party-356089"
+},
+"Pj1pKgm": {
+"downloadable": false,
+"license": null,
+"permalink": "/StarMonster/hot-fire-star-monster"
+},
+"PjOgk": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/Burner3S/take-it-slow"
+},
+"Pjl3k": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/jkuchmusic/luna-feat-twnty8"
+},
+"Pk1RzGN": {
+"downloadable": false,
+"license": null,
+"permalink": "/brokenblythe/undiagnosed-or-imaginary"
+},
+"PkA9J": {
+"downloadable": false,
+"license": null,
+"permalink": "/jujubroski/chapter-xix-"
+},
+"PkrZN": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/alinabaraz/alone-with-you-1"
+},
+"Pkybm": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/nomusicbad/dee-day"
+},
+"Q04zW": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/ThysMusic/thys-doomtimelinetm"
+},
+"Q45zB": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/kanisan/under-moonlight-ft.-mondo-loops-136153"
+},
+"Q67JR": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/matiasxmusic/agua-matias-remix-audius-exclusive"
+},
+"Q67y1": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/stripess/sydney-jane-golden-lambo-your-kiss-stripess-flip"
+},
+"Q69bW": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/cyxeris/mind-the-gap-cyxerian-remix"
+},
+"Q6ZkQMR": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/supertrankki/polar-sun-audius-exclusive"
+},
+"Q6a21": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/PoloRojasG/con-los-an\u0303os-que-me-quedan"
+},
+"Q6vZ9": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/edditter/first-autumn-sunset"
+},
+"Q6wP1": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/kitaurasyuji1/lie"
+},
+"Q6xJv": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/samharadev/retrograde-devices-almaatta"
+},
+"Q6yb1": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/belladonnaband/more-more-more"
+},
+"Q7aq9": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/kitaurasyuji1/air-bach-with-bassoon"
+},
+"Q7k7mJ1": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/BlackHoleRec/mario-pi\u00f9-sygma-communication-somebody-answer-the-phone"
+},
+"QN7j9": {
+"downloadable": false,
+"license": null,
+"permalink": "/twofeetmusic/flatline-363953"
+},
+"QN9Kw": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/kitaurasyuji1/a-girl-and-an-orchestra-397253"
+},
+"QNxBB": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/oshimakesmusic/222-347309"
+},
+"QV0VV": {
+"downloadable": false,
+"license": "Attribution-NonCommercial-ShareAlike CC BY-NC-SA",
+"permalink": "/hibikilla30/this-world-riddim-instrumental-version-phase-2-439697"
+},
+"QV2B1": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/azzaguitarist/green-grass"
+},
+"QVEWV": {
+"downloadable": true,
+"license": "All rights reserved",
+"permalink": "/brendavega/cowgirls-love-bass-426497"
+},
+"QVJKw": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/LilYukichi/lilyukichi-bagun\u00e7ado-feat.satoru"
+},
+"QVkPv": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/rayjacobson/fkj-bas-risk-remix-dnb-456497"
+},
+"QVo7v": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/MirrorKissesVA/george-clanton-nick-hexum-king-for-a-day"
+},
+"QVpmB": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/bitbird/audius-x-bitbird-sample-contest"
+},
+"QWNJw": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/imnoahguy/small-talk-carolina-feat-spirit-of-new-orleans-gospel-choir"
+},
+"QWZ69": {
+"downloadable": true,
+"license": "All rights reserved",
+"permalink": "/xxbridge/sicko-remix-contest-1"
+},
+"QZEzlrV": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/unlikepluto/bleed-me-dry"
+},
+"Qb3wB": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/Subtronics/gucci-flip--235197"
+},
+"QbQxRbR": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/georaphael/i-gotta"
+},
+"QbW4B": {
+"downloadable": false,
+"license": null,
+"permalink": "/StickFigureDub/cocoa-de-rock-195597"
+},
+"QbWkm7w": {
+"downloadable": false,
+"license": null,
+"permalink": "/Circadian_Riff/bent-ft-pwee-x-pastry"
+},
+"QbbVBG1": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/stefanomanrique/stefano-ft-aria-someone-just-like-you"
+},
+"QbpBW": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/kennybeats/mf-doom-coco-mango_kb-edit-229209"
+},
+"QoBzlG": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/JonnyDrumm/dark-whispers-of-invocation-of-your-pure-soul"
+},
+"QxVQW": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/boysnoize/shygirl-\"tasty\"-boys-noize-extended-dub-mix-265509"
+},
+"Qxxj9gR": {
+"downloadable": false,
+"license": null,
+"permalink": "/kevinmckay/freejak-jolene-kevin-mckay-extended-remix"
+},
+"R60Pj": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/Sabba/welcome"
+},
+"R61rG": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/mehromusic/perfume"
+},
+"R66lj": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/zunapalooza/everything-michael-bubl\u00e9-zunapalooza-cover-feat-miss-mandy"
+},
+"R67zg": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/jan_larz/ethnic-al-magrib-remix-contest"
+},
+"R6kQj": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/an_ty/an-ty-x-daui-rotations"
+},
+"R6oR1": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/Xcelencia/como-tu-lo-quieres-w-gianni-blu"
+},
+"R91YW6Q": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/langvmusic/little-brother"
+},
+"R9Pprz1": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/iration/daytrippin"
+},
+"R9Q0G": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/galudy/just-a-lady-366217"
+},
+"R9VzQ": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/EducatedOutlaw69/hell-has-never-been-so-cold--415417"
+},
+"REQ9X": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/Arifvip/surah_fatiha_bangla_tilawat_bangla_quran_translation_abdur_rahman_al_sudais256k-1"
+},
+"REXGd0g": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/felly/nothing-last-forever"
+},
+"REa3d11": {
+"downloadable": false,
+"license": null,
+"permalink": "/paocalderon/pao-calderon-konekt-original-mix-16bts-44100-mstr"
+},
+"RG1oZ": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/cousinlitt/the-skeletons-in-pablos-closet-127-bpm"
+},
+"RGrAG": {
+"downloadable": false,
+"license": null,
+"permalink": "/gnash/feelings-fade-ft.-rkcb"
+},
+"RGvlK": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/tekdotlun/sleepy-boy"
+},
+"RNZrG": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/zanonmusic/zanon-wake-up-313417"
+},
+"RQ9Wg": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/marcoo/disney-mashup-rock-cover-ft-rebeca-querol"
+},
+"RQB3G": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/ChrisScholar/morning-feat-horid-the-messiah"
+},
+"RQG01": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/boysnoize/anna-lunoe-touch-sensitive-real-talk-boys-noize-remix"
+},
+"RQYEQ": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/harriscole/day-late-feat-rob-araujo-always-less-ep-out-now"
+},
+"RRGao3Q": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/stucamusic/gone"
+},
+"RRZw1": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/emiliorojas/apologize-1"
+},
+"RYQXZ": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/capshun/fold-ft.-graham-malice-dino-noir-remix-contest-197017"
+},
+"RYw5K9Z": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/BlackHoleRec/ciaran-mcauley-susie-ledge-youre-never-alone-uplifting-mix"
+},
+"Ra50JEz": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/ardenrecords/gxnxsis-beyond-feat-gerardo-milan-gyatso"
+},
+"RaW43A1": {
+"downloadable": false,
+"license": null,
+"permalink": "/saknoel/sak-noel-enamorando"
+},
+"V0AGr": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/Dreamplay7/queen-of-choreography"
+},
+"V0gxr": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/dhazept/sei-l\u00e1"
+},
+"V0l9MPB": {
+"downloadable": false,
+"license": null,
+"permalink": "/BlackHoleRec/tom-cloud-silence"
+},
+"V46Ra": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/charmerandklay/cucumber-water-108716"
+},
+"V4Q7yRr": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/EASTGHOST/passerines"
+},
+"V4wGB5P": {
+"downloadable": false,
+"license": null,
+"permalink": "/eliandfur/air-extended-mix-nyx-music-remix-contest"
+},
+"V5BNA59": {
+"downloadable": false,
+"license": null,
+"permalink": "/goondesgarcons/crush-encore-ft-lil-cobaine"
+},
+"V5OaQ": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/misticavision/aida-rojas-refugios-versi\u00f3n-ac\u00fastica-ft-hilandera"
+},
+"V5Yxb": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/MeekThaGeek/water-colors"
+},
+"V5pvW": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/Starlight/club-audius-audius-exclusive"
+},
+"V6546": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/Dreameaterism/dreameater-overload"
+},
+"V6BWK8W": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/collegemusic/mosey-riles-fount"
+},
+"V6Jda": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/RFlowersMusic/halftime-amy-winehouse-cover"
+},
+"V6PkB": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/artdob_music/sabor-a-mi-cover"
+},
+"V6aKy": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/Starlight/a-night-in-\u00b487-with-my-omega-constellation-manhattan-feat-feldt"
+},
+"V6d9b": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/Perfetto/aladdin-20"
+},
+"V6jZN": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/Byte/sleeping"
+},
+"V6koa": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/simiux/buffer"
+},
+"V6wEW": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/trillsammy/trill-sammy-left-right"
+},
+"VKMKlMa": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/surayofficial/obeidmusic-suray-abloz\u00e9-intizarak-|-\u0627\u0646\u062a\u0638\u0627\u0631\u0643"
+},
+"VKQ4Q": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/kochunterzz/huntin-koch-2nd-mix-178160"
+},
+"VKvA9": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/thook/signs-177660"
+},
+"VPZVP": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/HeybelaNFT/isla-zip-880001"
+},
+"VPjBN": {
+"downloadable": false,
+"license": null,
+"permalink": "/bruce_sean/oh-river"
+},
+"VQV0B": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/EducatedOutlaw69/poor-boys-coalition--397216"
+},
+"VQVVkZ6": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/ProdbyMiracle/dutch-drillers-prod-by-miracle-productions-x-jerskobeats"
+},
+"VQXYr": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/okaeri/motojobobo-375560"
+},
+"VQaRr": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/ryandebbanmusic/castaways-backyardigans-cover-410716"
+},
+"VQdGr": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/EducatedOutlaw69/i-love-women-like-the-devil-loves-sin-378860"
+},
+"VQm36": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/EducatedOutlaw69/baby-will-you-play-the-last-song-for-me-tonight-415416"
+},
+"VRagN": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/collegemusic/nico-harris-anu-sariah-rowe-stable"
+},
+"VRmv6": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/IlanRubin/chaos-in-motion"
+},
+"VRrN9": {
+"downloadable": false,
+"license": "Attribution-NoDerivs CC BY-ND",
+"permalink": "/lunarsocietyclub/lunar-society-club-i-see-an-ufo"
+},
+"VgAvKd6": {
+"downloadable": false,
+"license": null,
+"permalink": "/shemarchilds/you-save"
+},
+"VgEAr": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/LUCALUSH/i-write-sins-not-tragedies-444816"
+},
+"VgbMW": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/hanavu/maker-458260"
+},
+"VgrJZla": {
+"downloadable": false,
+"license": null,
+"permalink": "/brunnemusic/c\u00e9line-dion-im-alive-br\u00fcnne-muxika-edit-extended-mix-1"
+},
+"Vgz1a": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/marsjam67/super-switch-on"
+},
+"Vv2JwMN": {
+"downloadable": false,
+"license": null,
+"permalink": "/chiefdijon/lesson-six-tbb"
+},
+"VvKkW": {
+"downloadable": false,
+"license": null,
+"permalink": "/Peacefullmusic/i-run-260216"
+},
+"VvPWayy": {
+"downloadable": false,
+"license": null,
+"permalink": "/vibedigital/barnacle-boi-love-hotel"
+},
+"Vvlqa": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/wearestereofox/boyan-just-another-day-323260"
+},
+"Vvv46": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/_hermitry_/staring_at_your_reflection_in_the_car_window-261416"
+},
+"VvxyN": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/KayzoMusic/ocean-ave-281816"
+},
+"Vx5jN": {
+"downloadable": false,
+"license": null,
+"permalink": "/iration/coastin-live"
+},
+"Vx6MB": {
+"downloadable": false,
+"license": null,
+"permalink": "/goodsociety/sterfry-home"
+},
+"VxW6N": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/brokenblythe/streetlights\ud83c\udfee\ud83c\udf03\ud83c\udfee"
+},
+"VxW86": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/sammyandlesen/sammy-lesen-x-ml3nnon-kesi"
+},
+"W02l9": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/mAncient_one/we-are-1-audiusexclusive-remix-384952"
+},
+"W0BBK": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/antiguaswingclub/noche-en-la-antigua-380352"
+},
+"W0abK": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/Dreameaterism/suppose--345108"
+},
+"W0bvB": {
+"downloadable": true,
+"license": "All rights reserved",
+"permalink": "/samharadev/aum"
+},
+"W0oYv": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/zedsdead/dark-side-dub-387508"
+},
+"W63lB": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/djmarianabo/i-feel-love-mariana-bo-extended-mix"
+},
+"W6ENB": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/kitaurasyuji1/love-story"
+},
+"W6JQZ": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/ell1psis/blur"
+},
+"W6O66": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/Elment/bruvna"
+},
+"W6WqwGo": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/softt.softt/tusi-ojos"
+},
+"W6dkk": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/sotuffsocute/break-stuff"
+},
+"WGV3vk": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/unlikepluto/suckerpunch"
+},
+"WGxYv": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/thebronzewhale/charlie-crown-just-say-it-ft-helen-tess-bronze-whale-remix"
+},
+"WN3jB": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/Sui/heis\u0192ashion-video-httpswwwyoutubecomwatchvp_yqzguwygo"
+},
+"WN4qj": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/Borgore/certified-too-sexy-borgore-remix"
+},
+"WN7ZJYv": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/wolterwythe/down-with-you-feat-d-lish"
+},
+"WNG26": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/silentaddy/bombocat-silent-addy-feat-beach-boii-brace"
+},
+"WNXBo": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/jinmiabduls/bena-jinmi-abduls"
+},
+"WNYwG6Z": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/kumocollective/pala-chrome-you-1"
+},
+"WNrw6": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/ryanwiden/music-wonderland"
+},
+"WQQKj": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/BlackCarlBass/finally-gone--87852"
+},
+"WQjlB": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/harriscole/sails-audius-exclusive-140996"
+},
+"WY76o": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/LoloZouai/brooklyn-love"
+},
+"WYBXJl6": {
+"downloadable": false,
+"license": null,
+"permalink": "/vntmofficial/myflower-naked-flesh-vntm-remix"
+},
+"WYJVJ16": {
+"downloadable": false,
+"license": null,
+"permalink": "/ajussione/dolphine-babies-chillin-hard"
+},
+"WYjlj": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/memerapper/openup"
+},
+"Wa7Yk": {
+"downloadable": false,
+"license": null,
+"permalink": "/ballyhoorocks/california-king-203596"
+},
+"WaO3dQj": {
+"downloadable": false,
+"license": null,
+"permalink": "/chillhopmusic/spirit-of-naima-in-the-sun"
+},
+"Waz76": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/kennybeats/mf-doom-westsidegunn-2-stings_kb-edit-229208"
+},
+"Wb9av": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/halogenix/noisia-halogenix-wordless"
+},
+"WbKjB": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/cdpfamily/sample-contest-remixea-el-sample"
+},
+"WbVQK": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/LILMAYO/be-gone-thot"
+},
+"WboaB": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/AllanKingdom/new-groove-blvd"
+},
+"WgR3P46": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/officialtoddsmit/leave-it-to-love"
+},
+"WgR3j": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/s_mething/pushit"
+},
+"WgvZYRK": {
+"downloadable": false,
+"license": null,
+"permalink": "/felly/beautiful-day"
+},
+"WkB15O6": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/Fatherdude/ill-be-right-there"
+},
+"WrYW0B": {
+"downloadable": true,
+"license": "All rights reserved",
+"permalink": "/mynameiscards/what-you-want-instrumental"
+},
+"Wx4AzG6": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/kumocollective/alkyn-serbia-bass-blooom-db-remix-1"
+},
+"WxZA0": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/BlackBeaches/in-your-memory-318696"
+},
+"WxdPo": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/1w_u/u-293152"
+},
+"WxoXl": {
+"downloadable": false,
+"license": null,
+"permalink": "/BrenforPrez/proud-303152"
+},
+"Wxzrj": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/Neokontrol/raggatek-live-band-turn-up-the-weed-reggae-ragga-dub-stepper-315508"
+},
+"X6Rd7": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/quantapeiron/the-last-of-us-171224"
+},
+"X9Ebq": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/KeefeyBeats/collapse-keefey-beats-swimming-lessons-451468"
+},
+"X9G9Z": {
+"downloadable": false,
+"license": null,
+"permalink": "/ThysMusic/thys-a-solace-network-here-if-you-need-me."
+},
+"X9JwZwa": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/fnonose/decisions"
+},
+"X9ZVj": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/KayzoMusic/love-tonight-kayzo-rmx-"
+},
+"XB9MM0q": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/localdialect/hallucinations-original-mix"
+},
+"XBK97VJ": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/1w_u/down"
+},
+"XERZa": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/iration/cool-me-down-by-the-black-seeds-live-from-the-cove"
+},
+"XEgpb": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/kitaurasyuji1/symphonicpoem-passion"
+},
+"XOJQK3y": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/Dreameaterism/ferry-corsten-fire-dreameater-flip-radio-ver"
+},
+"XOqA0j7": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/neutralbliss/dead-end-job-1"
+},
+"XOway": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/StriJunior/letter-from-vietnam-416968"
+},
+"XPyZj": {
+"downloadable": true,
+"license": "All rights reserved",
+"permalink": "/Byte/hot-chocolate"
+},
+"XVRlJ": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/44k9s/aaa"
+},
+"Xj0KR": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/denniden__/no-se-pudo-denni-den-ft-raysa"
+},
+"Xj6Zq": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/Lawsy/hotel-prod-lola-x-xangang"
+},
+"Xj8bdQq": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/BlackHoleRec/dennis-sheperd-x-scott-cameron-x-releji-this-one"
+},
+"XjMBR": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/Baauer/let-me-love-u"
+},
+"XjY8O": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/roycemusic/ill-mind"
+},
+"XjYPb": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/maze_cricket/mind-the-gap-unplugged-one-take"
+},
+"XjgEq": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/_AbJo/tmu"
+},
+"XjzwZ": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/tomasmika/rompio-el-molde"
+},
+"XkM2vWy": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/NicBoomBoom/working"
+},
+"Xl1rp": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/kitaurasyuji1/train-journey-nostalgia--328668"
+},
+"Xl5y9mb": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/saknoel/sak-noel-x-franklin-dam-x-keid-sing-x-tony-war-la-\u00faltima-vez"
+},
+"XlGJk3p": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/langvmusic/copacabana-maeki-maii-lang|v-instrumental"
+},
+"XlgGJ": {
+"downloadable": false,
+"license": null,
+"permalink": "/carsmac89/coming-back-to-you-276224"
+},
+"Y5NOAjq": {
+"downloadable": false,
+"license": null,
+"permalink": "/BlackHoleRec/craig-connelly-lasada-found-you"
+},
+"Y5j4p": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/electricwave/drvmmer-without-you-feat-artika-1"
+},
+"Y5kQlO7": {
+"downloadable": true,
+"license": "All rights reserved",
+"permalink": "/chillhopmusic/arbour-road-trips-remix-contest"
+},
+"Y5qYqjr": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/unlikepluto/color-chaos"
+},
+"Y6Ao7NK": {
+"downloadable": false,
+"license": null,
+"permalink": "/Brozrdz/b\u00e9same-mucho"
+},
+"Y6J4EEW": {
+"downloadable": false,
+"license": null,
+"permalink": "/underbelly/scro-underbelly-i-guess-im-alone"
+},
+"Y9277": {
+"downloadable": false,
+"license": null,
+"permalink": "/topshelfrecords/estrangers-299044"
+},
+"YG5RW": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/SelahOnline/put-your-hand-in-the-hand"
+},
+"YJ8AK": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/6eve9/forever-yours-423244"
+},
+"YJ97Nmk": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/Brozrdz/rolling-stone-w-lechero-young-eibi-morenito-de-fuego"
+},
+"YJ9bK": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/kitaurasyuji1/revolution-347344"
+},
+"YJbQK": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/VivifyMusic/tea-rose-w-nobuddy-377088"
+},
+"YJwVm": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/Calibre/...from-the-abyss-381800"
+},
+"YK0pW": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/Dappershark/we-dont-talk-about-bruno-medieval-cover"
+},
+"YK1yp": {
+"downloadable": false,
+"license": null,
+"permalink": "/nikitaproject/sid-nikita-expension-of-universe-1"
+},
+"YK8PJ": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/wuki/bird-is-the-word-wukileak-v2"
+},
+"YK9v81W": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/mAncient_one/be-the-change"
+},
+"YKbpxk": {
+"downloadable": false,
+"license": null,
+"permalink": "/Xdmrecords/broz-rodriguez-michaelbm-erick-t-pachuco"
+},
+"YQwpr7": {
+"downloadable": false,
+"license": null,
+"permalink": "/BlackCarlBass/move"
+},
+"YRMJJ": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/kitaurasyuji1/menuet-petit-automne"
+},
+"YRjJN1k": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/jayxvee/melt"
+},
+"YV9kVgv": {
+"downloadable": false,
+"license": null,
+"permalink": "/rgomezp/love-bomb"
+},
+"YYJPzxr": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/CriticalMusic/waeys-pav4n-vision"
+},
+"YZ3bW47": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/Brozrdz/aventura-musical-feat-roger-garc\u00eda"
+},
+"YZ7Zlg7": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/SammyArriaga/wth"
+},
+"YZYKr": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/grandkhai/golden-prod.-gill-chang-mantra-180400"
+},
+"Ya4Bq": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/Tizzle/window"
+},
+"YaGMv": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/disclosure/waterfall"
+},
+"YaMoJ": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/underbelly/matches"
+},
+"YaO3r": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/CamArcher/body-rock"
+},
+"YaV1y": {
+"downloadable": false,
+"license": null,
+"permalink": "/ofhumanity/the-madness-of-humanity-about-choice"
+},
+"YaWap": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/DukeandJones/vertigo"
+},
+"Yagg7": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/lastopinion/recurring-dream"
+},
+"Ykwgar": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/RFlowersMusic/jardins-sous-la-pluie-gardens-in-the-rain-claude-debussy-2"
+},
+"Ym3YJ": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/itsmeneedle/grunge-w-forestxfire"
+},
+"Ym3oy": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/xxbridge/old-news-ft-beam"
+},
+"Ym64r": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/SammyArriaga/chevy-bel-air"
+},
+"YmQom": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/sammiezonana/shoulda-been-honest-2"
+},
+"YmWdJ": {
+"downloadable": false,
+"license": "Attribution-NonCommercial-ShareAlike CC BY-NC-SA",
+"permalink": "/dunnowhomusic/sobrino-x-dunnowho-malos-habitos-dunnowho-remix"
+},
+"YmpoK": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/supertrankki/something-i-cant-tell-audius-exclusive"
+},
+"YmyVaQJ": {
+"downloadable": false,
+"license": null,
+"permalink": "/trillsammy/lax"
+},
+"Yo98J": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/speelburg/gwyneth-get-up-92844"
+},
+"Yo9Qr": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/ELIMINAMusic/static"
+},
+"YoVAJ": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/midnightalpha/in-the-woods.-103800"
+},
+"YoYPW": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/spaceyacht/clb-formula-moving-forward-96000"
+},
+"YoaMr": {
+"downloadable": false,
+"license": null,
+"permalink": "/__kel__/eventide-remastered-107844"
+},
+"Z40X0J4": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/ardenrecords/sleep-culture-fauxnana-finish-line"
+},
+"Z4pjE": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/kusare_ama/merry-go-round-361956"
+},
+"ZE9RJ": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/schade/last-time-out-original-mix"
+},
+"ZEA3q": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/XanGriffin/white-sand-beach"
+},
+"ZEaB4": {
+"downloadable": false,
+"license": null,
+"permalink": "/viniloversus/la-quema"
+},
+"ZEpMq": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/TribeMafia/party-going-down"
+},
+"ZEqlE": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/killthenoise/turn-on-the-lights-remix-contest"
+},
+"ZGaG4": {
+"downloadable": false,
+"license": "Attribution-NonCommercial-NoDerivs CC BY-NC-ND",
+"permalink": "/broeybeats/wyrd-1"
+},
+"ZGlEv": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/ryckjane/ryck-jane-bitter"
+},
+"ZP2Gq": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/langvmusic/the-ego-jason-langvee"
+},
+"ZP55Q": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/illexotic/listening-party"
+},
+"ZZv4E": {
+"downloadable": false,
+"license": "Attribution-NonCommercial-NoDerivs CC BY-NC-ND",
+"permalink": "/elayarson/moonlight-beethoven-piano-sonata-no.-14-op.-27-no.2-part-i.-162812"
+},
+"Za4vQ": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/nomusicbad/calling-my-phone"
+},
+"Zb8oJ": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/devaultmusic/eurythmics-sweet-dreams-devault-redo"
+},
+"ZbA0mmE": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/djfreshuk/dj-fresh-used-higher-ft-nikki-ambers"
+},
+"ZbwRp0Q": {
+"downloadable": false,
+"license": null,
+"permalink": "/OwseyMusic/the-trace-of-a-name"
+},
+"Zk09216": {
+"downloadable": false,
+"license": null,
+"permalink": "/NGHTMRE/nghtmre-sully-flowdan-up-top"
+},
+"Zko27": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/fabieni/1.-bloody-earth-danforth-316556"
+},
+"Zl18AGy": {
+"downloadable": false,
+"license": null,
+"permalink": "/ardenrecords/french-wifi-this-house-is-on-fire"
+},
+"Zl6q6": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/Mhj23/new-noisecover"
+},
+"ZlPRMBv": {
+"downloadable": false,
+"license": null,
+"permalink": "/Brozrdz/tumba-la-casa-w-myl\u00f8-vikina"
+},
+"Zlxla36": {
+"downloadable": true,
+"license": "All rights reserved",
+"permalink": "/FLOSSTRADAMUS/hita-flosstradamus-viperactive-remix-contest"
+},
+"ZpNAAB6": {
+"downloadable": false,
+"license": null,
+"permalink": "/ascension/paper-skies-nasko-chroma-asc\u03bension-remix"
+},
+"ZpzaxEJ": {
+"downloadable": false,
+"license": null,
+"permalink": "/vntmofficial/vntm-aperture"
+},
+"ZrW36": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/viv/worth-a-try"
+},
+"ZrX5v": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/michaeltimothy/lowkey-feat-nami-amogh-balaji"
+},
+"a5K2a": {
+"downloadable": true,
+"license": "All rights reserved",
+"permalink": "/secretPANDA007/corvette-cassette-remix"
+},
+"a5m2Q": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/uezuriiwav/tomas-mika-luces-en-el-cielo-kizomba-remixaudius-remix-contest"
+},
+"a5xWRME": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/uezuriiwav/feel-it-remix-contest-entry"
+},
+"a7xP9E": {
+"downloadable": false,
+"license": null,
+"permalink": "/angelina_alexon/i-cant-unlove-you"
+},
+"aA45Zxj": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/juandevitrola/bailemos-beatles"
+},
+"aA5Yg": {
+"downloadable": false,
+"license": null,
+"permalink": "/__kel__/owning-up-giving-in-107849"
+},
+"aAAVYAA": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/jayxvee/stage-cleared-2"
+},
+"aAG7vvz": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/ardenrecords/trankilo-can-i-tell-you-a-secret"
+},
+"aB001": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/AG95/folk-tale"
+},
+"aBR1REE": {
+"downloadable": false,
+"license": null,
+"permalink": "/iamattican/sound-in-motion-radio-edit-clubhaus-records"
+},
+"aBVma": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/Souletiquette/keeth-higher-than"
+},
+"aNXKw": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/jaron/as-the-world-gets-smaller-171005"
+},
+"aNZExgA": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/JWorra/j-worra-check-out-ft-leo-stannard"
+},
+"aNkxA": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/nustrutmusic/nu-strut-94-crunk-233993"
+},
+"aNpWB6E": {
+"downloadable": false,
+"license": null,
+"permalink": "/jhonblackmusic/03-jhonblack-x-tbaze-na-ma"
+},
+"aPXAJwj": {
+"downloadable": false,
+"license": null,
+"permalink": "/brunnemusic/shakira-estoy-aqu\u00ed-br\u00fcnne-edit-extended-mix"
+},
+"aPjBVbA": {
+"downloadable": false,
+"license": null,
+"permalink": "/OwseyMusic/you"
+},
+"aPx5A": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/Steina/push-through"
+},
+"aWBA44Q": {
+"downloadable": false,
+"license": null,
+"permalink": "/renzyx/loose-me"
+},
+"aWGjz": {
+"downloadable": false,
+"license": "Attribution-NonCommercial-ShareAlike CC BY-NC-SA",
+"permalink": "/rocksteadyrobot/change-the-system-306649"
+},
+"aWPkE": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/kitaurasyuji1/emotionalbach-276349"
+},
+"aZ0wE": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/MyNameIsRob/funk-you"
+},
+"aZX4r": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/susperil/susperil-conscience-ft-alec-viera-bitbirdaudius-sample-comp"
+},
+"aa4Y87Q": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/souljaboy/soulja-boy-battlefield"
+},
+"aaqxqBE": {
+"downloadable": true,
+"license": null,
+"permalink": "/ErickT_MX/jay-ancor-erick-t-rise-extended-mix"
+},
+"ab8o1": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/LUCALUSH/miss-the-rage"
+},
+"abWaA": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/BaptisteBieri/destination-inconnue"
+},
+"ag6ME": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/edditter/notturno"
+},
+"agVo1": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/steveaoki/jenny-steve-aoki-3lau"
+},
+"agllMwz": {
+"downloadable": true,
+"license": "All rights reserved",
+"permalink": "/iration/say-goodnight-with-little-stranger"
+},
+"agq9aAz": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/anjunadeep/eli-fur-temptation"
+},
+"agwJz": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/Littenmusic/broken"
+},
+"agzoa": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/stevie_tiles/in-between--452549"
+},
+"am94o": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/MeekThaGeek/on-the-low"
+},
+"amB7E": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/Starlight/starfunk-city"
+},
+"amBvg": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/sofasound/blueberry-sky"
+},
+"amKVa": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/MeekThaGeek/strange-things"
+},
+"amOJE": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/raygarrison/crazy-town-ray-garrison-leeches"
+},
+"amOWA": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/angelomota/madonna"
+},
+"amP5r": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/iration/dream-instrumental"
+},
+"amQ9g": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/marsjam67/play-the-blues-away"
+},
+"amQVz": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/albertcandela/personal-fragrance"
+},
+"amW4j": {
+"downloadable": false,
+"license": null,
+"permalink": "/dunkishrock/obalende"
+},
+"amWVg": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/angelbaby/the-otherside-feat-gino-the-ghost"
+},
+"amZOWJw": {
+"downloadable": false,
+"license": null,
+"permalink": "/thebaileyb/jaded"
+},
+"amjBw": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/LUCALUSH/luca-lush-running-up-that-hill"
+},
+"amyNo": {
+"downloadable": false,
+"license": null,
+"permalink": "/belladonnaband/morpheus-1"
+},
+"ap39j": {
+"downloadable": false,
+"license": null,
+"permalink": "/trillsammy/-not-at-all--409305"
+},
+"apEVr": {
+"downloadable": false,
+"license": "Attribution-NonCommercial-NoDerivs CC BY-NC-ND",
+"permalink": "/stoneyjoe/blackwood-river-398505"
+},
+"apNzQ": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/Galazy_Music/brush-it-off-w-bagg-345205"
+},
+"apw2o": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/ropaperdida/\u00bfpara-qu\u00e9-dios-382393"
+},
+"apxyo": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/EducatedOutlaw69/drinkin-whiskey-and-fadin-away--415393"
+},
+"azp6w": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/enjoii/enjoii-x-metahesh-two-souls"
+},
+"b46m5Nb": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/BlackCarlBass/so-low"
+},
+"b4K9X": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/1w_u/azn-bb-gur-439691"
+},
+"b4XKO": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/marsjam67/that-i-love-you"
+},
+"b4g1Q": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/chromonicci/magnetic.-458747"
+},
+"b4wpO": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/edditter/sax"
+},
+"b5rKk": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/itsmarkjohns/im-sorry"
+},
+"b64QX": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/juakosn/globos"
+},
+"b6bEQ": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/mehromusic/whore"
+},
+"b6mvO": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/jayxvee/wheres-my-cat"
+},
+"b97jX": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/NitroAnilin/underbelly-exit-k-chrysalis-nitroanilin-eclosion-remix-380247"
+},
+"b9p5k": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/willsnotebooks/i-need-a-job-prod.-maiworld-343147"
+},
+"bK3rM": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/WHOM/like-a-drum"
+},
+"bKPAlQb": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/leontis/rosemary-greens"
+},
+"bKlZX": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/brokenblythe/gm-prod-harrison-lace"
+},
+"bKlmK": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/itsVincent_/down-to-the-bone-feat-micah-martin"
+},
+"bQ3qX": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/kitaurasyuji1/girls-dream-318603"
+},
+"bQQp4PW": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/RAC/antecipa\u00e7\u0101o"
+},
+"bQRzb": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/Itsreubenjames/my-line-326403"
+},
+"bQymJ": {
+"downloadable": false,
+"license": null,
+"permalink": "/collegemusic/khutko-polonyna-300647"
+},
+"bV57J": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/nonacytlem/grateful-thankful-190647"
+},
+"bVGd0lJ": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/TheStandUpHooli/retriever-summertime-vibin"
+},
+"bVxZ0vQ": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/georaphael/teddy-swims-bad-dreams-geo-raphael-remix"
+},
+"bbx7b": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/jan_larz/cam-murdoch-wild-4-u-jan-larz-remix-1"
+},
+"bd8x0bX": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/collegemusic/mosey-riles-droplet-feat-hnylmn"
+},
+"bdK4W": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/ykashni/mashup-punjabi-vs-hindi"
+},
+"bdKOQ": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/killparis/jet-ski-in-the-desert"
+},
+"bdMdJ": {
+"downloadable": false,
+"license": null,
+"permalink": "/Jurrivh/never-let-you-go-1"
+},
+"bdNOb": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/langvmusic/man-of-constant-sorrow-demo-soggy-bottom-boys-cover"
+},
+"bda4kM": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/RLGRIME/rl-grime-juelz-breach"
+},
+"bdwNX": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/dll/for-a-friend-ft-jojostar-folk-rock-music-remix"
+},
+"blgoZqM": {
+"downloadable": false,
+"license": null,
+"permalink": "/Xdmrecords/aaron-reynoso-mryn-you-audius-exclusive"
+},
+"bm2YO": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/Aadysi/aadysi-x-sonace-abyss"
+},
+"bm5YQ": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/Lookas/blow"
+},
+"bm70Q": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/MorrisTheFriend/orange-room"
+},
+"bm8PK": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/Quki/enter-the-darkness"
+},
+"bmAmzzX": {
+"downloadable": true,
+"license": "All rights reserved",
+"permalink": "/broeybeats/i-cant-wait-for-love-feat-bonfire-blythe"
+},
+"bmOYQ": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/langvmusic/dance-with-u-arkells-lang|v-lundy-remix"
+},
+"bmQjJ": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/xandgmusic/hittit"
+},
+"bmXaM": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/harrywashere/heaven-or-hell"
+},
+"bmvdP": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/SammyArriaga/metagirl"
+},
+"bmwXk": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/DaisyGuttridge/keep-you-safe"
+},
+"bmzwk": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/DaisyGuttridge/i-found-u"
+},
+"bp3mo2P": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/brokenblythe/i-can-do-better-dreameater-x-broken-blythe"
+},
+"bpAbKvb": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/dirtyaudio/dirty-audio-underground"
+},
+"bpBOEJP": {
+"downloadable": false,
+"license": null,
+"permalink": "/thriftysoul_/aml"
+},
+"bppAK": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/speelburg/everything-i-know-88403"
+},
+"bppgy": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/DOMEOFDOOM/eazybaked-x-sfam-x-g-space-bubblegum-87847"
+},
+"bvabP": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/bbjuelz/justin-bieber-the-kid-laroi-stay-juelz-remix"
+},
+"d0762": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/StriJunior/500-miles-away-from-home-233370"
+},
+"d08d6R0": {
+"downloadable": false,
+"license": null,
+"permalink": "/aswascreates/man-is-devil-feat-pontiac"
+},
+"d0QY4": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/kevinparismusic/history-we-write-acoustic-246426"
+},
+"d0XoK": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/amsoundstudios/clear-winter-night-249270"
+},
+"d0ldK": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/illexotic/eet-ur-beetz-audius-exclusive-185470"
+},
+"d0vg27v": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/RamonPang/rumble-ramonpang-sidewalk-boy-remix"
+},
+"d9KY0": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/langvmusic/|new|coat|of|paint|-feat.-coalescence-360626"
+},
+"d9MQ4": {
+"downloadable": false,
+"license": null,
+"permalink": "/Josephb401/004-alabanzas-sin-cesar-385070"
+},
+"d9ob11P": {
+"downloadable": false,
+"license": null,
+"permalink": "/shantsingh/give-pt-2"
+},
+"d9qPK": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/CIDmusic/cid-peaches-flip--373570"
+},
+"dE75J": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/whoislavoyce/dont-change--148470"
+},
+"dEBMRky": {
+"downloadable": false,
+"license": null,
+"permalink": "/BlackHoleRec/c-systems-and-ashley-wallbridge-limitless"
+},
+"dEdPm": {
+"downloadable": false,
+"license": null,
+"permalink": "/muslumgurses/s\u00f6yleyemem-derdimi-m\u00fcsl\u00fcm-g\u00fcrses-official-audio-s\u00f6yleyememderdimi-m\u00fcsl\u00fcmg\u00fcrses-154826"
+},
+"dEgz0": {
+"downloadable": true,
+"license": "All rights reserved",
+"permalink": "/Sirasounds/king-cobra"
+},
+"dKpkVz2": {
+"downloadable": false,
+"license": null,
+"permalink": "/luciahaze/lucia-haze-i-wanna-know"
+},
+"dR42NGv": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/ProdbyMiracle/dimension-miracle-production-x-arch-the-producer"
+},
+"dRABXw4": {
+"downloadable": false,
+"license": null,
+"permalink": "/Lookas/kxllswxtch-waste-lookas-remix"
+},
+"dRqwv": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/CloudVonSmoke/gently-now-287470"
+},
+"dVKjJ": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/jan_larz/vibra-natural-ljazz-beats-jan-larz"
+},
+"dVa75": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/rm47rm47rm47/beetgozon-feat-prince-african-child"
+},
+"dVak4": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/MaekiMaii/baila-la-vida-maeki-maii-jan-larz"
+},
+"dVyWM": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/unlikepluto/8-legged-dreams"
+},
+"dY6vP": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/al_doms/haha-feat-pusha-t"
+},
+"dYMAm": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/IlanRubin/living-in-the-underworld"
+},
+"daAxzmv": {
+"downloadable": false,
+"license": null,
+"permalink": "/vntmofficial/vntm-portal"
+},
+"daN1m": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/Gregterrier/03-bull-run"
+},
+"dl0kK": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/kitaurasyuji1/pachelbels-canonfull-orchestra"
+},
+"dl6jy": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/SneakyFox/way-to-run-acoustic"
+},
+"dp1gXoy": {
+"downloadable": false,
+"license": null,
+"permalink": "/xandeiy/tanta-id\u00e9ia-xande-feat-president-x-vila-condin"
+},
+"dp5QK": {
+"downloadable": false,
+"license": null,
+"permalink": "/pavdharia/na-ja"
+},
+"dpMdGa4": {
+"downloadable": false,
+"license": null,
+"permalink": "/imixjaguar/la-llegada-del-quetzal"
+},
+"dyElM": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/Fatherdude/piss-you-off"
+},
+"dygEM": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/SNOmad1/where-is-my-mind-raining-piano"
+},
+"dywWJ": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/brendavega/rodeo-drive-phuture-collective-minimix"
+},
+"e45JZ": {
+"downloadable": false,
+"license": null,
+"permalink": "/collegemusic/lofty-itll-be-okay-48065"
+},
+"e47dr": {
+"downloadable": false,
+"license": null,
+"permalink": "/masego/too-much-1-52165"
+},
+"e4GGr": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/EAZYBAKED/blunted--85165"
+},
+"eAPbq": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/SteveJames/us-83772"
+},
+"eG08v": {
+"downloadable": false,
+"license": "Attribution CC BY",
+"permalink": "/burbank/sorry-i-like-you-3518"
+},
+"eGMmx": {
+"downloadable": true,
+"license": "All rights reserved",
+"permalink": "/Lido/postclubridehomemusic-a-cappella-60818"
+},
+"eJoop": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/maxwellbruno/follow-the-music-45551"
+},
+"ePQvm": {
+"downloadable": false,
+"license": "Attribution CC BY",
+"permalink": "/toougly/believe-me--7501"
+},
+"ePYl1": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/keshajanaan/-wayfaring-stranger-67401"
+},
+"eYllJ": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/ill_esha/ill-esha-90five-sideways-85144"
+},
+"eYlxr": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/crassonmusic/james-swanks-about-84700"
+},
+"ebRKX": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/oshimakesmusic/middle-finger-type-beat-70047"
+},
+"emKAp": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/broeybeats/paradise-51920"
+},
+"emo9Q": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/TheHomieDreebo/what-cha-wanna-do-prod-by.-local-astronauts-65220"
+},
+"emxKv": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/crassonmusic/the-johto-journey-begins-53420"
+},
+"ep4MX": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/StriJunior/pretty-blue-eyes-77157"
+},
+"epQkz": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/killparis/its-true-83513"
+},
+"ez7Az": {
+"downloadable": true,
+"license": "All rights reserved",
+"permalink": "/Lido/postclubridehomemusic-instrumental-60819"
+},
+"ezbMz": {
+"downloadable": false,
+"license": null,
+"permalink": "/collegemusic/ambulo-mellow-head-19063"
+},
+"ezzw7": {
+"downloadable": false,
+"license": "Attribution-NonCommercial-NoDerivs CC BY-NC-ND",
+"permalink": "/magnoliasteele/i-miss-the-calm-and-your-nirvana-22163"
+},
+"g4KR2": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/XanGriffin/on-my-own--252515"
+},
+"g4mkoPq": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/kumocollective/mazare-heart-of-gold-drive-headbang-society-premiere"
+},
+"g5Rvd": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/StriJunior/ring-of-fire"
+},
+"g5pwggp": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/lau.ra.lau.ra.lau.ra/down-with-me-club-edit"
+},
+"g67NQMx": {
+"downloadable": false,
+"license": null,
+"permalink": "/BlackHoleRec/rinaly-brieanna-grace-anywhere"
+},
+"g6aGVYW": {
+"downloadable": false,
+"license": null,
+"permalink": "/ndeh/brown-sugar"
+},
+"g9yrEoW": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/ElectronyzeMe/blunts-blondes-run-it-back-ft-jmo-let-em-know"
+},
+"gJ5ymx2": {
+"downloadable": false,
+"license": "Attribution-NonCommercial-ShareAlike CC BY-NC-SA",
+"permalink": "/umphreysmcgee/out-of-focus-little-kids"
+},
+"gV4al": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/23oddcats/user-not-found"
+},
+"gVmoq": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/Xdmrecords/uchalala-remix-contest-by-plugin-boutique-loopcloud-audius"
+},
+"gW3Vxmv": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/JuanDileju/zextone-juan-dileju-deja-vu-ft-ikaosi"
+},
+"gWE242q": {
+"downloadable": false,
+"license": null,
+"permalink": "/ayotemimusic/hit-my-line"
+},
+"gWMVwbZ": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/BlackHoleRec/mhammed-el-alami-choujaa-eggsta-hold-on"
+},
+"gWxNv": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/Vintage_Science/vintage-science-dont-push"
+},
+"gY5Jp": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/chrisdogzout/alcynoos-dogzout-tenders"
+},
+"gYr99": {
+"downloadable": false,
+"license": "Attribution-NoDerivs CC BY-ND",
+"permalink": "/audiocydal/spy-music-395259"
+},
+"gYxzv8v": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/planetzuzy/higher-radio-edit"
+},
+"gbBl2": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/xinobimusic/xinobi-black-holes-in-the-sky"
+},
+"gbKPx": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/FomoMusic/bonnie-x-clyde-fomo-need-ya-1"
+},
+"gbrPl": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/fcomj/conf\u00edo-en-ti"
+},
+"gmKZWdd": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/Xdmrecords/mantti-junto-a-ti"
+},
+"gmm0l": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/mAncient_one/dont-gayatri-mantra-437215"
+},
+"gmrX2": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/beatsbyexplore/explore-we-will"
+},
+"gv5kv": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/illexotic/c-h-i-l-l-273815"
+},
+"gvJPq": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/heshmane/heh-tourist-remix-275915"
+},
+"gz53q": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/AuggieVelarde/otro-nivel"
+},
+"gz8El": {
+"downloadable": false,
+"license": "Attribution CC BY",
+"permalink": "/danjamesmcclew/something-out-of-nothing-1"
+},
+"j4jJwyo": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/goodsociety/oshi-know-better-sold-out-on-soundxyz"
+},
+"j4kwZ": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/Paklite_music/midnight-city-140277"
+},
+"j4vgG": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/iloilo/misha-92733"
+},
+"jEGRZ": {
+"downloadable": false,
+"license": null,
+"permalink": "/realcolliebuddz/love-reggae"
+},
+"jEQy4": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/disclosure/youve-got-to-let-go-if-you-want-to-be-free"
+},
+"jEZzj": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/EIME/kumar"
+},
+"jNyr1": {
+"downloadable": false,
+"license": null,
+"permalink": "/GiantPandaDub/greatest-of-days-224433"
+},
+"jVRQ0": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/beatsbyexplore/yuver"
+},
+"jVmQZ": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/adannaduru/boogie"
+},
+"jVvmV": {
+"downloadable": true,
+"license": "All rights reserved",
+"permalink": "/DJHappyColors/titi-me-pregunto-happy-colors-house-party-edit-audius-exclu"
+},
+"jYOkB": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/mrcarmack/wachi-wada-carmack-remix-carl-tjader"
+},
+"jZXZa": {
+"downloadable": false,
+"license": null,
+"permalink": "/boyjugo/time-for-jazz"
+},
+"jZwzJla": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/CriticalMusic/hyroglifics-juggin"
+},
+"ja7ZEjZ": {
+"downloadable": false,
+"license": null,
+"permalink": "/trapical_music/vyrak-dakan-no-sunlight"
+},
+"jaKgV": {
+"downloadable": true,
+"license": "All rights reserved",
+"permalink": "/drippieverse/got-that-drip-remix-contest"
+},
+"jaNzo": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/Borgore/amaarae-kali-uchis-molly-sad-girls-luv-money-borgore-remix-1"
+},
+"jarkyW1": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/calybev/fire-never-dies"
+},
+"jaygod0": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/grouptherapydot/untitled"
+},
+"jb5oG": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/enluv/ein-416133"
+},
+"jbBlG": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/KayRemix/nsm-wind-disposition-397433"
+},
+"jlo4Z": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/OllieRaps/auburn-skies"
+},
+"jlrba": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/ChrisScholar/soak-up"
+},
+"jmK5a": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/AviisasStuff/cool-breeze"
+},
+"jvd2o": {
+"downloadable": false,
+"license": null,
+"permalink": "/kennyleonore/positivity-322077"
+},
+"jvkza": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/edkeziah/dime-cuanto-va-a-costar-310077"
+},
+"k42GX": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/zekeymusic/shades-of-colors-89343"
+},
+"k4NzB": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/crassonmusic/thomas-and-the-rumors-146343"
+},
+"k4mWX": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/Byte/snow-102543"
+},
+"k4rdP": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/harriscole/somer-audius-exclusive-140987"
+},
+"kGv5911": {
+"downloadable": true,
+"license": "All rights reserved",
+"permalink": "/MaekiMaii/cowboy-bebop-prod-super_tyte"
+},
+"kKjX78B": {
+"downloadable": false,
+"license": null,
+"permalink": "/CodesHouse/huey-lewis-and-the-news-power-of-love-codes-hooverboard-remix"
+},
+"kKmaj": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/playerdave/player-dave-fly-boundless-perception--272043"
+},
+"kP0wovV": {
+"downloadable": false,
+"license": null,
+"permalink": "/Ljazz_beats/read-me"
+},
+"kPNBP": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/yashbansalmusic/wishing-afterdark"
+},
+"kPoVw": {
+"downloadable": false,
+"license": null,
+"permalink": "/QulqulL/hack-my-shake-cyber-city-night"
+},
+"kPwAX": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/mindypiano/spring-breeze"
+},
+"kR2BN": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/OllieRaps/life-goes-on"
+},
+"kRKKP": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/kumocollective/msft-vari-crash-test-headbang-society-premiere"
+},
+"kRgVj": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/snoozegod/help-from-my-friends-w-emi-pinkcloud"
+},
+"kRmKN": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/CheatCodesMusic/cheat-codes-russell-dickerson-i-remember-dixie-remix"
+},
+"kZ0wp": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/Littenmusic/ask-your-mom"
+},
+"kZAbN": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/1w_u/oh-my-.-.-gaa"
+},
+"klbbN21": {
+"downloadable": false,
+"license": null,
+"permalink": "/amouse.dj/amouse-x-humbe-kintsugi-afro-remix"
+},
+"kmbPZV1": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/revealedrec/mrblack-tranceformation-remix-contest"
+},
+"kpwWP": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/ELIMINAMusic/enigma"
+},
+"kvPVR0X": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/boyjugo/heart-gets-better-audius-exclusive"
+},
+"kvpKX": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/ThoelDavid/hey-little-kitty-354443"
+},
+"l41gw": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/ghastly/bo-burnham-all-eyes-on-me-ghastly-edit"
+},
+"l46BG": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/Xcelencia/problema-454306"
+},
+"l4Rv8oZ": {
+"downloadable": false,
+"license": null,
+"permalink": "/music_by_LA/cold-la-janethan-club-mix"
+},
+"l4wmqmK": {
+"downloadable": false,
+"license": null,
+"permalink": "/Dabowmusic/hamdi-skanka-dabow-cumbia-flip"
+},
+"l55KZ": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/23oddcats/primal"
+},
+"l5ANK": {
+"downloadable": true,
+"license": "All rights reserved",
+"permalink": "/ardura/ardura-cerus-original-mix"
+},
+"l5bawQN": {
+"downloadable": false,
+"license": null,
+"permalink": "/evenson/waiting-on-sunshine"
+},
+"lG0oK": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/stevedoesmusic/yellow-crocs"
+},
+"lG6E6": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/RIJELL/destinytion-acoustic-\u2727"
+},
+"lG6EZGZ": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/packrecs/will-hyde-i-still-love-u-18186436885"
+},
+"lGMpWxG": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/stevebcee/tsc-1"
+},
+"lGjBO": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/tisoki/virtual-self-ghost-voices-tisoki-remix"
+},
+"lGva6": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/noise_pending/coastal-service"
+},
+"lJ81yqZ": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/mattox/bet"
+},
+"lJQVRmG": {
+"downloadable": true,
+"license": null,
+"permalink": "/oxxidofficial/gwen-stefani-hollaback-girl-oxxid-disco-flip-remix"
+},
+"lVzdO": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/boysnoize/sophie-hard-boys-noize-xg-remix"
+},
+"lW8wG": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/goodtimesahead/boom-boom-lol-128-150"
+},
+"lWJd6": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/themusicblender/bagg-flicker"
+},
+"lWKNw": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/ELOQ/eloq-lose-you-ft-boski"
+},
+"lWQZQ": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/Ryahu/rainy-day-lofi"
+},
+"lWYPN": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/detoblack/nu\u0308-bag"
+},
+"lWb6A": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/mrcarmack/bia-freek-a-leek-carmack-remix"
+},
+"la6yK": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/bipeula_lofi/march-283750"
+},
+"laPYZ": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/composersquad/bollywood-action-india-340606"
+},
+"lavoZ": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/terranaomi/the-times-they-are-a-changin-264750"
+},
+"ljagw": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/brokenblythe/new-world-soundtrack-angry-earth-remix-scorched-earth"
+},
+"ljjdG": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/Zedd/squid-game-do-it-to-it-zedd-edit"
+},
+"ljqXVEO": {
+"downloadable": false,
+"license": null,
+"permalink": "/underbelly/scro-underbelly-right-back"
+},
+"lpWB6": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/conharri/luna-nueva"
+},
+"lpdQA": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/isaacsolo/on-me-with-theo"
+},
+"lpyxaaZ": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/Dabowmusic/skrillex-fred-again-flowdan-rumble-dabow-la-rumba-flip"
+},
+"lvA0w": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/slowheal0/another-flight-407494"
+},
+"lvGM6": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/AviisasStuff/take-it-easy-353994"
+},
+"lvKZZ": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/charlie_moss/never-look-back-414394"
+},
+"lvNbA": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/EducatedOutlaw69/image-of-you--399994"
+},
+"lvRJ6": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/kitaurasyuji1/passion\u2171jijikita-style-416650"
+},
+"lvWBG": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/EducatedOutlaw69/honky-tonk-man--365250"
+},
+"lvmAwBG": {
+"downloadable": false,
+"license": null,
+"permalink": "/luciahaze/lucia-haze-nobody-will"
+},
+"lvoM686": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/chillhopmusic/funfair-remix-by-swum-1"
+},
+"lw2ZG": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/destructoamf/f-with-me-feat-chromeo-tima-dee"
+},
+"lwJwvwl": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/TRoL/together-for-always-with-nina-anyayahan"
+},
+"lzY349G": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/iamyungpooda/already-know-main-mix"
+},
+"lzgbl": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/andycaldwell/whats-going-on-andy-caldwells-love-trumps-hate-remix-86350"
+},
+"lzvp6": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/smilehighclub/hai.keem-lightbeam--93294"
+},
+"m1arvw": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/ShipWrekDJ/ship-wrek-x-kendrick-lamar-drank"
+},
+"m60Y1": {
+"downloadable": true,
+"license": "All rights reserved",
+"permalink": "/thugbirdz/thugbirdz-rap-contest-prod-by-p-doc"
+},
+"m6OwQ": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/kumocollective/gaszia-apexclub"
+},
+"mBqdry": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/yellowtrashcan_/cherry-fog"
+},
+"mE229Kj": {
+"downloadable": false,
+"license": null,
+"permalink": "/mizterbonezzmusic/mizter-bonez-feat-kurupt-we-mob-everwhere"
+},
+"mEERQ": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/Dreameaterism/youll-miss-me-instrumental-435920"
+},
+"mERzy": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/deadcrane/i-want-to-believe-2017-439920"
+},
+"mQrJA": {
+"downloadable": false,
+"license": null,
+"permalink": "/onlyconner/no-goodbyes"
+},
+"mR6Ej": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/Powfu/xxxxxxxxx"
+},
+"mR8ZAYQ": {
+"downloadable": true,
+"license": "All rights reserved",
+"permalink": "/PaperSkies/paper-skies-x-nasko-x-audius-72-hour-beat-battle"
+},
+"mREOz4p": {
+"downloadable": false,
+"license": null,
+"permalink": "/radiojuicy/unwind-project-flawless"
+},
+"mVWNp": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/mddiction/mddiction-sk"
+},
+"mVydw": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/xavieromar/tarantino"
+},
+"mWB22": {
+"downloadable": false,
+"license": null,
+"permalink": "/blopin/ambient-snow"
+},
+"mgzB5": {
+"downloadable": false,
+"license": null,
+"permalink": "/carsmac89/thats-how-she-goes-276220"
+},
+"mkABw": {
+"downloadable": false,
+"license": "Attribution-NonCommercial-ShareAlike CC BY-NC-SA",
+"permalink": "/broeybeats/think-about-it"
+},
+"mkNKj": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/TABOU1/take-my-heart-love-restart"
+},
+"mkV4r": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/playerdave/fallen-w-black-carl"
+},
+"mv9JqXv": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/Meyer_ofc/gravity-feat-tonyb-radio-mix"
+},
+"mvPpy": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/Tizzle/the-ghost-said-420120"
+},
+"mvvlx2w": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/SPAGHEDDY/sorry"
+},
+"myb5A": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/bostn64/violence-dome-of-doom"
+},
+"mywkQKw": {
+"downloadable": false,
+"license": null,
+"permalink": "/ayotemimusic/my-guy"
+},
+"mzo1AYj": {
+"downloadable": false,
+"license": null,
+"permalink": "/Tutarapeak/orbit-lunar-edition"
+},
+"n00Vn": {
+"downloadable": false,
+"license": "Attribution CC BY",
+"permalink": "/playerdave/missing-part-1822"
+},
+"n01bV": {
+"downloadable": false,
+"license": null,
+"permalink": "/collegemusic/idealism-watch-over-48066"
+},
+"n0404": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/masego/navajo-52166"
+},
+"n13Br": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/wreckitraph/calm-down.-79841"
+},
+"n1W8d": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/zunapalooza/immigrant-song-led-zeppelin-cover-57341"
+},
+"n1zqQ": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/RAC/next-to-you-ft.-emerson-leif-72485"
+},
+"n3AvJ": {
+"downloadable": false,
+"license": "Attribution CC BY",
+"permalink": "/tysu/missing-her-2423"
+},
+"n3aGZ": {
+"downloadable": false,
+"license": null,
+"permalink": "/crassonmusic/the-runaway-66123"
+},
+"n65XM": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/StriJunior/just-walk-on-by-77140"
+},
+"n69OG": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/BDos/eyes-62784"
+},
+"n6KQQ": {
+"downloadable": false,
+"license": null,
+"permalink": "/collegemusic/brillion.-chris-mazuera-paradise-48084"
+},
+"nQ5vW": {
+"downloadable": false,
+"license": null,
+"permalink": "/masego/girls-that-dance-52153"
+},
+"nQG7W": {
+"downloadable": false,
+"license": "Attribution-NonCommercial-ShareAlike CC BY-NC-SA",
+"permalink": "/rocksteadyrobot/queen-majesty-48897"
+},
+"nV3wa": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/fih/icu-49360"
+},
+"na0da": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/adamsouthside/once-upon-a-chord-84093"
+},
+"naQOj": {
+"downloadable": true,
+"license": "All rights reserved",
+"permalink": "/trealboiiii/chordate-\u01dd\u0287\u0250p\u0279o\u0265\u0254-49649"
+},
+"ndQjv": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/Blowupjames/real-magic_rework-77326"
+},
+"ndbKJ": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/phillybluntsUS/la-brea-60470"
+},
+"ngg0l": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/crassonmusic/haunted-henry-old-shape-variant-50015"
+},
+"nk6Kj": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/chromonicci/true-colors.-79543"
+},
+"nlGYN": {
+"downloadable": false,
+"license": "Attribution CC BY",
+"permalink": "/nakedverse/satellite-13450"
+},
+"nlabQ": {
+"downloadable": false,
+"license": "Attribution CC BY",
+"permalink": "/HBS/me-my-guitar-and-the-blues-6994"
+},
+"nory2": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/thesamepersons/ocean-71483"
+},
+"nozmR": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/sourabh_kishore/god-is-love-god-is-the-beauty-christian-gospel-song-21083"
+},
+"nqY2z": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/fendipapi8/jack-and-jill-prod.-yung-skrrt-49329"
+},
+"o4Kdb0R": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/angelbaby/before-you-night-tales-remix"
+},
+"o4NR2": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/missfrancon/elusiveness"
+},
+"o4XrJG2": {
+"downloadable": false,
+"license": null,
+"permalink": "/vntmofficial/reconfiguration-of-the-space-around-me"
+},
+"o4m9r8v": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/mizterbonezzmusic/mizter-bonezz-calavera"
+},
+"o676v": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/tamahoochie/challenge-1"
+},
+"o68V5": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/mingomusica/ella-mp3"
+},
+"o6WRX": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/EIME/magic-birds"
+},
+"o6gjxNR": {
+"downloadable": false,
+"license": null,
+"permalink": "/EASTGHOST/at-long-last"
+},
+"o6v6J": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/Tizzle/cloud-sailor"
+},
+"o6xag": {
+"downloadable": false,
+"license": "Attribution-NonCommercial-NoDerivs CC BY-NC-ND",
+"permalink": "/TatiVerse/meu-cora\u00e7\u00e3o"
+},
+"o943d": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/umphreysmcgee/new-wings"
+},
+"o9VNR": {
+"downloadable": false,
+"license": "Attribution-NonCommercial-ShareAlike CC BY-NC-SA",
+"permalink": "/bj3li/hollywood-high-zkool"
+},
+"o9g278m": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/weaverbeats/carmacks-unpaid-meal"
+},
+"o9lkX": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/temerity/vesper-remix-contest"
+},
+"o9ybv": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/sublabmusic/heart-strength"
+},
+"o9z3zpa": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/cuitlavega06/vuelve-ft-linea-exuberante"
+},
+"oE4xJ": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/hoodinternet/1993-98339"
+},
+"oGOam": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/Subtronics/capone-oh-no-subtronics-bootleg-v1-205739"
+},
+"oGq8dEm": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/Protohype/cautious-clay-puffer-protohype-remix"
+},
+"oKoOYd": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/snailmusic/snails-is-this-even-dubstep"
+},
+"oR4wmVa": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/rSUN/show-you"
+},
+"oRNkX": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/oxladeofficial/oxlade-dkt"
+},
+"oRxVNYm": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/boysnoize/boys-noize-pussy-riot-chastity-ft-alice-glass"
+},
+"oVE0v": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/CriticalMusic/waeys-x-unglued-take-2007"
+},
+"oWa1J": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/JustAGent/aliens-448139"
+},
+"oWgp5": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/StickFigureDub/paradise-433083"
+},
+"oWrvg": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/twinpalms/da\u0301kiti-twin-palms-remix"
+},
+"oYWmR": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/nemjozsi/thin-air-352139"
+},
+"oYkkR": {
+"downloadable": true,
+"license": "All rights reserved",
+"permalink": "/leebuzz/disclosure-x-leebuzz-sydney-jane-the-dowel-mm004-415983"
+},
+"oYw6J": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/jaron/take-me-daydreaming-and-dont-look-backwards-take-me-395339"
+},
+"oaAQ2": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/dotkvir/lax"
+},
+"oajOa": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/OfficialAlpha23/thursday-bars"
+},
+"ogBga": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/Lorf/eva-kant-il-condominio-311839"
+},
+"ogEaa": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/cumulusfrisbee/mendels-peas-257983"
+},
+"ogExEYg": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/themusicblender/rxphy-tv-hoes-bagg-remix"
+},
+"ogX2d": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/BlackBeaches/the-hive-301283"
+},
+"ogjkg": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/Kidchaosnation/ghetto-bass-290139"
+},
+"ozVxwYa": {
+"downloadable": false,
+"license": null,
+"permalink": "/BlackHoleRec/torsten-stenzel-interstellar-cornfield-chase-yorks-back-in-time-mix"
+},
+"ozWN7": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/mogotvibez/keep-it-one-step-a-day-125bpm"
+},
+"ozlxa": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/rotofosho/dash"
+},
+"p9YzG": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/Arifvip/surah_fatiha_bangla_tilawat_bangla_quran_translation_abdur_rahman_al_sudais256k"
+},
+"pGEgB": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/slowheal0/decisions-427313"
+},
+"pGWap9G": {
+"downloadable": true,
+"license": "All rights reserved",
+"permalink": "/Byte/depth"
+},
+"pGXgB": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/madeintyo/chucky-cheese"
+},
+"pGXqo": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/kitaurasyuji1/symphony-no1-4th-movement"
+},
+"pGmbJ2Y": {
+"downloadable": false,
+"license": null,
+"permalink": "/BlackHoleRec/jam-spoon-follow-me-hidden-identity-remix"
+},
+"pGzRZBG": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/broeybeats/eternity-1"
+},
+"pPlEX": {
+"downloadable": true,
+"license": "All rights reserved",
+"permalink": "/samharadev/kama-mantra"
+},
+"pPm60": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/cantoautor3/marcos-10-14-dejad-que-los-ni\u00f1os-vengan-a-mi-374857"
+},
+"pV2Mm": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/shibakyo/moment008-yamawarau-\u5c71\u7b11\u3046"
+},
+"pVOp5": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/michaelmasonsux/baby-boy-bounce"
+},
+"pVvvG": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/beatsbyexplore/test-ride"
+},
+"pVwwG": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/rojasonthebeat/oscuridad-neiram-del-bloque-jhanziel-rojas-on-the-beat"
+},
+"pVzp0": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/kitaurasyuji1/jijis-lullaby"
+},
+"pYjWK": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/danielekreling/nin\u0303a-camba-dani-k-feat-israel-alarcon"
+},
+"pZ6BrEB": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/eneimusique/crash-landing-feat-madrush-mc"
+},
+"pZZqY": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/Mrtomhum/ga-giang-ho-mr.-tomhum-174957"
+},
+"pk5WY": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/blaketree/fantasia-blu-lofi-house-mix"
+},
+"pkYgKzK": {
+"downloadable": false,
+"license": null,
+"permalink": "/broeybeats/glfm"
+},
+"plAzX": {
+"downloadable": true,
+"license": "All rights reserved",
+"permalink": "/RicoSavige/since"
+},
+"plYaY": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/tarengopi/blood-in-the-water-feat-jamie-a"
+},
+"plplM": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/kylekinch/en-vogue-my-lovin-kyle-kinch-remix"
+},
+"pyXWY": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/bafubeats/bafu-x-rossy-eternity"
+},
+"pymo0": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/popofmars/here-on-earth"
+},
+"pzmGqrB": {
+"downloadable": false,
+"license": null,
+"permalink": "/vntmofficial/vntm-dark-knight-original-mix"
+},
+"q4v31Na": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/dirtyaudio/dirty-audio-bobby-blakdout-ft-gucci-mane-bands"
+},
+"q4wME": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/phace/noisia-the-hole-pt1-phace-remix"
+},
+"q54pz": {
+"downloadable": false,
+"license": null,
+"permalink": "/langvmusic/|wayback|home|-360629"
+},
+"q5orEzE": {
+"downloadable": false,
+"license": null,
+"permalink": "/collegemusic/just-big-hills-flourish"
+},
+"qEJgB": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/russdiemon/freed-up-107829"
+},
+"qEkG6Na": {
+"downloadable": false,
+"license": null,
+"permalink": "/unlikepluto/hollow-2"
+},
+"qGJVb": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/Scorpix11/gumbo-feat-diamond-lounge"
+},
+"qGPbz": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/kitaurasyuji1/an-old-man-talks"
+},
+"qJjGm": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/ELIMINAMusic/post-introspection"
+},
+"qJwEaEm": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/plnmusic/deadmau5-kaskade-i-remember-pln-remix"
+},
+"qR6P2": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/iration/holiday-in-paradise"
+},
+"qRjNEpo": {
+"downloadable": false,
+"license": null,
+"permalink": "/bafubeats/audrey-nuna-mine-bafu-remix"
+},
+"qRz3dWE": {
+"downloadable": false,
+"license": null,
+"permalink": "/Dirtybird/yung-skrrt-mcdonalds-eprom-remix-dirtybird"
+},
+"qZ9Km": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/playerdave/dumb-255173"
+},
+"qp1jz": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/iration/right-here-right-now-the-scientist-lost-dub-001"
+},
+"qp5gE": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/titubeats/mj-cole-i-need-titu-remix"
+},
+"qpv2B": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/WC_CCBG/hey-girl-do-you-like-frozen-lasagnas_"
+},
+"qv96w2": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/felly/show-me-what-im-missing"
+},
+"qzAPm": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/ericwithac/cloud-surfin-w-sarine-inna-dream"
+},
+"qzq2b": {
+"downloadable": false,
+"license": null,
+"permalink": "/vsnaire/homebody.-feat.-saze-457829"
+},
+"r22AO": {
+"downloadable": false,
+"license": null,
+"permalink": "/fiumenero/la-musica-di-erich-zann-436674"
+},
+"r27Kz": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/destructoamf/troyboi-destructo-youre-the-one-for-me-432130"
+},
+"r4BPG": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/WolfBelly/trouble-142430"
+},
+"r4G1N": {
+"downloadable": true,
+"license": "All rights reserved",
+"permalink": "/vidal_news/helga-f\u00eaty-indefini\u00e7\u00e3o-zouk-89974"
+},
+"r5vqY": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/MADPritch/day-storm"
+},
+"r73qG9G": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/localdialect/local-dialect-triart-phoenix-extended-mix"
+},
+"r7EvQ": {
+"downloadable": false,
+"license": null,
+"permalink": "/gax/valentine-269130"
+},
+"r7XoBBG": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/dombresky/dombresky-in-my-room-feat-shells"
+},
+"rE6K8": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/es135_dada/comfort-zone"
+},
+"rERjg": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/brosstemoor/pecado-house-version"
+},
+"rG179": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/sanholobeats/eminem-lose-yourself-san-holo-remix--209230"
+},
+"rG1k8": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/mAncient_one/move-me-mei-lan-remix-by-mancient-209630"
+},
+"rGVqZ": {
+"downloadable": false,
+"license": null,
+"permalink": "/Nolen/stick-around-229174"
+},
+"rGwgV": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/justbighillsNL/hibernate-209030"
+},
+"rWqE7Og": {
+"downloadable": false,
+"license": null,
+"permalink": "/cryjaxx/faouzia-unethical-cryjaxx-schranz-remix"
+},
+"rb65Y": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/EducatedOutlaw69/rainbow-in-the-sky--412974"
+},
+"rbR7A3Q": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/revealedrec/will-sparks-hard"
+},
+"rbaoQ": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/23oddcats/-da-baby-sitter-409974"
+},
+"rk0lz": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/alfonsolugo/aunque-me-digas-que-no-ft-jasmine-crowe"
+},
+"rk1JN": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/BasstrickMusic/basstrick-underground-original-mix"
+},
+"rk8Xz": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/iration/jungle-boogie-live-from-del-mar-ca"
+},
+"rk8dG": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/okaybears/joey-pecoraro-learning-how-to-walk-remix-contest"
+},
+"rkPwV": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/langvmusic/bring-it-on-home-remix-contest-1"
+},
+"rkRZN": {
+"downloadable": false,
+"license": "Attribution-NoDerivs CC BY-ND",
+"permalink": "/MindHush/entropy-hush-dummy-remix"
+},
+"rkpl8": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/paranormalattack/eternal"
+},
+"rkvo8": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/sofasound/music-set-me-free-ft-matt-johnson"
+},
+"rybR1vV": {
+"downloadable": false,
+"license": null,
+"permalink": "/onumi/camel-by-camel-onumi-remix"
+},
+"rymmppN": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/zunapalooza/silent-night-zunapalooza"
+},
+"ryprZ": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/conharri/now-in-fall"
+},
+"rzJ4V": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/1w_u/rise"
+},
+"rzJOQ": {
+"downloadable": false,
+"license": null,
+"permalink": "/mtmra/moon"
+},
+"rzyRO": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/sketchandjam/dark-winter"
+},
+"v2QMR": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/MrKarnala/namo-namo-"
+},
+"v2lyp": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/langvmusic/whistlin-past-the-graveyard-langv-vocal-stem-451114"
+},
+"v7JRV": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/hiroyuki1006ina/the-b-boy-93214"
+},
+"vEGlYz": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/iration/last-night-feat-maxi-priest"
+},
+"vGxrv": {
+"downloadable": false,
+"license": null,
+"permalink": "/bruce_sean/take-a-risk"
+},
+"vJM2p": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/yookiemusic/bubble-bass-412614"
+},
+"vJMZ8": {
+"downloadable": false,
+"license": null,
+"permalink": "/madeintyo/boss-up-remix-sango-412514"
+},
+"vJN2p": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/Stonetone/still-got-the-blues-final-420358"
+},
+"vJdVoGK": {
+"downloadable": false,
+"license": null,
+"permalink": "/BigPaulThomas/nothing-real"
+},
+"vR1gR": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/BendaMusic/tisoki-benda-tommy-gun-ft-wifisfuneral"
+},
+"vR6EXPV": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/revealedrec/will-sparks-annihilate"
+},
+"vRKqY": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/collegemusic/tennyson-innerspace"
+},
+"vWJrp": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/KevinTheMonkey/monkeys-spinning-monkeys-kevin-macleod-kevin-the-monkey"
+},
+"vZXWv": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/aceandthedeck/johnnys-song-300514"
+},
+"vZkOkWz": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/joeypecoraro/dreamland"
+},
+"vg7mZkv": {
+"downloadable": false,
+"license": null,
+"permalink": "/felly/two-lonely-people-and-the-sea"
+},
+"vgra2Jp": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/finnuh/finnuh-come-get-some"
+},
+"vgx7K": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/djalfredbeck/playa-limbo-aleks-syntek-eclipse-de-luna-alfred-beck-remix-extended"
+},
+"vj0d6": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/ill_esha/sonata-of-solitude"
+},
+"vjrmz": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/zotmusic/zot-belle-aviux-together-forever-original-mix"
+},
+"vl6Zm": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/goodsociety/sterfry-together-feat-jason-leech-go-yama"
+},
+"vlqA8": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/ChrisScholar/just-in-case-feat-kota-the-friend-1"
+},
+"vqEkV": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/Santangelo/solace"
+},
+"w270W": {
+"downloadable": false,
+"license": "Attribution-NonCommercial-NoDerivs CC BY-NC-ND",
+"permalink": "/_Qrion_/mizu-344036"
+},
+"w2OwK": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/beaumonthenry/saturn-376436"
+},
+"w408kb": {
+"downloadable": false,
+"license": null,
+"permalink": "/Bsno/bsno-badwolf-mafflab-bailar-extended-mix__"
+},
+"w6y0qQr": {
+"downloadable": false,
+"license": null,
+"permalink": "/Xdmrecords/roni-martinez-ixim-all-about-love-edit"
+},
+"w6z8Eap": {
+"downloadable": false,
+"license": null,
+"permalink": "/Reza_hasanvand70/sound-of-blues"
+},
+"w76Mk": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/harriscole/game-over-106180"
+},
+"w77wj": {
+"downloadable": false,
+"license": "Attribution-NoDerivs CC BY-ND",
+"permalink": "/madjinbea/do-you-right-87980"
+},
+"w7djW": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/vivid/whispers-under-a-blanket-115280"
+},
+"w7yl5": {
+"downloadable": true,
+"license": "All rights reserved",
+"permalink": "/alinabaraz/to-me-97936"
+},
+"wGX3k": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/beatfanatics/far-away-dreams-301980"
+},
+"wGYj2": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/PaperSkies/paper-skies-fold-ft.-sekai-274036"
+},
+"wGZoj": {
+"downloadable": false,
+"license": "Attribution CC BY",
+"permalink": "/auralponic/keep-on-luvin-ft.-sunni-jmono-318980"
+},
+"wGpzp": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/lofijazzsoul/10-st.-johns-bridge-279280"
+},
+"wGr55": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/snowzumusic/baby--311380"
+},
+"wPbR51j": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/mizterbonezzmusic/mizter-bonezz-feat-xzibit-fuck-organized-religion"
+},
+"wPwlrw1": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/iration/strange"
+},
+"wQ4Yb": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/isaacsolo/sunflower"
+},
+"wQq8Nzk": {
+"downloadable": false,
+"license": null,
+"permalink": "/vntmofficial/vntm-june-arts-records"
+},
+"wVBGK": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/camouflybeats/told-u-so"
+},
+"wVkAmo2": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/chillhopmusic/yasper-its-okay"
+},
+"wY2ab": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/kxllswxtch/decay"
+},
+"wYm5pj1": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/tommynewport/slow-amnesia-1"
+},
+"wYzGzVk": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/Elment/my-downfall"
+},
+"wm3m6b": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/TomBudin/tom-budin-flying-again-feat-tom-fubl\u00e9"
+},
+"woOpP5": {
+"downloadable": false,
+"license": null,
+"permalink": "/EpitomeMusic/hog-preppin"
+},
+"wp8G5": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/nicosabasalem/lacan-1"
+},
+"wpEk1": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/JSTJR/satisfaction-jstjr-remix"
+},
+"wpXoo5b": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/SNOmad1/my-life-is-going-on-piano"
+},
+"wpjP1": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/belladonnaband/i-set-my-controls-to-overdrive"
+},
+"wprPZ": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/Griz/griz-x-the-sponges-volume-1"
+},
+"wyE3r": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/CheatCodesMusic/ghost-story-with-all-time-low"
+},
+"wyOl2yW": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/no7ice/no7ice-want-you"
+},
+"wz8vYaj": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/collegemusic/druid-black-cats-white-lies"
+},
+"x2BKOj2": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/NGHTMRE/when-im-gone-nghtmre-remix"
+},
+"x2KgE59": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/PoloRojasG/hu\u00edr"
+},
+"x2RZw": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/stewartx/a-new-life-257375"
+},
+"x2oyq": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/attlas/86cc-319831"
+},
+"x52gq": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/ThaUno/work-of-art-92175"
+},
+"x55Zj": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/RAfeekiOfficial/rafeeki-mind-body-soul-88931"
+},
+"x5RrY": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/slowmagic/closer-2-u-feat.-manila-killa-86431"
+},
+"x5Zbqwj": {
+"downloadable": false,
+"license": null,
+"permalink": "/baslurdftw/ghost-voices-x-dragonis-metalheart"
+},
+"x5dg3": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/attlas/the-night-air-was-cool-90231"
+},
+"x5m0v6x": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/marsjam67/peace-4-the-world-of-today"
+},
+"x5zEY3x": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/danieljaller/triste-y-vac\u00eda-daniel-jaller"
+},
+"x5zp7": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/tysu/petrichor-w-kavv-tenpo-107931"
+},
+"x6B6VR7": {
+"downloadable": false,
+"license": null,
+"permalink": "/digitaldubs/complicated-people-ft-sugar-minott"
+},
+"x6mN9Mz": {
+"downloadable": false,
+"license": null,
+"permalink": "/Sudakra/into-the-cosmos-1"
+},
+"xN632": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/looselion/breathe-love-and-thanks-the-space-between-the-frequency"
+},
+"xNO6q": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/dll/love-as-one-now-streaming-tik-tok-songs"
+},
+"xNZ5j": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/imnoahguy/keep-me-on"
+},
+"xNZXq": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/rizik/rizik-a-bridge-to-mend"
+},
+"xNmQ77q": {
+"downloadable": false,
+"license": null,
+"permalink": "/absnt/goosebumps-feat-kitty-cartel"
+},
+"xQ4OaJ9": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/stereosteve/calle-nuevo"
+},
+"xQ942": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/DOMEOFDOOM/al-ross-peg-ting-prod.-trenchfoot"
+},
+"xQM5Aww": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/juandevitrola/bailemos-beatles-ac\u00fastica"
+},
+"xQYvooX": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/bato.tv/wheres-your-head-at-x-frigate-mashup"
+},
+"xj5kqgx": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/rickzile/mercedes"
+},
+"xjEYx": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/Fidus/the-loop"
+},
+"xjJJ7": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/romeinsilver/fill-up-my-soul"
+},
+"xjmr0A7": {
+"downloadable": false,
+"license": null,
+"permalink": "/hi_mija/i-wanna-be-a-big-star-ft-cakes-da-killa-and-wreckno"
+},
+"xjqpxyj": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/tommynewport/jackpot-ft-jazz-cartier"
+},
+"xkK6Y": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/langvmusic/16-shells-from-a-30.06-tom-waits-lang|v-cover-418631"
+},
+"xkZ07": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/mrcarmack/give-it-up-2-me-booty-bass-remix-421475"
+},
+"xkpZq": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/an_ty/parallels-404531"
+},
+"xkwj2": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/kitaurasyuji1/\u6d25\u6ce2tsunami-377831"
+},
+"xv1pq": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/dasinga_officiel/rudeboi"
+},
+"xvJE7": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/eyahmusica/zaka-patata"
+},
+"xvdo7": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/eLex_page/elex-beach-party"
+},
+"xvoPq": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/r3spawnmusic/r3spawn-i-radio-edit"
+},
+"xy9Zq": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/selk/silent-sea"
+},
+"xyOww": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/ShipWrekDJ/yaeji-raingurl-ship-wrek-remix"
+},
+"xyW1z": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/cruxmyheart/bad-mama-jama"
+},
+"xyZQj": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/badrtravel/the-sound-of-sea-waves-with-music-northern-morocco"
+},
+"xywPWY3": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/rickzile/corona-de-espinas"
+},
+"xzkZoWX": {
+"downloadable": true,
+"license": "All rights reserved",
+"permalink": "/kitaurasyuji1/prayer"
+},
+"y25VX": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/cantoautor3/el-buen-samaritano-lc-10-25-37-359335"
+},
+"y2BKlzX": {
+"downloadable": false,
+"license": "Attribution-NonCommercial-NoDerivs CC BY-NC-ND",
+"permalink": "/motta_giampaolo/evil-armageddon-ft-ermanno-fabbri"
+},
+"y2YKX": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/fifirong/fifi-rong-distance-386879"
+},
+"y2kO7": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/zunapalooza/crazy-train-ozzy-osbourne-cover-368635"
+},
+"y40Z7": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/ImBN/turning-page"
+},
+"y53Wv34": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/felly/free-love"
+},
+"y5b4r": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/noodz/stay-with-my-tragedies-kid-laroi-x-panic-at-the-disco"
+},
+"y6168AE": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/softt.softt/callate-la-boca-free-dl"
+},
+"y74bbgw": {
+"downloadable": false,
+"license": null,
+"permalink": "/iamattican/attican-nick-wax-distant-glow-radio-edit-elliptical-sun"
+},
+"y7yxP": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/boyjugo/yoppy-cooper--266435"
+},
+"y8NWZ": {
+"downloadable": true,
+"license": "All rights reserved",
+"permalink": "/alinabaraz/more-than-enough-97935"
+},
+"y96RrRP": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/Aadysi/rituals"
+},
+"yGKdY": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/thewarmth/home-remix-contest"
+},
+"yGjk7": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/Xdmrecords/casual-sx-tony-metric-v-lake-el-farolito-extended-mix"
+},
+"yGrbNOr": {
+"downloadable": false,
+"license": null,
+"permalink": "/freshep/coronao-produced-by-mpax"
+},
+"yN0yE": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/drewbyrd/17-days-2"
+},
+"yQ7Md": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/Blondish/live-your-life-be-free-blondish-edit"
+},
+"yd4m7": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/boubasavage/bouba-savage-haha"
+},
+"ydNkP": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/SneakyFox/fading-acoustic"
+},
+"yg3lx": {
+"downloadable": false,
+"license": null,
+"permalink": "/Nolen/my-living-room-229179"
+},
+"yy1GNY7": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/djhanzel/pull-up"
+},
+"yy8pw": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/Dabowmusic/dabow-good-times-ahead-rapido-429679"
+},
+"yyaPP": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/RFlowersMusic/in-the-end-linkin-park-cover"
+},
+"yylqP": {
+"downloadable": false,
+"license": null,
+"permalink": "/vsnaire/commune.-457835"
+},
+"yyzKr": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/eneimusique/escape-feat.-elipsa"
+},
+"z2Jgq": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/mikeshinoda/golden-falcon-373163"
+},
+"z2R25": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/wuki/sheeeeesh-wukileak-391263"
+},
+"z2grq": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/pandaslugger/\"daniel\"-by-panda-slugger--403963"
+},
+"z2zd7": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/samharadev/krishna-mantra-taitiriya-uppanishad"
+},
+"z371Kw": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/zunapalooza/steady-as-she-goes-the-raconteurs-zunapalooza-cover"
+},
+"z88Zz": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/convictjulie/devils-playground-87263"
+},
+"z8dygMO": {
+"downloadable": false,
+"license": null,
+"permalink": "/theholdupmusic/it-was-great-and-we-didnt-even-know"
+},
+"z9gMrQx": {
+"downloadable": false,
+"license": null,
+"permalink": "/Brozrdz/el-amor-dura-w-g4bba-realismo-sucio"
+},
+"zE07P": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/Dreameaterism/astrila-phenivian-w.t.s.m.t.s.-dreameater-remix"
+},
+"zE21w": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/dankittyswanks/mississippi-vagabond--434563"
+},
+"zKgP7": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/StriJunior/a-soldier-has-come-home-233363"
+},
+"zKgQq": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/oshimakesmusic/silly-boy-233463"
+},
+"zKqRNKZ": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/surayofficial/seventh-soul-suray-shan-nash-zurna-|-\u0632\u0648\u0631\u0646\u0627"
+},
+"zNZj7": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/Dreameaterism/dreameater-feat-broken-blythe-hold-me-closer"
+},
+"zOmvKO5": {
+"downloadable": false,
+"license": null,
+"permalink": "/marcosicco/qualcosa-di-meno-a-amos"
+},
+"zQgdZq": {
+"downloadable": false,
+"license": null,
+"permalink": "/famousfriend/blue"
+},
+"zV0K5": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/hoodinternet/1975"
+},
+"zVyzq": {
+"downloadable": true,
+"license": "All rights reserved",
+"permalink": "/mrcarmack/remix-contest-lv4-x-mr-carmack-run-it"
+},
+"zZo3Vqq": {
+"downloadable": false,
+"license": null,
+"permalink": "/BlackHoleRec/mark-sherry-peetu-s-emma-gillespie-open-ocean"
+},
+"zZw6Adp": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/harrisonlace/furthest-tower"
+},
+"zb8Kx": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/playerdave/dumb-dnb-edit"
+},
+"zyNBz": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/Blackpaw/blackpaw-red-car-fast-hot-hot"
+},
+"zyX55": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/Mereshas/greatest-time"
+},
+"zyY7j": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/kikechacin/bachata-rosa-kikechacin-cover-juan-luis-guerra"
+},
+"zya9O": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/diegomrproducer/natural"
+},
+"zyqdO": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/goodsociety/sterfry-samwyse-time"
+},
+"zyrmp": {
+"downloadable": false,
+"license": null,
+"permalink": "/onlyconner/celebration-feat-landon-cube"
+},
+"zz0kP": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/CamArcher/potential"
+},
+"zzaz5": {
+"downloadable": false,
+"license": "All rights reserved",
+"permalink": "/DeanEvenson/touching-infinity"
+}
+}
+}

@@ -14,14 +14,13 @@ import NowPlayingPanel from "./components/NowPlayingPanel.jsx";
 import SearchBar from "./components/SearchBar.jsx";
 import AddToPlaylist from "./components/AddToPlaylist.jsx";
 import { Loading, NameDialog, Overlay } from "./components/Bits.jsx";
-import { Bell } from "lucide-react";
+import { BarChart3, Bell } from "lucide-react";
 
 import Auth from "./screens/Auth.jsx";
 import HobbyInput from "./screens/HobbyInput.jsx";
 import Review from "./screens/Review.jsx";
 import Home from "./screens/Home.jsx";
 import SearchResults from "./screens/Search.jsx";
-import Browse from "./screens/Browse.jsx";
 import MoodView from "./screens/MoodView.jsx";
 import Recommendations from "./screens/Recommendations.jsx";
 import HobbyPlaylist from "./screens/HobbyPlaylist.jsx";
@@ -35,6 +34,7 @@ import Regional from "./screens/Regional.jsx";
 import Downloads from "./screens/Downloads.jsx";
 import Mix from "./screens/Mix.jsx";
 import Insights from "./screens/Insights.jsx";
+import Notifications from "./screens/Notifications.jsx";
 import { downloads, useDownloadCount } from "./offline/downloads.js";
 import { tokenOwner } from "./player/listening.js";
 import { WifiOff } from "lucide-react";
@@ -58,7 +58,7 @@ import {
 
 /* ------------------------------------------------------- signed in */
 function Workspace({ onSignOut }) {
-  const [route, go, back, direction] = useHashRoute();
+  const [route, go, back, direction, replace] = useHashRoute();
   // Swipe in from the left edge: back to the previous screen (navigation.js).
   const swipeBack = useCallback(() => { back("home"); }, [back]);
   useEdgeSwipe(swipeBack);
@@ -86,6 +86,17 @@ function Workspace({ onSignOut }) {
   // the screen it was opened from; the music and the queue are untouched.
   const [fullOpen, setFullOpen] = useState(false);
   const [openFull, closeFull] = useHistoryOverlay("player", fullOpen, setFullOpen, () => Boolean(track));
+  const [unread, setUnread] = useState(0);
+  useEffect(() => {
+    let live = true;
+    const check = () => api.unreadNotifications()
+      .then((r) => { if (live) setUnread(r.unread); }).catch(() => {});
+    check();
+    const every = setInterval(check, 60000);
+    const onVisible = () => { if (document.visibilityState === "visible") check(); };
+    document.addEventListener("visibilitychange", onVisible);
+    return () => { live = false; clearInterval(every); document.removeEventListener("visibilitychange", onVisible); };
+  }, [route.name]);
 
   const [user, setUser] = useState(null);
   const [hobbies, setHobbies] = useState([]);
@@ -373,17 +384,21 @@ function Workspace({ onSignOut }) {
   const page = () => {
     switch (route.name) {
       case "search":
+      case "browse":
         return <SearchResults
-                 key={"e" + (route.id || "all")}
-                 initialQuery={typeof route.id === "string" ? route.id : ""}
-                 onAddTo={setAdding} />;
+                 query={route.name === "search" && route.id !== undefined ? String(route.id) : ""}
+                 onAddTo={setAdding}
+                 onOpenGenre={(genre) => go("genre", genre)}
+                 onOpenMood={(mood, label) => go("mood", mood, label)}
+                 onRegionalLanguage={(code) => go("regional", "", code)}
+                 onOpenPlaylist={(id) => go("playlist", id)} />;
       case "genre":
         return <SearchResults key={"g" + route.id} initialGenre={String(route.id)}
-                        onAddTo={setAdding} />;
-      case "browse":
-        return <Browse onOpenGenre={(genre) => go("genre", genre)}
-                       onRegionalLanguage={(code) => go("regional", "", code)}
-                       onOpenMood={(mood, label) => go("mood", mood, label)} />;
+                        onAddTo={setAdding} onOpenGenre={(genre) => go("genre", genre)}
+                        onOpenPlaylist={(id) => go("playlist", id)} />;
+      case "notifications":
+        return <Notifications onGo={(hash) => { window.location.hash = hash; }}
+                              onUnread={setUnread} />;
       case "mood":
         return <MoodView mood={String(route.id)} label={route.extra}
                          onBack={() => back("browse")} onAddTo={setAdding} />;
@@ -442,7 +457,8 @@ function Workspace({ onSignOut }) {
                         hobbies={hobbies} myPlaylists={myPlaylists} pushState={pushState}
                         toast={showToast}
                         onEnableNotifications={enableReminders}
-                        onDisableNotifications={disableReminders} />;
+                        onDisableNotifications={disableReminders}
+                        onHobbiesChange={reloadHobbies} />;
       case "input":
         return <HobbyInput initialText={rawText} busy={busy}
                            error={typeof problem === "object" ? problem : null}
@@ -462,7 +478,7 @@ function Workspace({ onSignOut }) {
                      onOpenPlaylist={(id) => go("playlist", id)}
                      onLiked={() => go("liked")}
                      onExplore={() => go("browse")}
-                     onBrowse={() => go("browse")}
+                     onBrowse={() => go("search")}
                      onRegional={(code) => go("regional", code)}
                      onMix={(id) => go("mix", id)}
                      onInsights={(month) => go("insights", month)}
@@ -502,8 +518,9 @@ function Workspace({ onSignOut }) {
       )}
 
       {askNotify && (
-        <Overlay>
-        <div className="scrim" role="dialog" aria-modal="true" aria-label="Turn on reminders">
+        <Overlay onDismiss={() => answerNotify(false)}>
+        <div className="scrim" role="dialog" aria-modal="true" aria-label="Turn on reminders"
+             onClick={(e) => { if (e.target === e.currentTarget) answerNotify(false); }}>
           <div className="modal notify-ask">
             <span className="notify-ask-icon" aria-hidden="true"><Bell size={26} /></span>
             <h3>Get hobby reminders?</h3>
@@ -520,9 +537,21 @@ function Workspace({ onSignOut }) {
       <main className="main">
         <div className="wash" aria-hidden="true" />
         <div className="topbar">
-          <SearchBar onSubmit={(term) => go("search", term)}
-                     onOpenGenre={(genre) => go("genre", genre)} />
+          <SearchBar value={route.name === "search" && route.id !== undefined ? String(route.id) : ""}
+                     active={route.name === "search" || route.name === "browse"}
+                     onOpen={() => go("search")}
+                     onQuery={(words) => replace("search", words || undefined)} />
           <div className="spacer" />
+          <button className={`top-icon ${route.name === "insights" ? "on" : ""}`}
+                  onClick={() => go("insights")} aria-label="Listening insights" title="Insights">
+            <BarChart3 size={19} />
+          </button>
+          <button className={`top-icon ${route.name === "notifications" ? "on" : ""}`}
+                  onClick={() => go("notifications")}
+                  aria-label={unread ? `Notifications, ${unread} unread` : "Notifications"} title="Notifications">
+            <Bell size={19} />
+            {unread > 0 && <span className="top-badge" aria-hidden="true">{unread > 9 ? "9+" : unread}</span>}
+          </button>
           <ProfileMenu user={user} onGo={go} onSignOut={onSignOut} />
         </div>
 
@@ -539,7 +568,8 @@ function Workspace({ onSignOut }) {
               {problem}
             </div>
           )}
-          <div key={`${route.name}:${route.id ?? ""}:${route.extra ?? ""}`} className="page" data-dir={direction}>
+          <div key={route.name === "search" ? "search" : `${route.name}:${route.id ?? ""}:${route.extra ?? ""}`}
+               className="page" data-dir={direction}>
             {page()}
           </div>
         </div>

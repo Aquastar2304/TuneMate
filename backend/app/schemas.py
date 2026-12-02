@@ -268,8 +268,9 @@ class TrackOut(BaseModel):
     regions: list[str] = []
     styles: list[str] = []
     license: str | None = None
-    # May the app keep a copy for offline listening (Phase 1b)?
+    # May the app keep a copy for offline listening, and if not, why not.
     downloadable: bool = False
+    download_reason: str | None = None
     license_url: str | None = None
     attribution_url: str | None = None
     credit: str | None = None
@@ -757,3 +758,36 @@ class RecapOut(BaseModel):
     top_language: str | None
     top_artist: str | None
     top_track_title: str | None
+
+
+# ==================================================================
+# Notifications and "Jump back in"
+# ==================================================================
+class NotificationOut(BaseModel):
+    id: int
+    kind: str
+    title: str
+    body: str | None = None
+    link: str | None = None
+    created_at: str
+    read_at: str | None = None
+
+
+class NotificationsOut(BaseModel):
+    unread: int
+    items: list[NotificationOut]
+
+
+class UnreadOut(BaseModel):
+    unread: int
+
+
+class RecentItem(BaseModel):
+    type: Literal["track", "collection"]
+    track: TrackOut | None = None
+    key: str | None = None
+    title: str | None = None
+    subtitle: str | None = None
+    cover_url: str | None = None
+    link: str | None = None
+    icon: str | None = None

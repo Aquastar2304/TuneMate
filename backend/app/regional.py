@@ -242,21 +242,76 @@ def tags_for(track_ids: list[int]) -> dict[int, dict[str, list[str]]]:
     return out
 
 
-# Offline downloads (2.0, Phase 1b). A saved copy stays inside the app and
-# is played only there, for the listener's own non-commercial use.
+# Offline downloads. A saved copy stays inside the app and is played only
+# there, for the listener's own non-commercial use.
 #   jamendo:   every track is under a Creative Commons licence, and every CC
 #              licence allows a private non-commercial copy.
 #   wikimedia, archive: the reviewed regional catalogue, CC or public domain;
 #              a single recording can still be marked downloadable: false.
-#   audius:    no. Its artists keep their rights and its API terms cover
-#              streaming only.
+#   audius:    only where the artist turned downloads on (Audius API
+#              is_downloadable, no download conditions), read per track into
+#              data/audius_rights.json and stored in track_licenses.
 DOWNLOADABLE_SOURCES = frozenset({"jamendo", "wikimedia", "archive"})
+AUDIUS_RIGHTS_FILE = config.DATA_DIR / "audius_rights.json"
+AUDIUS_META_KEY = "audius_rights_sha256"
 
 
 def download_allowed(source: str | None, has_audio: bool, licence: dict | None = None) -> bool:
-    if not has_audio or source not in DOWNLOADABLE_SOURCES:
+    if not has_audio:
+        return False
+    if source == "audius":
+        return bool(licence and licence.get("downloadable"))
+    if source not in DOWNLOADABLE_SOURCES:
         return False
     return bool((licence or {}).get("downloadable", 1))
+
+
+def download_reason(source: str | None, has_audio: bool, licence: dict | None = None) -> str | None:
+    """Why a song can't be downloaded, in plain words; None when it can."""
+    if download_allowed(source, has_audio, licence):
+        return None
+    if not has_audio:
+        return "This song isn't available to play"
+    if source == "audius":
+        return "The artist hasn't allowed downloads of this song"
+    return "This song's licence doesn't allow downloads"
+
+
+def load_audius_rights(path=None, force: bool = False) -> int:
+    """Store each Audius track's download permission and licence (from the
+    checked file). Re-applied only when the file changes. Returns rows set."""
+    path = path or AUDIUS_RIGHTS_FILE
+    if not path.exists():
+        return 0
+    raw = path.read_bytes()
+    digest = hashlib.sha256(raw).hexdigest()
+    db.execute(_META_SQL)
+    if not force:
+        rows = db.query("SELECT value FROM app_meta WHERE key = ?", (AUDIUS_META_KEY,))
+        if rows and rows[0]["value"] == digest:
+            return 0
+    rights = json.loads(raw.decode("utf-8")).get("tracks", {})
+    ids = {r["source_id"]: r["id"] for r in db.query("SELECT id, source_id FROM tracks WHERE source = 'audius'")}
+    applied = 0
+    conn = db.connect()
+    try:
+        for source_id, r in rights.items():
+            track_id = ids.get(source_id)
+            if track_id is None:
+                continue
+            licence = r.get("license") or "All rights reserved"
+            link = f"https://audius.co{r['permalink']}" if r.get("permalink") else "https://audius.co"
+            conn.execute("DELETE FROM track_licenses WHERE track_id = ?", (track_id,))
+            conn.execute("INSERT INTO track_licenses (track_id, license, license_url, attribution_url, credit, "
+                         "downloadable) VALUES (?, ?, ?, ?, ?, ?)",
+                         (track_id, licence, None, link, None, 1 if r.get("downloadable") else 0))
+            applied += 1
+        conn.execute("DELETE FROM app_meta WHERE key = ?", (AUDIUS_META_KEY,))
+        conn.execute("INSERT INTO app_meta (key, value) VALUES (?, ?)", (AUDIUS_META_KEY, digest))
+        conn.commit()
+    finally:
+        conn.close()
+    return applied
 
 
 def licences_for(track_ids: list[int]) -> dict[int, dict]:

@@ -256,6 +256,12 @@ export const api = {
     request("/me/recommendations/feedback", { method: "POST", body: { track_id: trackId, signal, undo } }),
   resetRecommendations: () => request("/me/recommendations", { method: "DELETE" }),
   daily: () => request("/me/daily", { timeout: 60000 }),
+  // Notifications (in the app) and "Jump back in".
+  notifications: () => request("/me/notifications"),
+  unreadNotifications: () => request("/me/notifications/unread"),
+  readNotification: (id) => request(`/me/notifications/${id}/read`, { method: "POST" }),
+  readAllNotifications: () => request("/me/notifications/read-all", { method: "POST" }),
+  recentItems: () => request("/me/recent-items"),
   insights: (period = "all") => request(`/me/insights?period=${encodeURIComponent(period)}`),
   recap: (month) => request(`/me/insights/recap/${encodeURIComponent(month)}`),
 

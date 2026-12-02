@@ -361,7 +361,7 @@ export default function Onboarding({ user, mode = "first", startStep = 0,
     const summary = [lang.length ? `${lang.slice(0, 3).join(", ")} music` : null,
                      place ? `from ${place}` : null].filter(Boolean).join(" ");
     return (
-      <Overlay>
+      <Overlay onDismiss={() => onDone?.(finished)}>
         <div className="ob-screen" role="dialog" aria-modal="true" aria-label="All set">
           <div className="ob-panel ob-done pop-in">
             <Logo size={64} live className="ob-done-logo" />
@@ -381,7 +381,8 @@ export default function Onboarding({ user, mode = "first", startStep = 0,
 
   const progress = ((step + 1) / STEPS.length) * 100;
   return (
-    <Overlay>
+    <Overlay onDismiss={editing ? onClose
+                       : step > 0 && !busy ? () => setStep(step - 1) : null}>
       <div className="ob-screen" role="dialog" aria-modal="true"
            aria-label={editing ? "Music preferences" : "Set up TuneMate"}>
         <div className="ob-panel">

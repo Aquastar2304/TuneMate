@@ -81,7 +81,7 @@ export default function FullPlayer({ onClose }) {
             <h2 key={`t${track.id}`} className="fp-title text-in">{track.title}</h2>
             <p className="fp-artist">{track.artist}{track.genre ? ` · ${track.genre}` : ""}</p>
           </div>
-          <DownloadButton track={track} size={22} className="mini big" />
+          <DownloadButton track={track} size={22} className="mini big" showUnavailable />
           <LikeButton trackId={track.id} title={track.title} size={24} className="mini big" />
         </div>
 

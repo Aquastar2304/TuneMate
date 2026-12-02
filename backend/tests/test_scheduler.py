@@ -273,6 +273,11 @@ def test_delivery_without_a_subscription_is_recorded_not_crashed(seeded):
            if d.hobby_id == hobby_id]
     assert due[0].status == "suppressed"
     assert due[0].reason == "no_subscription"
+    # Still in the app's own list, once, pointing at the hobby's playlist.
+    user_id, _ = seeded
+    tick(AT_SIX_IN_KOLKATA, deliver=True)
+    rows = db.query("SELECT * FROM notifications WHERE user_id = ? AND kind = 'reminder'", (user_id,))
+    assert len(rows) == 1 and rows[0]["title"].startswith("Time for")
 
 
 def test_a_hobby_with_no_window_is_never_due(seeded):

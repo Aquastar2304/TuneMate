@@ -59,10 +59,11 @@ describe("Browse > Regional", () => {
 });
 
 describe("navigation", () => {
-  it("has no Explore item anywhere", () => {
+  it("has no Explore or Browse item; Search is the way in", () => {
     render(<><Sidebar route={{ name: "home" }} onGo={() => {}} playlists={[]} onCreate={() => {}} />
              <TabBar route={{ name: "home" }} onGo={() => {}} /></>);
     expect(screen.queryByRole("button", { name: /Explore/ })).toBeNull();
-    expect(screen.getAllByRole("button", { name: /Browse/ }).length).toBeGreaterThan(0);
+    expect(screen.queryByRole("button", { name: /Browse/ })).toBeNull();
+    expect(screen.getAllByRole("button", { name: /Search/ }).length).toBe(2);
   });
 });

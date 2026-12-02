@@ -347,3 +347,22 @@ CREATE TABLE IF NOT EXISTS daily_playlists (
     reasons    TEXT    NOT NULL DEFAULT '{}',
     PRIMARY KEY (user_id, kind, for_date)
 );
+
+-- ------------------------------------------------------ notifications
+-- The in-app notification list: one row per thing worth telling the
+-- listener (mixes ready, a reminder sent, a monthly recap, account changes).
+-- dedupe_key stops the same event being listed twice. read_at is NULL
+-- until the listener has seen it.
+CREATE TABLE IF NOT EXISTS notifications (
+    id          SERIAL PRIMARY KEY,
+    user_id     INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    kind        TEXT    NOT NULL,              -- 'mixes', 'daily', 'reminder', 'recap', 'account', 'playlist'
+    title       TEXT    NOT NULL,
+    body        TEXT,
+    link        TEXT,                          -- an app route, '#/mix/reco:daily_mix'
+    dedupe_key  TEXT    NOT NULL,
+    created_at  TEXT    NOT NULL DEFAULT (to_char(now() AT TIME ZONE 'UTC', 'YYYY-MM-DD HH24:MI:SS')),
+    read_at     TEXT,
+    UNIQUE (user_id, dedupe_key)
+);
+CREATE INDEX IF NOT EXISTS idx_notifications_user ON notifications(user_id, created_at DESC);

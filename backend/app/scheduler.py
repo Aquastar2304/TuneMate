@@ -269,6 +269,13 @@ def tick(now_utc: dt.datetime | None = None, deliver: bool = True,
             "INSERT INTO notification_log (user_id, hobby_id, status, "
             "suppression_reason) VALUES (?, ?, ?, ?)",
             (hobby["user_id"], hobby["id"], status, failure))
+        if deliver:   # in the app's list too, even when no push could go out
+            from .notify import create as notify
+            pl = playlists[0]["id"] if playlists else None
+            notify(hobby["user_id"], "reminder", f"Time for {hobby['activity']}",
+                   payload.get("body") or "Your playlist is ready.",
+                   f"#/hobby/{pl}" if pl else "#/ai",
+                   f"reminder:{hobby['id']}:{local_now.strftime('%Y-%m-%d %H:%M')}")
         results.append(Due(hobby["user_id"], hobby["id"], hobby["activity"],
                            local_label, status, failure, payload))
 

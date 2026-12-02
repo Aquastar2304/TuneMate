@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useState } from "react";
-import { BarChart3, ChevronRight, Heart, MapPin, Music, Sparkles, X } from "lucide-react";
+import { ArrowDownToLine, BarChart3, ChevronRight, Heart, ListMusic, MapPin, Music, Sparkles, X } from "lucide-react";
 import { MixCard } from "../components/MixParts.jsx";
 import { mixLeads, useMixes } from "../mixes.js";
 import { orderForDisplay, windowIndex } from "../displayOrder.js";
@@ -17,6 +17,13 @@ import { ACTIVITIES } from "./Browse.jsx";
  * real in them: no empty shelves, no placeholder artwork.
  */
 
+
+/* The picture for a recent playlist or mix that has no cover of its own. */
+function RecentIcon({ kind }) {
+  const Icon = { liked: Heart, mix: Sparkles, regional: MapPin, downloads: ArrowDownToLine, mood: Music }[kind]
+    || ListMusic;
+  return <Icon size={22} />;
+}
 
 export default function Home({ user, hobbies, hobbyPlaylists, myPlaylists,
                                onOpenHobbyPlaylist, onOpenPlaylist, onLiked,
@@ -56,7 +63,11 @@ export default function Home({ user, hobbies, hobbyPlaylists, myPlaylists,
   };
 
   useEffect(() => {
-    api.recent().then(setRecent).catch(() => setRecent([]));
+    // Recent songs and recent playlists/mixes together, newest first (like
+    // Spotify's Jump back in); just the songs if that answer fails.
+    api.recentItems().then(setRecent).catch(() =>
+      api.recent().then((tracks) => setRecent(tracks.map((track) => ({ type: "track", track }))))
+        .catch(() => setRecent([])));
     // A "most popular" row would need play counts across every listener,
     // which this project does not collect, so inventing one would be a
     // fiction. This is the newest playable additions instead.
@@ -170,22 +181,24 @@ export default function Home({ user, hobbies, hobbyPlaylists, myPlaylists,
 
       {recent === null && <Loading label="Loading your recent plays" />}
 
-      {recent && recent.length > 0 && (
-        <Section title="Jump back in" subtitle="recently played">
-          <div className="tiles">
-            {recent.slice(0, 8).map((track) => (
-              <Tile
-                key={track.id}
-                title={track.title}
-                cover={track.cover_url}
-                onClick={() => playTracks(recent.slice(0, 8),
-                  recent.slice(0, 8).findIndex((t) => t.id === track.id),
-                  { kind: "recent", name: "Recently played" })}
-              />
-            ))}
-          </div>
-        </Section>
-      )}
+      {recent && recent.length > 0 && (() => {
+        const songs = recent.filter((i) => i.type === "track").map((i) => i.track);
+        return (
+          <Section title="Jump back in">
+            <div className="tiles">
+              {recent.slice(0, 8).map((item) => (item.type === "track" ? (
+                <Tile key={`t${item.track.id}`} title={item.track.title} cover={item.track.cover_url}
+                      onClick={() => playTracks(songs, songs.findIndex((t) => t.id === item.track.id),
+                                                { kind: "recent", name: "Recently played" })} />
+              ) : (
+                <Tile key={item.key} title={item.title} cover={item.cover_url}
+                      icon={<RecentIcon kind={item.icon} />}
+                      onClick={() => { window.location.hash = item.link; }} />
+              )))}
+            </div>
+          </Section>
+        );
+      })()}
 
       {dailyLists.length > 0 && (
         <Section title="Daily mixes" subtitle={messageFor("daily", now)}>

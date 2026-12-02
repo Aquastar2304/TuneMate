@@ -3,7 +3,7 @@ import {
   Bell, BellRing, Camera, Check, Clock, Heart, Library, ListMusic, LogOut, MessageSquare,
   Pencil, PhoneCall, Smartphone, Sparkles, User, X,
 } from "lucide-react";
-import { api } from "../api.js";
+import { api, formatGap, minutesUntil } from "../api.js";
 import ImageCrop from "../components/ImageCrop.jsx";
 import { usePlayer } from "../player/PlayerProvider.jsx";
 import ProfilePreferences from "./ProfilePreferences.jsx";
@@ -95,7 +95,8 @@ function since(value) {
 
 export default function Profile({ user, onUserChange, onGo, onSignOut, hobbies,
                                   myPlaylists, pushState, onEnableNotifications,
-                                  onDisableNotifications, toast, listening }) {
+                                  onDisableNotifications, toast, listening,
+                                  onHobbiesChange = () => {} }) {
   const { likedCount } = usePlayer();
   const [editing, setEditing] = useState(false);
   const [name, setName] = useState(user?.display_name || "");
@@ -208,6 +209,10 @@ export default function Profile({ user, onUserChange, onGo, onSignOut, hobbies,
       <ProfilePreferences user={user} onUserChange={onUserChange} toast={toast}
                           listening={listening} />
 
+      <Reminders hobbies={hobbies} pushState={pushState} toast={toast} onGo={onGo}
+                 onEnable={onEnableNotifications} onDisable={onDisableNotifications}
+                 onHobbiesChange={onHobbiesChange} />
+
       <h2 style={{ margin: "30px 0 12px" }}>Settings</h2>
       <div className="settings">
         <div className="setting">
@@ -222,26 +227,6 @@ export default function Profile({ user, onUserChange, onGo, onSignOut, hobbies,
           </select>
         </div>
 
-        <div className="setting">
-          <span className="set-ico">{pushState === "granted" ? <BellRing size={18} /> : <Bell size={18} />}</span>
-          <span className="set-text">
-            <strong>Reminders</strong>
-            <small>{{
-              granted: "On",
-              default: "Off",
-              denied: "Blocked in your phone's settings",
-              "update-app": "Update the app to use reminders",
-              unsupported: "Not available in this browser",
-            }[pushState] || "Off"}</small>
-          </span>
-          {pushState === "granted" && (
-            <button className="btn ghost small" onClick={onDisableNotifications}>Turn off</button>
-          )}
-          {(pushState === "default" || pushState === "denied") && (
-            <button className="btn small" onClick={onEnableNotifications}>Turn on</button>
-          )}
-        </div>
-
         <PhoneSetting user={user} onUserChange={onUserChange} toast={toast} />
 
         <div className="setting">
@@ -254,6 +239,105 @@ export default function Profile({ user, onUserChange, onGo, onSignOut, hobbies,
         </div>
       </div>
     </>
+  );
+}
+
+/* Reminders: the hobbies that have a time, when each one is next, and a
+ * switch for each. The row on top says whether this phone or browser can
+ * show them as notifications; either way every reminder also lands in the
+ * app's own Notifications list (the bell). */
+const DAY_NAMES = { MON: "Mon", TUE: "Tue", WED: "Wed", THU: "Thu", FRI: "Fri", SAT: "Sat", SUN: "Sun" };
+
+export function dayText(days) {
+  const list = days?.length ? days : ["DAILY"];
+  if (list.includes("DAILY") || list.length === 7) return "Every day";
+  const set = new Set(list.flatMap((d) => (d === "WEEKDAYS" ? ["MON", "TUE", "WED", "THU", "FRI"]
+                                         : d === "WEEKENDS" ? ["SAT", "SUN"] : [d])));
+  if (set.size === 5 && !set.has("SAT") && !set.has("SUN")) return "Weekdays";
+  if (set.size === 2 && set.has("SAT") && set.has("SUN")) return "Weekends";
+  return Object.keys(DAY_NAMES).filter((d) => set.has(d)).map((d) => DAY_NAMES[d]).join(", ");
+}
+
+function clock(time) {
+  const [h, m] = time.split(":").map(Number);
+  const date = new Date(2000, 0, 1, h, m);
+  return date.toLocaleTimeString(undefined, { hour: "numeric", minute: "2-digit" });
+}
+
+export function Reminders({ hobbies, pushState, toast, onGo, onEnable, onDisable, onHobbiesChange }) {
+  const [busyId, setBusyId] = useState(null);
+  const timed = hobbies.filter((h) => h.id && h.start_time)
+    .sort((a, b) => (minutesUntil(a) ?? 1e9) - (minutesUntil(b) ?? 1e9));
+  const device = {
+    granted: "Shown as notifications on this device, and in your Notifications.",
+    default: "Shown in your Notifications. Turn on to also get them as phone notifications.",
+    denied: "Notifications are blocked in your phone's settings. They still show in your Notifications.",
+    "update-app": "Shown in your Notifications.",
+    unsupported: "Shown in your Notifications.",
+  }[pushState] || "Shown in your Notifications.";
+
+  const flip = async (hobby) => {
+    setBusyId(hobby.id);
+    try {
+      await api.patchHobby(hobby.id, { notifications_on: !hobby.notifications_on });
+      await onHobbiesChange();
+      toast(hobby.notifications_on ? `Reminder for ${hobby.activity} off` : `Reminder for ${hobby.activity} on`, "ok");
+    } catch (error) {
+      toast(error.message, "warn");
+    } finally {
+      setBusyId(null);
+    }
+  };
+
+  return (
+    <section className="reminders" aria-labelledby="reminders-head">
+      <h2 id="reminders-head" style={{ margin: "30px 0 12px" }}>Reminders</h2>
+      <div className="settings">
+        <div className="setting">
+          <span className="set-ico">{pushState === "granted" ? <BellRing size={18} /> : <Bell size={18} />}</span>
+          <span className="set-text">
+            <strong>{pushState === "granted" ? "Notifications on" : "Phone notifications"}</strong>
+            <small>{device}</small>
+          </span>
+          {pushState === "granted" && (
+            <button className="btn ghost small" onClick={onDisable}>Turn off</button>
+          )}
+          {(pushState === "default" || pushState === "denied") && (
+            <button className="btn small" onClick={onEnable}>Turn on</button>
+          )}
+        </div>
+        {timed.length === 0 && (
+          <div className="setting rem-empty">
+            <span className="set-ico"><Clock size={18} /></span>
+            <span className="set-text">
+              <strong>No reminders yet</strong>
+              <small>Add a hobby with a time, like "I run at 6 am on weekdays", and TuneMate reminds you with music for it.</small>
+            </span>
+            <button className="btn ghost small" onClick={() => onGo("input")}>Add a hobby</button>
+          </div>
+        )}
+        {timed.map((hobby) => {
+          const on = hobby.notifications_on !== false;
+          return (
+            <div className="setting rem-item" key={hobby.id}>
+              <span className="set-ico"><Clock size={18} /></span>
+              <span className="set-text">
+                <strong className="clamp-1">{hobby.activity}</strong>
+                <small>
+                  {clock(hobby.start_time)} · {dayText(hobby.days)}
+                  {on ? ` · next ${formatGap(minutesUntil(hobby))}` : " · off"}
+                </small>
+              </span>
+              <button role="switch" aria-checked={on} aria-label={`Reminder for ${hobby.activity}`}
+                      className={`tm-switch ${on ? "on" : ""}`} disabled={busyId === hobby.id}
+                      onClick={() => flip(hobby)}>
+                <span />
+              </button>
+            </div>
+          );
+        })}
+      </div>
+    </section>
   );
 }
 

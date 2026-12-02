@@ -103,7 +103,7 @@ export async function enableNotifications(token) {
   // (reminders.js), which only needs Android's notification permission.
   if (inApp()) {
     if (!nativeReminders()) {
-      return { ok: false, reason: "Update the TuneMate app to get reminders." };
+      return { ok: false, reason: "Reminders show in your Notifications on this version of the app." };
     }
     const permission = await requestNativePermission();
     if (permission !== "granted") {

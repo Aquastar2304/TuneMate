@@ -63,7 +63,7 @@ function ShareDialog({ playlist, onClose, onChange }) {
   };
 
   return (
-    <Overlay>
+    <Overlay onDismiss={onClose}>
     <div className="scrim" role="dialog" aria-modal="true" aria-label="Share playlist"
          onClick={(e) => { if (e.target === e.currentTarget) onClose(); }}>
       <div className="modal">
