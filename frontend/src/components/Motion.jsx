@@ -15,6 +15,9 @@ export function LikeButton({ trackId, title = "this song", size = 18,
   const liked = isLiked(trackId);
   // A fresh key replays the pop on every like, not just the first.
   const [burst, setBurst] = useState(0);
+  // Only catalogue songs can be liked; a recording ("rec:12") is already the
+  // listener's own, in Recorded Songs.
+  if (typeof trackId !== "number") return null;
 
   const onClick = (event) => {
     event.stopPropagation();          // never also play the row

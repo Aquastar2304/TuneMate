@@ -27,6 +27,7 @@ export function DownloadButton({ track, size = 18, className = "mini", source = 
                                 showUnavailable = false }) {
   const state = useDownloads(source);
   const [said, setSaid] = useState(false);
+  if (track?.kind === "recording") return null;    // already yours, in Recorded Songs
   if (!track?.downloadable || !track.audio_url) {
     // Where there is room (the players), say why instead of hiding it.
     if (!showUnavailable || !track) return null;

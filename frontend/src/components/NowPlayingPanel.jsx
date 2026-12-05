@@ -39,10 +39,16 @@ export default function NowPlayingPanel({ onClose }) {
       <h2 style={{ fontSize: 19, marginBottom: 4 }}>{track.title}</h2>
       <p style={{ color: "var(--muted)", marginBottom: 14 }}>{track.artist}</p>
 
-      <div className="row" style={{ marginBottom: 18 }}>
-        <LikeButton trackId={track.id} title={track.title} size={22} className="mini big" />
-        <span style={{ color: "var(--muted)", fontSize: 13 }}>{liked ? "In Liked Songs" : "Add to Liked Songs"}</span>
-      </div>
+      {track.kind === "recording" ? (
+        <p style={{ color: "var(--muted)", fontSize: 13, marginBottom: 18 }}>
+          Your recording · {track.version === "original" ? "Original" : "Cleaned"} version
+        </p>
+      ) : (
+        <div className="row" style={{ marginBottom: 18 }}>
+          <LikeButton trackId={track.id} title={track.title} size={22} className="mini big" />
+          <span style={{ color: "var(--muted)", fontSize: 13 }}>{liked ? "In Liked Songs" : "Add to Liked Songs"}</span>
+        </div>
+      )}
       {track.downloadable && (
         <div className="row" style={{ marginTop: -8, marginBottom: 18 }}>
           <DownloadButton track={track} size={20} className="mini big" />
@@ -55,9 +61,11 @@ export default function NowPlayingPanel({ onClose }) {
       <div className="fact">
         <span>Artist</span><span>{track.artist}</span>
       </div>
-      <div className="fact">
-        <span>Genre</span><span>{track.genre || "Not tagged"}</span>
-      </div>
+      {track.kind !== "recording" && (
+        <div className="fact">
+          <span>Genre</span><span>{track.genre || "Not tagged"}</span>
+        </div>
+      )}
       <div className="fact">
         <span>Length</span><span>{formatDuration(track.duration_ms)}</span>
       </div>

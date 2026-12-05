@@ -69,3 +69,10 @@ def sqlite_path() -> Path:
     raw = url.split("///", 1)[1] if "///" in url else "tunemate.db"
     path = Path(raw)
     return path if path.is_absolute() else (BACKEND_DIR / raw).resolve()
+
+# Recordings (the Record tab). Each file and each listener's total are
+# capped, because the audio lives in the same hosted database as everything
+# else. Raise these together with the database plan.
+RECORDING_MAX_FILE_MB = float(os.getenv("RECORDING_MAX_FILE_MB", "16"))
+RECORDING_QUOTA_MB = float(os.getenv("RECORDING_QUOTA_MB", "100"))
+RECORDING_MAX_MINUTES = int(os.getenv("RECORDING_MAX_MINUTES", "10"))

@@ -423,14 +423,20 @@ export function PlayerProvider({ children, onAuthError }) {
     setProblem(null);
     const audio = audioRef.current;
     if (!audio || !source) { listening.stop(); setPlaying(false); return; }
-    listening.begin(track, context);
-    listening.flush();
+    // A recording the listener made isn't a catalogue song: it stays out of
+    // listening history, recommendations and "recently played".
+    const ownRecording = track?.kind === "recording";
+    if (ownRecording) listening.stop();
+    else {
+      listening.begin(track, context);
+      listening.flush();
+    }
 
     audio.load();
     audio.play()
       .then(() => {
         setPlaying(true);
-        if (track) api.logPlay(track.id).catch(() => {});
+        if (track && !ownRecording) api.logPlay(track.id).catch(() => {});
       })
       .catch((error) => {
         setPlaying(false);

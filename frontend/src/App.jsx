@@ -35,6 +35,8 @@ import Downloads from "./screens/Downloads.jsx";
 import Mix from "./screens/Mix.jsx";
 import Insights from "./screens/Insights.jsx";
 import Notifications from "./screens/Notifications.jsx";
+import Record from "./screens/Record.jsx";
+import RecordedSongs from "./screens/RecordedSongs.jsx";
 import { downloads, useDownloadCount } from "./offline/downloads.js";
 import { tokenOwner } from "./player/listening.js";
 import { WifiOff } from "lucide-react";
@@ -396,6 +398,10 @@ function Workspace({ onSignOut }) {
         return <SearchResults key={"g" + route.id} initialGenre={String(route.id)}
                         onAddTo={setAdding} onOpenGenre={(genre) => go("genre", genre)}
                         onOpenPlaylist={(id) => go("playlist", id)} />;
+      case "record":
+        return <Record user={user} onGo={go} toast={showToast} />;
+      case "recordings":
+        return <RecordedSongs onGo={go} onBack={() => back("library")} toast={showToast} />;
       case "notifications":
         return <Notifications onGo={(hash) => { window.location.hash = hash; }}
                               onUnread={setUnread} />;
@@ -425,6 +431,7 @@ function Workspace({ onSignOut }) {
                         onCreate={createPlaylist}
                         onLiked={() => go("liked")}
                         onDownloads={() => go("downloads")}
+                        onRecordings={() => go("recordings")}
                         onExplore={() => go("browse")} />;
       case "mix":
         return <Mix key={String(route.id)} mixId={route.id} onBack={() => back("home")}

@@ -1,6 +1,6 @@
 import Logo from "./Logo.jsx";
 import {
-  ArrowDownToLine, BarChart3, Heart, Home, Library, ListMusic, MapPin, Plus, Search, Sparkles,
+  ArrowDownToLine, AudioLines, BarChart3, Heart, Home, Library, ListMusic, MapPin, Mic, Plus, Sparkles,
 } from "lucide-react";
 import { usePlayer } from "../player/PlayerProvider.jsx";
 
@@ -10,7 +10,7 @@ import { usePlayer } from "../player/PlayerProvider.jsx";
 
 const DISCOVER = [
   { id: "home",    Icon: Home,       label: "Home" },
-  { id: "search",  Icon: Search,     label: "Search" },
+  { id: "record",  Icon: Mic,        label: "Record" },
   { id: "regional", Icon: MapPin,    label: "Regional" },
 ];
 const PERSONAL = [
@@ -21,6 +21,7 @@ const LIBRARY = [
   { id: "library", Icon: Library, label: "Your Library" },
   { id: "liked",   Icon: Heart,   label: "Liked Songs" },
   { id: "downloads", Icon: ArrowDownToLine, label: "Downloads" },
+  { id: "recordings", Icon: AudioLines, label: "Recorded Songs" },
 ];
 
 function Item({ item, active, onGo, count }) {
@@ -50,8 +51,7 @@ export default function Sidebar({ route, onGo, playlists, onCreate }) {
       <div className="nav-group">
         {DISCOVER.map((item) => (
           <Item key={item.id} item={item} onGo={onGo}
-                active={route.name === item.id
-                  || (item.id === "search" && ["browse", "genre", "mood"].includes(route.name))} />
+                active={route.name === item.id} />
         ))}
       </div>
 
@@ -94,11 +94,12 @@ export default function Sidebar({ route, onGo, playlists, onCreate }) {
   );
 }
 
-/* The phone version: five destinations, thumb-reachable. */
+/* The phone version: five destinations, thumb-reachable. Search is the
+ * box at the top of every screen, so its place here went to Record. */
 export function TabBar({ route, onGo }) {
   const tabs = [
     { id: "home",    Icon: Home,       label: "Home" },
-    { id: "search",  Icon: Search,     label: "Search" },
+    { id: "record",  Icon: Mic,        label: "Record" },
     { id: "regional", Icon: MapPin,    label: "Regional" },
     { id: "ai",      Icon: Sparkles,   label: "For you" },
     { id: "library", Icon: Library,    label: "Library" },
@@ -107,8 +108,7 @@ export function TabBar({ route, onGo }) {
     <nav className="tabbar" aria-label="Sections">
       {tabs.map(({ id, Icon, label }) => {
         const active = route.name === id || (id === "ai" && route.name === "hobby")
-          || (id === "search" && ["browse", "genre", "mood"].includes(route.name))
-          || (id === "library" && route.name === "downloads");
+          || (id === "library" && ["downloads", "recordings"].includes(route.name));
         return (
           <button key={id} className={active ? "active" : ""} onClick={() => onGo(id)}
                   aria-current={active ? "page" : undefined}>

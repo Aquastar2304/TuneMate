@@ -59,11 +59,25 @@ describe("Browse > Regional", () => {
 });
 
 describe("navigation", () => {
-  it("has no Explore or Browse item; Search is the way in", () => {
-    render(<><Sidebar route={{ name: "home" }} onGo={() => {}} playlists={[]} onCreate={() => {}} />
-             <TabBar route={{ name: "home" }} onGo={() => {}} /></>);
+  it("has Record where Search was; Search lives in the box at the top", () => {
+    const onGo = vi.fn();
+    render(<><Sidebar route={{ name: "home" }} onGo={onGo} playlists={[]} onCreate={() => {}} />
+             <TabBar route={{ name: "home" }} onGo={onGo} /></>);
     expect(screen.queryByRole("button", { name: /Explore/ })).toBeNull();
     expect(screen.queryByRole("button", { name: /Browse/ })).toBeNull();
-    expect(screen.getAllByRole("button", { name: /Search/ }).length).toBe(2);
+    expect(screen.queryByRole("button", { name: /^Search$/ })).toBeNull();
+    const record = screen.getAllByRole("button", { name: "Record" });
+    expect(record.length).toBe(2);
+    fireEvent.click(record[1]);
+    expect(onGo).toHaveBeenCalledWith("record");
+    // The tab order is unchanged apart from that swap.
+    const tabs = within(screen.getByRole("navigation", { name: "Sections" })).getAllByRole("button");
+    expect(tabs.map((b) => b.textContent)).toEqual(["Home", "Record", "Regional", "For you", "Library"]);
+    expect(screen.getByRole("button", { name: /Recorded Songs/ })).toBeTruthy();
+  });
+
+  it("marks Library while Recorded Songs is open", () => {
+    render(<TabBar route={{ name: "recordings" }} onGo={() => {}} />);
+    expect(screen.getByRole("button", { name: "Library" }).getAttribute("aria-current")).toBe("page");
   });
 });

@@ -791,3 +791,64 @@ class RecentItem(BaseModel):
     cover_url: str | None = None
     link: str | None = None
     icon: str | None = None
+
+
+# ------------------------------------------------------------ recordings
+class RecordingIn(BaseModel):
+    """A new recording's details; the audio follows, one file per version."""
+    title: str = Field(min_length=1, max_length=120)
+    duration_ms: int = Field(ge=500, le=4 * 60 * 60 * 1000)
+    recorded_at: datetime
+    preferred: Literal["cleaned", "original"] = "cleaned"
+    processing: dict = Field(default_factory=dict)
+    peaks: list[float] = Field(default_factory=list, max_length=400)
+
+    @field_validator("title")
+    @classmethod
+    def _title(cls, value: str) -> str:
+        value = " ".join(value.split())
+        if not value:
+            raise ValueError("needs a title")
+        return value
+
+
+class RecordingPatch(BaseModel):
+    title: str | None = Field(default=None, min_length=1, max_length=120)
+    preferred: Literal["cleaned", "original"] | None = None
+
+    @field_validator("title")
+    @classmethod
+    def _title(cls, value: str | None) -> str | None:
+        if value is None:
+            return None
+        value = " ".join(value.split())
+        if not value:
+            raise ValueError("needs a title")
+        return value
+
+
+class RecordingFileOut(BaseModel):
+    mime: str
+    size: int
+    url: str            # a signed, short-lived link an <audio> element can play
+
+
+class RecordingOut(BaseModel):
+    id: int
+    title: str
+    duration_ms: int
+    recorded_at: str
+    created_at: str
+    preferred: Literal["cleaned", "original"]
+    processing: dict
+    peaks: list[float]
+    versions: dict[str, RecordingFileOut]
+    ready: bool
+
+
+class RecordingsOut(BaseModel):
+    items: list[RecordingOut]
+    used_bytes: int
+    quota_bytes: int
+    max_file_bytes: int
+    max_minutes: int

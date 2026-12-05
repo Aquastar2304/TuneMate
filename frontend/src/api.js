@@ -273,7 +273,40 @@ export const api = {
   // bare GET, gets 401, and nothing plays. Play track.audio_url instead,
   // which the playlist payload already carries. Use this only from fetch().
   streamUrl: (trackId) => `${BASE}/tracks/${trackId}/stream`,
+
+  // Recorded Songs (screens/Record.jsx, screens/RecordedSongs.jsx). Private;
+  // each version plays from a signed link the list hands out.
+  recordings: () => request("/me/recordings"),
+  createRecording: (body) => request("/me/recordings", { method: "POST", body }),
+  editRecording: (id, body) => request(`/me/recordings/${id}`, { method: "PATCH", body }),
+  deleteRecording: (id) => request(`/me/recordings/${id}`, { method: "DELETE" }),
+  uploadRecording: (id, version, blob, onProgress) => upload(`/me/recordings/${id}/files/${version}`, blob, onProgress),
 };
+
+/** A path the server handed out (a signed recording link), as a full address. */
+export const apiUrl = (path) => (/^https?:/.test(path) ? path : ROOT + path);
+
+/* Sending a file, with progress (fetch can't report upload progress). */
+function upload(path, blob, onProgress = () => {}) {
+  return new Promise((resolve, reject) => {
+    const xhr = new XMLHttpRequest();
+    xhr.open("PUT", BASE + path);
+    xhr.timeout = 180000;
+    xhr.setRequestHeader("Content-Type", blob.type || "application/octet-stream");
+    if (token.get()) xhr.setRequestHeader("Authorization", `Bearer ${token.get()}`);
+    xhr.upload.onprogress = (e) => { if (e.lengthComputable) onProgress(e.loaded / e.total); };
+    xhr.onload = () => {
+      let payload = null;
+      try { payload = JSON.parse(xhr.responseText); } catch { /* not JSON */ }
+      if (xhr.status >= 200 && xhr.status < 300) { onProgress(1); resolve(payload); return; }
+      const detail = payload?.error || {};
+      reject(new ApiError(detail.code || "UNKNOWN", detail.message || "The upload failed.", xhr.status));
+    };
+    xhr.onerror = () => reject(new ApiError("OFFLINE", "Cannot reach the server.", 0));
+    xhr.ontimeout = () => reject(new ApiError("TIMEOUT", "The upload took too long.", 0));
+    xhr.send(blob);
+  });
+}
 
 export const MOODS = [
   "energetic",

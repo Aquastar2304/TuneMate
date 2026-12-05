@@ -20,7 +20,7 @@ from fastapi.middleware.cors import CORSMiddleware
 from fastapi.responses import JSONResponse
 from starlette.exceptions import HTTPException as StarletteHTTPException
 
-from . import config, db, mailer, routers
+from . import config, db, mailer, recordings, routers
 from .recommend import EmptyCatalogue
 from .security import ApiError
 
@@ -166,7 +166,8 @@ for _router in (routers.auth_router, routers.hobbies_router,
                 routers.catalogue_router, routers.library_router,
                 routers.shared_router,
                 routers.me_router, routers.reference_router, routers.regional_router,
-                routers.internal_router):
+                routers.internal_router,
+                recordings.me_router, recordings.audio_router):
     app.include_router(_router, prefix=API_PREFIX)
 
 

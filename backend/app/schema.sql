@@ -384,3 +384,39 @@ CREATE TABLE IF NOT EXISTS notifications (
     UNIQUE (user_id, dedupe_key)
 );
 CREATE INDEX IF NOT EXISTS idx_notifications_user ON notifications(user_id, created_at DESC);
+
+-- ------------------------------------------------------- recordings
+-- Songs the listener recorded with the microphone (the Record tab). Private
+-- to their owner; played through short-lived signed links. The audio is
+-- kept apart from the metadata, split into chunks of at most 256 KB, so no
+-- single row is large and a seek only reads the chunks it needs.
+CREATE TABLE IF NOT EXISTS recordings (
+    id           INTEGER PRIMARY KEY AUTOINCREMENT,
+    user_id      INTEGER NOT NULL REFERENCES users(id) ON DELETE CASCADE,
+    title        TEXT    NOT NULL,
+    duration_ms  INTEGER NOT NULL,
+    recorded_at  TEXT    NOT NULL,
+    preferred    TEXT    NOT NULL DEFAULT 'cleaned',   -- 'cleaned' | 'original'
+    processing   TEXT    NOT NULL DEFAULT '{}',        -- what cleaning did (JSON)
+    peaks        TEXT    NOT NULL DEFAULT '[]',        -- waveform outline (JSON)
+    created_at   TEXT    NOT NULL DEFAULT (datetime('now'))
+);
+CREATE INDEX IF NOT EXISTS idx_recordings_user ON recordings(user_id, created_at DESC);
+
+CREATE TABLE IF NOT EXISTS recording_files (
+    id            INTEGER PRIMARY KEY AUTOINCREMENT,
+    recording_id  INTEGER NOT NULL REFERENCES recordings(id) ON DELETE CASCADE,
+    version       TEXT    NOT NULL,                     -- 'original' | 'cleaned'
+    mime          TEXT    NOT NULL,
+    size          INTEGER NOT NULL,
+    chunk_size    INTEGER NOT NULL,
+    created_at    TEXT    NOT NULL DEFAULT (datetime('now')),
+    UNIQUE (recording_id, version)
+);
+
+CREATE TABLE IF NOT EXISTS recording_chunks (
+    file_id  INTEGER NOT NULL REFERENCES recording_files(id) ON DELETE CASCADE,
+    seq      INTEGER NOT NULL,
+    data     BLOB    NOT NULL,
+    PRIMARY KEY (file_id, seq)
+);

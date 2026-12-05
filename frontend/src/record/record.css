@@ -1,0 +1,248 @@
+/* Record and Recorded Songs. Uses the app's own tokens (styles.css). */
+
+.rec { position: relative; isolation: isolate; }
+.rec::before {
+  /* A soft glow behind the stage, warmer while recording. */
+  content: ""; position: absolute; inset: -40px 0 auto; height: 420px; pointer-events: none; z-index: -1;
+  background: radial-gradient(60% 60% at 50% 30%, rgba(167, 139, 250, 0.18), transparent 70%);
+  transition: background 0.6s var(--ease);
+}
+.rec.is-recording::before {
+  background: radial-gradient(60% 60% at 50% 30%, rgba(244, 114, 182, 0.2), transparent 70%);
+}
+.rec-head { text-align: center; padding-bottom: 8px; }
+.rec-sub { color: var(--muted); max-width: 460px; margin: 8px auto 0; overflow-wrap: anywhere; }
+.rec-notice { max-width: 560px; margin: 0 auto 12px; }
+
+.rec-stage {
+  display: flex; flex-direction: column; align-items: center; gap: 14px;
+  padding: 18px 0 28px; min-height: min(62vh, 520px); justify-content: center; text-align: center;
+}
+.rec-hint { color: var(--muted); font-size: 15px; }
+.rec-fine { color: var(--dim); font-size: 12.5px; line-height: 1.5; max-width: 520px; overflow-wrap: anywhere; }
+.rec-legal { margin-top: 6px; }
+
+/* ---------------------------------------------------- the big button */
+.rec-orb, .rec-stop {
+  position: relative; flex: none; aspect-ratio: 1; border-radius: 50%; border: 0; cursor: pointer;
+  display: grid; place-items: center; color: #fff; padding: 0;
+  -webkit-tap-highlight-color: transparent;
+}
+.rec-orb {
+  width: clamp(124px, 34vw, 168px);
+  background: radial-gradient(circle at 35% 30%, #c4b5fd, var(--accent-strong) 55%, #6d28d9);
+  box-shadow: 0 18px 50px rgba(139, 92, 246, 0.45), inset 0 2px 0 rgba(255, 255, 255, 0.25);
+  transition: transform 0.25s var(--ease), box-shadow 0.25s var(--ease);
+}
+.rec-orb:hover { transform: scale(1.03); }
+.rec-orb:active { transform: scale(0.96); }
+.rec-orb:disabled { opacity: 0.7; cursor: progress; }
+.rec-orb:focus-visible, .rec-stop:focus-visible { outline: 3px solid var(--accent); outline-offset: 6px; }
+.rec-orb-core { display: grid; place-items: center; position: relative; z-index: 1; }
+.rec-orb-ring {
+  position: absolute; inset: -14px; border-radius: 50%; border: 2px solid rgba(167, 139, 250, 0.35);
+  animation: rec-breathe 2.8s var(--ease) infinite; pointer-events: none;
+}
+@keyframes rec-breathe {
+  0%, 100% { transform: scale(0.94); opacity: 0.9; }
+  50% { transform: scale(1.06); opacity: 0.35; }
+}
+
+.rec-toggle, .rec-link {
+  display: inline-flex; align-items: center; gap: 8px; border-radius: 999px; cursor: pointer;
+  background: var(--elevated); border: 1px solid var(--line); color: var(--muted);
+  padding: 8px 14px; font: inherit; font-size: 14px; max-width: 100%;
+}
+.rec-toggle.on { color: var(--accent); border-color: var(--accent-line); background: var(--accent-soft); }
+.rec-link { color: var(--text); }
+.rec-link span { overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+.rec-link:hover, .rec-toggle:hover { border-color: #3a3a44; }
+
+.rec-problem {
+  display: flex; gap: 12px; text-align: left; align-items: flex-start; max-width: 520px; width: 100%;
+  background: rgba(248, 113, 113, 0.08); border: 1px solid rgba(248, 113, 113, 0.3);
+  color: var(--text); border-radius: var(--radius); padding: 14px 16px;
+}
+.rec-problem svg { color: var(--danger); flex: none; margin-top: 2px; }
+.rec-problem p { color: var(--muted); margin-top: 4px; font-size: 14px; }
+
+/* --------------------------------------------------------- countdown */
+.rec-count {
+  font-size: clamp(88px, 26vw, 140px); font-weight: 700; line-height: 1;
+  font-variant-numeric: tabular-nums; color: var(--accent);
+  animation: rec-count 1s var(--ease) both;
+}
+@keyframes rec-count { from { transform: scale(1.4); opacity: 0; } 30% { opacity: 1; } to { transform: scale(0.9); opacity: 0.6; } }
+
+/* ---------------------------------------------------- while recording */
+.rec-status {
+  display: inline-flex; align-items: center; gap: 8px; padding: 6px 14px; border-radius: 999px;
+  font-size: 14px; font-weight: 600; letter-spacing: 0.02em;
+  background: rgba(244, 63, 94, 0.14); color: #fda4af; border: 1px solid rgba(244, 63, 94, 0.35);
+}
+.rec-status .dot { width: 9px; height: 9px; border-radius: 50%; background: #f43f5e; animation: rec-blink 1.2s steps(2, start) infinite; }
+.rec-status.paused { background: var(--elevated); color: var(--muted); border-color: var(--line); }
+.rec-status.paused .dot { background: var(--dim); animation: none; }
+@keyframes rec-blink { to { visibility: hidden; } }
+
+.rec-timer {
+  font-size: clamp(46px, 13vw, 76px); font-weight: 600; line-height: 1;
+  font-variant-numeric: tabular-nums; letter-spacing: -0.02em;
+}
+.rec-limit { color: var(--dim); font-size: 13px; margin-top: -6px; }
+.rec-live { width: min(100%, 560px); height: 96px; display: block; }
+.rec-readout, .rec-deck { display: flex; flex-direction: column; align-items: center; gap: 14px; width: 100%; }
+
+.rec-controls { display: flex; align-items: center; justify-content: center; gap: clamp(20px, 8vw, 40px); margin-top: 8px; }
+.rec-side {
+  flex: none; width: 56px; height: 56px; aspect-ratio: 1; border-radius: 50%; cursor: pointer; padding: 0;
+  display: grid; place-items: center; color: var(--text);
+  background: var(--elevated); border: 1px solid var(--line);
+  transition: transform 0.2s var(--ease), background 0.2s var(--ease);
+}
+.rec-side:hover { background: var(--card-hover); }
+.rec-side:active { transform: scale(0.94); }
+.rec-stop {
+  width: 92px;
+  background: radial-gradient(circle at 35% 30%, #fb7185, #e11d48 60%, #9f1239);
+  box-shadow: 0 14px 40px rgba(225, 29, 72, 0.45);
+}
+.rec-stop:active { transform: scale(0.95); }
+.rec-stop .rec-orb-ring { border-color: rgba(251, 113, 133, 0.45); animation-duration: 1.6s; }
+.rec-stop svg { position: relative; z-index: 1; }
+
+/* ---------------------------------------------------------- processing */
+.rec-progress { position: relative; width: 150px; aspect-ratio: 1; flex: none; display: grid; place-items: center; }
+.rec-progress svg { position: absolute; inset: 0; width: 100%; height: 100%; transform: rotate(-90deg); }
+.rec-progress circle { fill: none; stroke-width: 7; }
+.rec-progress .track { stroke: var(--line); }
+.rec-progress .fill { stroke: var(--accent); stroke-linecap: round; transition: stroke-dashoffset 0.3s var(--ease); }
+.rec-progress span { font-size: 28px; font-weight: 600; font-variant-numeric: tabular-nums; }
+.rec-steps { list-style: none; display: grid; gap: 8px; text-align: left; padding: 0; margin: 4px 0 0; }
+.rec-steps li { display: flex; align-items: center; gap: 10px; color: var(--dim); font-size: 14px; }
+.rec-steps li.now { color: var(--text); }
+.rec-steps li.done { color: var(--muted); }
+.rec-steps li svg { color: var(--ok); }
+.rec-steps .pip { width: 14px; height: 14px; border-radius: 50%; border: 2px solid currentColor; flex: none; }
+.rec-steps li.now .pip { border-color: var(--accent); border-top-color: transparent; animation: rec-spin 0.9s linear infinite; }
+@keyframes rec-spin { to { transform: rotate(360deg); } }
+
+/* --------------------------------------------------------------- review */
+.rec-review {
+  max-width: 640px; margin: 0 auto 24px; display: grid; gap: 16px; min-width: 0;
+  background: linear-gradient(180deg, var(--elevated), var(--panel));
+  border: 1px solid var(--line); border-radius: var(--radius-lg); padding: clamp(16px, 4vw, 26px);
+}
+.rec-title-field { display: grid; gap: 6px; }
+.rec-title-field span { color: var(--muted); font-size: 13px; }
+.rec-meta { color: var(--muted); font-size: 14px; margin-top: -6px; overflow-wrap: anywhere; }
+
+.rec-ab {
+  display: grid; grid-template-columns: 1fr 1fr; padding: 4px; gap: 4px;
+  background: var(--bg); border: 1px solid var(--line); border-radius: 999px;
+}
+.rec-ab button {
+  border: 0; border-radius: 999px; padding: 9px 12px; font: inherit; font-weight: 600; font-size: 14px;
+  background: transparent; color: var(--muted); cursor: pointer; transition: background 0.2s var(--ease), color 0.2s var(--ease);
+}
+.rec-ab button.on { background: var(--accent); color: var(--accent-ink); }
+.rec-ab button:disabled { opacity: 0.4; cursor: not-allowed; }
+
+.rec-compare { display: grid; gap: 14px; min-width: 0; }
+.rec-player { display: flex; align-items: center; gap: 14px; min-width: 0; }
+.rec-play {
+  flex: none; width: 56px; height: 56px; aspect-ratio: 1; border-radius: 50%; border: 0; cursor: pointer; padding: 0;
+  display: grid; place-items: center; background: var(--text); color: var(--bg);
+  transition: transform 0.2s var(--ease);
+}
+.rec-play:active { transform: scale(0.94); }
+.rec-player-main { flex: 1; min-width: 0; }
+.rec-wave {
+  height: 58px; display: flex; align-items: center; gap: 2px; cursor: pointer; touch-action: manipulation;
+  border-radius: 8px; outline-offset: 4px; overflow: hidden;
+}
+.rec-wave span { flex: 1; min-width: 1px; border-radius: 2px; background: #3f3f46; transition: background 0.15s; }
+.rec-wave span.on { background: var(--accent); }
+.rec-times { display: flex; justify-content: space-between; color: var(--dim); font-size: 12px; margin-top: 6px; font-variant-numeric: tabular-nums; }
+
+.rec-summary { display: grid; gap: 10px; }
+.rec-chips { list-style: none; display: flex; flex-wrap: wrap; gap: 6px; padding: 0; margin: 0; }
+.rec-chips li {
+  font-size: 12.5px; padding: 5px 10px; border-radius: 999px;
+  background: var(--accent-soft); color: #ddd6fe; border: 1px solid var(--accent-line);
+}
+.rec-warn { display: flex; gap: 8px; align-items: flex-start; color: #fcd34d; font-size: 13px; }
+.rec-warn svg { flex: none; margin-top: 2px; }
+
+.rec-actions { display: flex; flex-wrap: wrap; gap: 10px; }
+.rec-actions.center { justify-content: center; }
+.rec-actions .btn { display: inline-flex; align-items: center; gap: 6px; }
+.rec-danger { color: var(--danger); }
+.rec-upload { display: grid; gap: 6px; }
+.rec-upload .bar { height: 6px; border-radius: 99px; background: var(--line); overflow: hidden; }
+.rec-upload .bar span { display: block; height: 100%; background: var(--accent); transition: width 0.2s var(--ease); }
+.rec-upload small { color: var(--muted); }
+
+.rec-done {
+  width: 96px; aspect-ratio: 1; flex: none; border-radius: 50%; display: grid; place-items: center;
+  background: rgba(74, 222, 128, 0.14); color: var(--ok); border: 1px solid rgba(74, 222, 128, 0.35);
+  animation: rec-pop 0.45s var(--ease) both;
+}
+@keyframes rec-pop { from { transform: scale(0.6); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+.rec-saved-title { font-size: 20px; max-width: 100%; overflow-wrap: anywhere; }
+
+/* --------------------------------------------------------- Recorded Songs */
+.rs-cover {
+  display: grid; place-items: center; color: #fff;
+  background: linear-gradient(135deg, #7c3aed, #db2777);
+}
+.rs-badge {
+  display: inline-block; font-size: 10.5px; font-weight: 700; letter-spacing: 0.04em; text-transform: uppercase;
+  padding: 1px 6px; border-radius: 6px; margin-right: 6px; vertical-align: 1px;
+  background: var(--accent-soft); color: var(--accent);
+}
+.rs-badge.original { background: var(--elevated); color: var(--muted); }
+.rs-list .t-genre { color: var(--muted); }
+.rs-menu { display: grid; gap: 2px; padding: 10px; }
+.rs-menu-head { display: flex; gap: 12px; align-items: center; padding: 8px 8px 12px; min-width: 0; }
+.rs-menu-head img { width: 48px; height: 48px; border-radius: 8px; flex: none; }
+.rs-menu-head div { display: grid; min-width: 0; }
+.rs-menu-head small { color: var(--muted); }
+.rs-menu > button {
+  display: flex; align-items: center; gap: 12px; border: 0; background: transparent; color: var(--text);
+  font: inherit; font-size: 15px; text-align: left; padding: 12px; border-radius: 10px; cursor: pointer;
+}
+.rs-menu > button:hover { background: var(--elevated); }
+.rs-menu > button.danger { color: var(--danger); }
+.rs-menu > .rs-cancel { justify-content: center; color: var(--muted); }
+.rs-details dl { display: grid; grid-template-columns: auto 1fr; gap: 8px 16px; margin: 14px 0; font-size: 14px; }
+.rs-details dt { color: var(--muted); }
+.rs-details dd { margin: 0; overflow-wrap: anywhere; }
+.rs-details .rec-summary { margin-bottom: 14px; }
+
+/* -------------------------------------------------------- small and wide */
+@media (max-width: 380px) {
+  .rec-review { padding: 14px; }
+  .rec-actions .btn { flex: 1 1 auto; justify-content: center; }
+}
+/* Landscape phones: a smaller stage that still fits, in proportion. */
+@media (max-height: 520px) and (orientation: landscape) {
+  .rec-stage { min-height: 0; padding: 6px 0 16px; gap: 10px; }
+  .rec-orb { width: clamp(96px, 22vh, 124px); }
+  .rec-stop { width: 76px; }
+  .rec-timer { font-size: clamp(36px, 10vh, 56px); }
+  .rec-live { height: 64px; }
+  .rec-head h1 { font-size: 22px; }
+  .rec-sub { display: none; }
+  .rec-progress { width: 112px; }
+  .rec-steps { display: none; }
+  /* While recording: the readout beside the controls, all of it on screen. */
+  .rec.is-live .rec-head { display: none; }
+  .rec-live-stage { flex-direction: row; align-items: center; justify-content: center; gap: clamp(20px, 5vw, 56px); padding-top: 14px; }
+  .rec-live-stage .rec-readout { flex: 1 1 0; min-width: 0; max-width: 460px; gap: 8px; }
+  .rec-live-stage .rec-deck { flex: none; width: auto; gap: 8px; }
+  .rec-live-stage .rec-controls { margin-top: 0; gap: 22px; }
+}
+@media (prefers-reduced-motion: reduce) {
+  .rec-orb-ring, .rec-status .dot, .rec-count, .rec-done { animation: none; }
+}

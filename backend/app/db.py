@@ -55,6 +55,7 @@ _NOW_POSTGRES = "to_char(now() AT TIME ZONE 'UTC', 'YYYY-MM-DD HH24:MI:SS')"
 _TABLES_WITH_ID = frozenset({
     "users", "hobbies", "tracks", "playlists", "feedback",
     "notification_log", "user_playlists", "recently_played",
+    "recordings", "recording_files",
 })
 
 _INSERT = re.compile(r"^\s*INSERT\s+(OR\s+IGNORE\s+)?INTO\s+(\w+)", re.I)
