@@ -25,6 +25,13 @@ object Manrope {
     var family: FontFamily = FontFamily.SansSerif
         private set
 
+    /**
+     * Sacramento, a thin monoline script like the Home reference ("What Will You Listen Today?"),
+     * for the Home phrases only. Bundled in res/font (SIL OFL 1.1, see licenses/Sacramento-OFL.txt)
+     * so it shows at once, offline and without Play services.
+     */
+    val script: FontFamily = FontFamily(androidx.compose.ui.text.font.Font(com.tunemate.app.R.font.sacramento_regular))
+
     private const val AUTHORITY = "com.google.android.gms.fonts"
     private const val PACKAGE = "com.google.android.gms"
 

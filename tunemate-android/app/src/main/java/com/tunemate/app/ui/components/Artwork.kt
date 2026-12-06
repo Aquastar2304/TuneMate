@@ -19,6 +19,7 @@ import androidx.compose.ui.geometry.Size
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Path
+import androidx.compose.ui.graphics.asAndroidBitmap
 import androidx.compose.ui.graphics.Shape
 import androidx.compose.ui.graphics.StrokeCap
 import androidx.compose.ui.graphics.drawscope.DrawScope
@@ -129,6 +130,25 @@ fun GeneratedArt(seedId: Long, style: String? = null, modifier: Modifier = Modif
             onDrawBehind { drawLayer(layer) }
         },
     )
+}
+
+/**
+ * The same generated art as a plain bitmap, for places outside Compose (the media notification
+ * and lock screen use it when a song has no cover, or the cover cannot be fetched).
+ */
+fun renderGeneratedArt(seedId: Long, style: String?, sizePx: Int = 512): android.graphics.Bitmap {
+    val image = androidx.compose.ui.graphics.ImageBitmap(sizePx, sizePx)
+    val canvas = androidx.compose.ui.graphics.Canvas(image)
+    val k = sizePx / 120f
+    androidx.compose.ui.graphics.drawscope.CanvasDrawScope().draw(
+        androidx.compose.ui.unit.Density(1f),
+        androidx.compose.ui.unit.LayoutDirection.Ltr,
+        canvas,
+        Size(sizePx.toFloat(), sizePx.toFloat()),
+    ) {
+        scale(k, k, pivot = Offset.Zero) { drawArt(ArtSeed(seedId, style)) }
+    }
+    return image.asAndroidBitmap()
 }
 
 private fun DrawScope.drawArt(seed: ArtSeed) {

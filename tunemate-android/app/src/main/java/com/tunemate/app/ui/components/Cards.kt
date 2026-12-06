@@ -91,7 +91,9 @@ fun SurfaceCard(
     content: @Composable () -> Unit,
 ) {
     val interaction = remember { MutableInteractionSource() }
-    Box(
+    // A Column, not a Box: cards with several children (text, then a button) used to draw them on
+    // top of each other (the Home "Describe my routine" card overlapped its text).
+    Column(
         modifier
             .pressScale(interaction)
             .clip(TuneShapes.md)

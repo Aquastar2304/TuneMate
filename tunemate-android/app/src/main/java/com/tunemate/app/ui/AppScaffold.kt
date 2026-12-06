@@ -413,40 +413,6 @@ fun AppScaffold(container: AppContainer, navigator: Navigator, onExit: () -> Uni
 private fun Modifier.hiddenFromAccessibility(hidden: Boolean): Modifier =
     if (hidden) this.clearAndSetSemantics { } else this
 
-/** Shown once per process (F-112), so a rotation or a return from the background never repeats it. */
-private var launchIntroShown = false
-
-/**
- * The launch intro after the system splash (F-112): the live TuneMate mark on paper for about
- * 900 ms, then it scales up and fades out. Skipped when the system "Remove animations" setting
- * is on. It draws above everything but takes no input, so the app is usable underneath at once.
- */
-@Composable
-private fun LaunchIntro() {
-    val animations = rememberAnimationsEnabled()
-    var visible by remember { mutableStateOf(!launchIntroShown && animations) }
-    if (!visible) return
-    val alpha = remember { Animatable(1f) }
-    val scale = remember { Animatable(1f) }
-    LaunchedEffect(Unit) {
-        launchIntroShown = true
-        delay(650)
-        launch { scale.animateTo(1.25f, tween(Motion.MEDIUM, easing = Motion.EmphasizedAccelerate)) }
-        alpha.animateTo(0f, tween(Motion.MEDIUM))
-        visible = false
-    }
-    Box(
-        Modifier.fillMaxSize().graphicsLayer { this.alpha = alpha.value }.background(TuneColors.Paper),
-        contentAlignment = Alignment.Center,
-    ) {
-        TuneLogo(
-            size = Spacing.launchLogo,
-            live = true,
-            modifier = Modifier.graphicsLayer { scaleX = scale.value; scaleY = scale.value },
-        )
-    }
-}
-
 private fun screenTransition(direction: NavDirection): ContentTransform {
     val enter = tween<androidx.compose.ui.unit.IntOffset>(Motion.MEDIUM, easing = Motion.EmphasizedDecelerate)
     val exit = tween<androidx.compose.ui.unit.IntOffset>(Motion.MEDIUM, easing = Motion.EmphasizedAccelerate)

@@ -3,6 +3,7 @@ package com.tunemate.app.notifications
 import android.app.PendingIntent
 import android.content.BroadcastReceiver
 import android.content.Context
+import android.widget.RemoteViews
 import android.content.Intent
 import android.graphics.Bitmap
 import android.net.Uri
@@ -57,9 +58,13 @@ class ReminderReceiver : BroadcastReceiver() {
                                 notificationsOn = hobby?.notificationsOn ?: true,
                             )
                             if (reason == null && !container.settings.isRemindersOff()) {
+                                val playlistId = intent.getLongExtra(EXTRA_PLAYLIST_ID, 0L)
+                                val playlist = cache.playlists.firstOrNull { it.id == playlistId }
                                 val shown = post(
-                                    context, hobbyId, intent.getLongExtra(EXTRA_PLAYLIST_ID, 0L),
+                                    context, hobbyId, playlistId,
                                     intent.getStringExtra(EXTRA_ACTIVITY) ?: hobby?.activity.orEmpty(),
+                                    mood = hobby?.mood,
+                                    trackCount = playlist?.trackCount ?: 0,
                                     // Alarms set by an older version carry a URL here: fall back to the saved file.
                                     coverPath = intent.getStringExtra(EXTRA_COVER)?.takeIf { File(it).isFile }
                                         ?: File(context.filesDir, "covers/$hobbyId.jpg").absolutePath,
@@ -71,6 +76,8 @@ class ReminderReceiver : BroadcastReceiver() {
                         }
                     }
                     ACTION_DISMISSED -> if (hobbyId > 0) {
+                        // From the "Not now" button the notification is still showing: remove it.
+                        NotificationManagerCompat.from(context).cancel(notificationId(hobbyId))
                         // Local and quick. The network call (which can wait minutes for a sleeping
                         // server) goes to WorkManager, never inside this broadcast.
                         container.settings.setDismissedAt(hobbyId, System.currentTimeMillis())
@@ -83,37 +90,80 @@ class ReminderReceiver : BroadcastReceiver() {
         }
     }
 
-    /** Posts the reminder; false when notifications are off (nothing was shown). */
-    private fun post(context: Context, hobbyId: Long, playlistId: Long, activity: String, coverPath: String?): Boolean {
+    /**
+     * Posts the reminder; false when notifications are off (nothing was shown).
+     *
+     * Design: a TuneMate card inside the system frame (DecoratedCustomViewStyle, so the app header,
+     * time and buttons stay native). Collapsed: rounded cover, "Time for <hobby>", what is ready.
+     * Expanded: the cover as a wide rounded banner with a dark fade and the hobby in big type.
+     * Buttons: Play now (opens the playlist and plays) and Not now (dismisses, same as a swipe).
+     * Without a saved cover the app's generated art for the hobby is used, so it is never blank.
+     */
+    private fun post(
+        context: Context,
+        hobbyId: Long,
+        playlistId: Long,
+        activity: String,
+        coverPath: String?,
+        mood: String? = null,
+        trackCount: Int = 0,
+    ): Boolean {
         val manager = NotificationManagerCompat.from(context)
         if (!manager.areNotificationsEnabled()) return false
         val openLink = if (playlistId > 0) DeepLinks.forRoute(Route.HobbyPlaylist(playlistId)) else DeepLinks.forRoute(Route.ForYou)
         val tap = activityIntent(context, openLink, hobbyId, (hobbyId * 2).toInt())
+        val hobbyName = activity.replaceFirstChar { it.uppercase() }
+        val title = if (hobbyName.isBlank()) "Time for your hobby" else context.getString(R.string.reminder_title, hobbyName)
+        val subtitle = ReminderDesign.subtitle(mood, trackCount, context.getString(R.string.reminder_body))
+        val dismiss = PendingIntent.getBroadcast(
+            context, (hobbyId * 2 + 1).toInt() + 50_000,
+            Intent(context, ReminderReceiver::class.java).setAction(ACTION_DISMISSED).putExtra(EXTRA_HOBBY_ID, hobbyId),
+            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
+        )
+        val notNow = PendingIntent.getBroadcast(
+            context, (hobbyId * 2 + 1).toInt() + 60_000,
+            Intent(context, ReminderReceiver::class.java).setAction(ACTION_DISMISSED).putExtra(EXTRA_HOBBY_ID, hobbyId),
+            PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
+        )
+
+        // F-031: the playlist's saved cover (decoded from the phone, so it works offline).
+        val cover = ReminderCovers.load(coverPath) ?: com.tunemate.app.ui.components.renderGeneratedArt(hobbyId, mood, 512)
+        val density = context.resources.displayMetrics.density
+        val thumb = ReminderDesign.roundedSquare(cover, (52 * density).toInt(), 12 * density)
+        val banner = ReminderDesign.banner(cover, (360 * density).toInt(), (176 * density).toInt(), 16 * density)
+
+        val small = RemoteViews(context.packageName, R.layout.notif_reminder_small).apply {
+            setImageViewBitmap(R.id.reminder_cover, thumb)
+            setTextViewText(R.id.reminder_title, title)
+            setTextViewText(R.id.reminder_subtitle, subtitle)
+        }
+        val big = RemoteViews(context.packageName, R.layout.notif_reminder_big).apply {
+            setImageViewBitmap(R.id.reminder_banner, banner)
+            setTextViewText(R.id.reminder_big_title, title)
+            setTextViewText(R.id.reminder_big_subtitle, subtitle)
+        }
+
         val builder = NotificationCompat.Builder(context, Channels.REMINDERS)
             .setSmallIcon(R.drawable.ic_stat_tunemate)
             .setColor(0xFF2F4463.toInt())
-            .setContentTitle(activity.replaceFirstChar { it.uppercase() }.ifBlank { "Time for your hobby" })
-            .setContentText(context.getString(R.string.reminder_body))
+            // Plain text too: used by the lock screen, watches and accessibility.
+            .setContentTitle(title)
+            .setContentText(subtitle)
+            // No large icon: the card already shows the cover, and the icon would squeeze the text.
+            .setStyle(NotificationCompat.DecoratedCustomViewStyle())
+            .setCustomContentView(small)
+            .setCustomBigContentView(big)
+            .setCustomHeadsUpContentView(small)
             .setCategory(NotificationCompat.CATEGORY_REMINDER)
             .setPriority(NotificationCompat.PRIORITY_HIGH)
             .setAutoCancel(true)
             .setContentIntent(tap)
-            .setDeleteIntent(
-                PendingIntent.getBroadcast(
-                    context, (hobbyId * 2 + 1).toInt() + 50_000,
-                    Intent(context, ReminderReceiver::class.java).setAction(ACTION_DISMISSED).putExtra(EXTRA_HOBBY_ID, hobbyId),
-                    PendingIntent.FLAG_IMMUTABLE or PendingIntent.FLAG_UPDATE_CURRENT,
-                )
-            )
-        // F-031: the playlist's saved cover (decoded from the phone, so it works offline).
-        ReminderCovers.load(coverPath)?.let { cover ->
-            builder.setLargeIcon(cover)
-                .setStyle(NotificationCompat.BigPictureStyle().bigPicture(cover).bigLargeIcon(null as Bitmap?))
-        }
+            .setDeleteIntent(dismiss)
         if (playlistId > 0) {
             val play = activityIntent(context, DeepLinks.forRoute(Route.HobbyPlaylist(playlistId), autoplay = true), hobbyId, (hobbyId * 2 + 1).toInt())
-            builder.addAction(0, context.getString(R.string.reminder_play_now), play)
+            builder.addAction(R.drawable.ic_notif_play, context.getString(R.string.reminder_play_now), play)
         }
+        builder.addAction(0, context.getString(R.string.reminder_not_now), notNow)
         return try {
             manager.notify(notificationId(hobbyId), builder.build())
             true

@@ -1,5 +1,13 @@
 package com.tunemate.app.ui.screens.record
 
+import androidx.lifecycle.viewmodel.initializer
+import kotlinx.coroutines.launch
+import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.geometry.Offset
+import androidx.compose.ui.draw.rotate
+import androidx.compose.material.icons.rounded.Check
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.animateFloatAsState
 import android.Manifest
 import android.content.Intent
 import android.content.pm.PackageManager
@@ -163,71 +171,44 @@ fun RecordScreen() {
         }
     }
 
-    val scroll = rememberScrollState()
-    // Re-tapping the Record tab scrolls back to the top, like every other tab (QA nav D1).
-    LaunchedEffect(navigator) {
-        navigator.reselect.collect { tab -> if (tab == Tab.Record) scroll.animateScrollTo(0) }
+    // The saved recordings for the disc stack (same data as the Recorded Songs screen).
+    val container = com.tunemate.app.ui.LocalAppContainer.current
+    val recVm: com.tunemate.app.ui.screens.recordings.RecordedSongsViewModel = androidx.lifecycle.viewmodel.compose.viewModel(
+        key = "record-discs",
+        factory = androidx.lifecycle.viewmodel.viewModelFactory {
+            initializer { com.tunemate.app.ui.screens.recordings.RecordedSongsViewModel(container) }
+        },
+    )
+    val recState by recVm.state.collectAsState()
+    // A recording saved meanwhile shows up as a new disc.
+    LaunchedEffect(state.savedCount) { if (!recState.loading) recVm.load(pull = false) }
+    val player = com.tunemate.app.ui.LocalPlayer.current
+    val scope = androidx.compose.runtime.rememberCoroutineScope()
+    val playRecording: (com.tunemate.app.core.net.RecordingOut) -> Unit = { rec ->
+        scope.launch {
+            val list = recVm.freshItems().filter { it.playable != null }
+            val index = list.indexOfFirst { it.id == rec.id }
+            if (index >= 0) player.playRecordings(list, index)
+        }
     }
-    // The navy device panel sits under the status bar until it scrolls away: light icons.
-    val panelUnderStatusBar by remember { derivedStateOf { scroll.value < 400 } }
-    LightStatusBarIcons(enabled = panelUnderStatusBar)
-    Column(
-        Modifier
-            .fillMaxSize()
-            .background(TuneColors.Paper)
-            .verticalScroll(scroll),
-    ) {
-        DevicePanel(state, vm.elapsedMs, vm.levels)
+    val discs = recState.items.filter { it.playable != null }
 
-        Column(
-            Modifier.fillMaxWidth().padding(horizontal = Spacing.gutter).animateContentSize(),
-            horizontalAlignment = Alignment.CenterHorizontally,
-        ) {
-            Spacer(Modifier.height(Spacing.x4))
-
-            AnimatedVisibility(
-                visible = state.notice != null && state.phase != RecordPhase.Idle && !state.hasReviewableDraft,
-                enter = fadeIn() + expandVertically(),
-                exit = fadeOut() + shrinkVertically(),
-            ) {
-                NoticeCard(state.notice.orEmpty(), Modifier.padding(bottom = Spacing.x3))
-            }
-
-            val problem = state.problem
-            if (state.phase == RecordPhase.Error && problem != null) {
-                ProblemCard(
-                    title = problem.title,
-                    body = problem.body,
-                    denied = problem.code == "denied",
-                    onSettings = {
-                        val intent = Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", context.packageName, null))
-                        runCatching { context.startActivity(intent) }
-                    },
-                    onRetry = if (problem.retry) ({ vm.retryCleaning() }) else null,
-                    modifier = Modifier.padding(bottom = Spacing.x4),
-                )
-            }
-
-            if (state.hasReviewableDraft && !guarding) {
-                DraftCard(state, onReview = { navigator.navigate(Route.RecordReview) }, onDelete = {
-                    navigator.showDialog(
-                        DialogSpec(
-                            title = "Delete this recording?",
-                            message = "It hasn't been saved, so it can't be brought back.",
-                            confirmLabel = "Delete",
-                            destructive = true,
-                            onConfirm = { vm.discard() },
-                        ),
-                    )
-                })
-                Spacer(Modifier.height(Spacing.x5))
-            }
-
-            Controls(
+    val live = guarding || state.phase == RecordPhase.Processing
+    val bottom = chrome.calculateBottomPadding()
+    androidx.compose.animation.AnimatedContent(
+        targetState = live,
+        transitionSpec = {
+            (fadeIn(tween(Motion.MEDIUM)) + scaleIn(initialScale = 0.97f)) togetherWith fadeOut(tween(Motion.SHORT))
+        },
+        label = "recordMode",
+    ) { isLive ->
+        if (isLive) {
+            LiveRecorder(
                 state = state,
-                onRecord = onRecordPressed,
-                onStop = { vm.finish(null) },
+                elapsedFlow = vm.elapsedMs,
+                levelsFlow = vm.levels,
                 onPauseResume = vm::pauseOrResume,
+                onDone = { vm.finish(null) },
                 onDiscard = {
                     navigator.showDialog(
                         DialogSpec(
@@ -240,29 +221,68 @@ fun RecordScreen() {
                     )
                 },
                 onCancelCountdown = vm::cancelCountdown,
+                bottomPadding = bottom,
             )
-
-            if (state.phase == RecordPhase.Processing) {
-                Spacer(Modifier.height(Spacing.x5))
-                ProcessingSteps(state.stage, Modifier.fillMaxWidth())
-            }
-
-            val showExtras = !guarding && state.phase != RecordPhase.Processing && state.phase != RecordPhase.Loading
-            if (showExtras) {
-                Spacer(Modifier.height(Spacing.x6))
-                CountdownRow(on = state.countdownOn, onChange = vm::setCountdown)
-                Spacer(Modifier.height(Spacing.x3))
-                RecordedSongsLink(count = state.savedCount, onClick = { navigator.navigate(Route.RecordedSongs) })
-                Spacer(Modifier.height(Spacing.x5))
-                Text(
-                    "Recording pauses if you leave the app. Recordings stay on this phone until you save them, and saved ones are " +
-                        "private to your account. Music you record may be protected by copyright, so keep recordings for personal listening.",
-                    style = MaterialTheme.typography.bodySmall,
-                    color = TuneColors.TextSecondary,
-                    textAlign = TextAlign.Center,
-                )
-            }
-            Spacer(Modifier.height(chrome.calculateBottomPadding() + Spacing.x6))
+        } else {
+            RecordHome(
+                state = state,
+                recordings = discs,
+                loading = recState.loading,
+                topContent = {
+                    AnimatedVisibility(
+                        visible = state.notice != null && state.phase != RecordPhase.Idle && !state.hasReviewableDraft,
+                        enter = fadeIn() + expandVertically(),
+                        exit = fadeOut() + shrinkVertically(),
+                    ) {
+                        NoticeCard(state.notice.orEmpty(), Modifier.padding(top = Spacing.x2))
+                    }
+                    val problem = state.problem
+                    if (state.phase == RecordPhase.Error && problem != null) {
+                        ProblemCard(
+                            title = problem.title,
+                            body = problem.body,
+                            denied = problem.code == "denied",
+                            onSettings = {
+                                val intent = Intent(Settings.ACTION_APPLICATION_DETAILS_SETTINGS, Uri.fromParts("package", context.packageName, null))
+                                runCatching { context.startActivity(intent) }
+                            },
+                            onRetry = if (problem.retry) ({ vm.retryCleaning() }) else null,
+                            modifier = Modifier.padding(top = Spacing.x2),
+                        )
+                    }
+                    if (state.hasReviewableDraft) {
+                        Spacer(Modifier.height(Spacing.x2))
+                        DraftCard(state, onReview = { navigator.navigate(Route.RecordReview) }, onDelete = {
+                            navigator.showDialog(
+                                DialogSpec(
+                                    title = "Delete this recording?",
+                                    message = "It hasn't been saved, so it can't be brought back.",
+                                    confirmLabel = "Delete",
+                                    destructive = true,
+                                    onConfirm = { vm.discard() },
+                                ),
+                            )
+                        })
+                    }
+                },
+                onRecord = onRecordPressed,
+                onPlay = playRecording,
+                onMore = { navigator.navigate(Route.RecordedSongs) },
+                onInfo = {
+                    navigator.showDialog(
+                        DialogSpec(
+                            title = "About recording",
+                            message = "Recording pauses if you leave the app. Recordings stay on this phone until you save them, and saved ones are " +
+                                "private to your account. Music you record may be protected by copyright, so keep recordings for personal listening.\n\n" +
+                                "3-second countdown before recording: " + (if (state.countdownOn) "on" else "off") + ".",
+                            confirmLabel = if (state.countdownOn) "Turn countdown off" else "Turn countdown on",
+                            onConfirm = { vm.setCountdown(!state.countdownOn) },
+                            dismissLabel = "Close",
+                        ),
+                    )
+                },
+                bottomPadding = bottom,
+            )
         }
     }
 }
@@ -322,18 +342,27 @@ private fun DevicePanel(state: RecordUiState, elapsedFlow: StateFlow<Long>, leve
                     2 -> Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxWidth()) {
                         val elapsed by elapsedFlow.collectAsState()
                         val levels by levelsFlow.collectAsState()
-                        Text(
-                            clock(elapsed), style = NumeralStyle, color = TuneColors.OnNavy,
-                            modifier = Modifier.semantics { contentDescription = "Recorded ${clock(elapsed)}" },
-                        )
+                        // A soft glow behind the time that swells with the live input level.
+                        val level = if (recording) levels.lastOrNull() ?: 0f else 0f
+                        val glow by animateFloatAsState(level, tween(120), label = "recGlow")
+                        Box(contentAlignment = Alignment.Center) {
+                            Box(
+                                Modifier.size(150.dp).scale(0.7f + 0.5f * glow).alpha(0.18f + 0.5f * glow)
+                                    .clip(CircleShape)
+                                    .background(Brush.radialGradient(listOf(TuneColors.Record.copy(alpha = 0.55f), Color.Transparent))),
+                            )
+                            Text(
+                                clock(elapsed), style = BigClock,
+                                color = TuneColors.OnNavy,
+                                modifier = Modifier.semantics { contentDescription = "Recorded ${clock(elapsed)}" },
+                            )
+                        }
                         Text(
                             "up to ${clock(state.limits.maxMinutes * 60_000L)}",
                             style = MaterialTheme.typography.labelMedium, color = TuneColors.OnNavyMuted,
                         )
-                        Spacer(Modifier.height(Spacing.x4))
-                        LiveWave(levels, active = recording)
                         Spacer(Modifier.height(Spacing.x3))
-                        LevelMeter(if (recording) levels.lastOrNull() ?: 0f else 0f)
+                        LiveWave(levels, active = recording)
                     }
                     3 -> ProcessingView(state.stage, state.progress, onDark = true)
                     else -> IdleWave()
@@ -344,7 +373,7 @@ private fun DevicePanel(state: RecordUiState, elapsedFlow: StateFlow<Long>, leve
 }
 
 @Composable
-private fun RecBadge(recording: Boolean) {
+internal fun RecBadge(recording: Boolean) {
     val transition = rememberInfiniteTransition(label = "rec")
     val pulse by transition.animateFloat(1f, 0.4f, infiniteRepeatable(tween(900), RepeatMode.Reverse), label = "recDot")
     Row(
@@ -359,7 +388,7 @@ private fun RecBadge(recording: Boolean) {
 }
 
 @Composable
-private fun CountdownNumber(count: Int) {
+internal fun CountdownNumber(count: Int) {
     AnimatedContent(
         targetState = count,
         transitionSpec = { (scaleIn(initialScale = 1.6f) + fadeIn()) togetherWith (scaleOut(targetScale = 0.6f) + fadeOut()) },
@@ -373,29 +402,16 @@ private fun CountdownNumber(count: Int) {
     }
 }
 
-/** Calm breathing bars while idle (decorative). */
+/** The big recording clock (voice-memo style). */
+private val BigClock = NumeralStyle.copy(fontSize = NumeralStyle.fontSize * 1.35f, lineHeight = NumeralStyle.lineHeight * 1.35f)
+
+/** Before recording: the clock at zero and the empty dotted line (no invented waveform). */
 @Composable
 private fun IdleWave() {
-    val transition = rememberInfiniteTransition(label = "idle")
-    val phase by transition.animateFloat(0f, (2 * Math.PI).toFloat(), infiniteRepeatable(tween(2400)), label = "idlePhase")
     Column(horizontalAlignment = Alignment.CenterHorizontally, modifier = Modifier.fillMaxWidth()) {
-        Text("00:00", style = NumeralStyle, color = TuneColors.OnNavy.copy(alpha = 0.45f))
-        Spacer(Modifier.height(Spacing.x4))
-        Canvas(Modifier.fillMaxWidth().height(72.dp)) {
-            val bar = 3.dp.toPx()
-            val gap = 4.dp.toPx()
-            val count = (size.width / (bar + gap)).toInt()
-            for (i in 0 until count) {
-                val v = 0.12f + 0.1f * (1 + kotlin.math.sin(phase + i * 0.35f)) / 2
-                val h = v * size.height
-                drawRoundRect(
-                    TuneColors.OnNavy.copy(alpha = 0.35f),
-                    topLeft = androidx.compose.ui.geometry.Offset(i * (bar + gap), (size.height - h) / 2),
-                    size = androidx.compose.ui.geometry.Size(bar, h),
-                    cornerRadius = androidx.compose.ui.geometry.CornerRadius(bar / 2),
-                )
-            }
-        }
+        Text("00:00", style = BigClock, color = TuneColors.OnNavy.copy(alpha = 0.45f))
+        Spacer(Modifier.height(Spacing.x3))
+        IdleLine()
     }
 }
 
@@ -404,6 +420,7 @@ private fun IdleWave() {
 @Composable
 private fun Controls(
     state: RecordUiState,
+    levelsFlow: StateFlow<FloatArray>,
     onRecord: () -> Unit,
     onStop: () -> Unit,
     onPauseResume: () -> Unit,
@@ -416,18 +433,15 @@ private fun Controls(
         RecordPhase.Recording, RecordPhase.Paused -> {
             val recording = state.phase == RecordPhase.Recording
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(28.dp)) {
-                    SideKey(
-                        icon = if (recording) Icons.Rounded.Pause else Icons.Rounded.Mic,
-                        label = if (recording) "Pause recording" else "Resume recording",
-                        onClick = onPauseResume,
-                    )
-                    RecordButton(live = true, enabled = true, onClick = onStop, label = "Stop recording")
-                    SideKey(icon = Icons.Rounded.Delete, label = "Discard recording", onClick = onDiscard)
+                // Voice-memo layout: discard on the left, pause / resume in the middle, done on the right.
+                Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(20.dp)) {
+                    SideKey(icon = Icons.Rounded.Delete, label = "Discard recording", onClick = onDiscard, tint = TuneColors.Record)
+                    LiveButton(recording = recording, levelsFlow = levelsFlow, onClick = onPauseResume)
+                    SideKey(icon = Icons.Rounded.Check, label = "Done: stop and keep the recording", onClick = onStop, filled = true)
                 }
                 Spacer(Modifier.height(Spacing.x3))
                 Text(
-                    if (recording) "Stop when the song ends" else "Paused: nothing is being recorded",
+                    if (recording) "Tap the tick when the song ends" else "Paused: nothing is being recorded",
                     style = MaterialTheme.typography.bodyMedium, color = TuneColors.TextSecondary,
                 )
             }
@@ -436,10 +450,10 @@ private fun Controls(
         else -> {
             val starting = state.phase == RecordPhase.Starting
             Column(horizontalAlignment = Alignment.CenterHorizontally) {
-                RecordButton(live = false, enabled = !starting && state.phase != RecordPhase.Saving, onClick = onRecord, label = "Start recording")
+                RecordButton(enabled = !starting && state.phase != RecordPhase.Saving, onClick = onRecord, label = "Start recording")
                 Spacer(Modifier.height(Spacing.x3))
                 Text(
-                    if (starting) "Waiting for the microphone…" else "Tap to record",
+                    if (starting) "Waiting for the microphone..." else "Tap to record",
                     style = MaterialTheme.typography.bodyMedium, color = TuneColors.TextSecondary,
                 )
             }
@@ -447,65 +461,108 @@ private fun Controls(
     }
 }
 
-/** 88 dp record-red button; a circle with a mic, morphing into a rounded square (stop) while live. */
+/**
+ * 88 dp record-red button with a mic, inside a slowly turning dotted ring (the voice-memo
+ * reference). The ring breathes so the button reads as ready.
+ */
 @Composable
-private fun RecordButton(live: Boolean, enabled: Boolean, onClick: () -> Unit, label: String) {
+internal fun RecordButton(enabled: Boolean, onClick: () -> Unit, label: String) {
     val interaction = remember { MutableInteractionSource() }
-    val corner by animateIntAsState(if (live) 28 else 50, tween(Motion.SHORT), label = "recCorner")
-    val inner by animateDpAsState(if (live) 30.dp else 40.dp, tween(Motion.SHORT), label = "recInner")
-    val transition = rememberInfiniteTransition(label = "breathe")
-    val breathe by transition.animateFloat(1f, 1.18f, infiniteRepeatable(tween(1600), RepeatMode.Reverse), label = "ring")
-    Box(Modifier.size(120.dp), contentAlignment = Alignment.Center) {
-        if (!live && enabled) {
-            Box(
-                Modifier.size(88.dp).scale(breathe).alpha(0.35f * (1.18f - breathe) / 0.18f + 0.05f)
-                    .clip(CircleShape).background(TuneColors.Record.copy(alpha = 0.35f)),
-            )
+    val transition = rememberInfiniteTransition(label = "recReady")
+    val turn by transition.animateFloat(0f, 360f, infiniteRepeatable(tween(14_000, easing = LinearEasing)), label = "ringTurn")
+    val breathe by transition.animateFloat(1f, 1.06f, infiniteRepeatable(tween(1600), RepeatMode.Reverse), label = "ringBreathe")
+    Box(Modifier.size(128.dp), contentAlignment = Alignment.Center) {
+        Canvas(Modifier.size(116.dp).scale(if (enabled) breathe else 1f).rotate(turn)) {
+            val r = size.minDimension / 2f - 2.dp.toPx()
+            val dots = 40
+            for (i in 0 until dots) {
+                val a = (i.toFloat() / dots) * 2f * Math.PI.toFloat()
+                val p = Offset(center.x + r * kotlin.math.cos(a), center.y + r * kotlin.math.sin(a))
+                drawCircle(TuneColors.Record.copy(alpha = if (enabled) 0.55f else 0.25f), radius = 1.8.dp.toPx(), center = p)
+            }
         }
         Box(
             Modifier
                 .size(88.dp)
                 .pressScale(interaction)
                 .alpha(if (enabled) 1f else 0.5f)
-                .clip(RoundedCornerShape(percent = corner))
+                .clip(CircleShape)
                 .background(TuneColors.Record)
                 .clickable(interaction, indication = androidx.compose.material3.ripple(), enabled = enabled, role = Role.Button, onClick = onClick)
                 .semantics { contentDescription = label },
             contentAlignment = Alignment.Center,
         ) {
-            Icon(if (live) Icons.Rounded.Stop else Icons.Rounded.Mic, null, tint = TuneColors.OnNavy, modifier = Modifier.size(inner))
+            Icon(Icons.Rounded.Mic, null, tint = TuneColors.OnNavy, modifier = Modifier.size(40.dp))
+        }
+    }
+}
+
+/**
+ * The middle button while live: pause (recording) or resume (paused). While recording, a ring
+ * around it grows and fades with the real input level; the shape morphs between a rounded square
+ * (recording) and a circle (paused).
+ */
+@Composable
+internal fun LiveButton(recording: Boolean, levelsFlow: StateFlow<FloatArray>, onClick: () -> Unit) {
+    val interaction = remember { MutableInteractionSource() }
+    val levels by levelsFlow.collectAsState()
+    val level = if (recording) levels.lastOrNull() ?: 0f else 0f
+    val ring by animateFloatAsState(level, tween(90), label = "liveRing")
+    val corner by animateIntAsState(if (recording) 32 else 50, tween(Motion.SHORT), label = "liveCorner")
+    Box(Modifier.size(128.dp), contentAlignment = Alignment.Center) {
+        Box(
+            Modifier.size(88.dp).scale(1f + 0.38f * ring).alpha(if (recording) 0.15f + 0.45f * ring else 0f)
+                .clip(CircleShape).background(TuneColors.Record.copy(alpha = 0.5f)),
+        )
+        Box(
+            Modifier
+                .size(88.dp)
+                .pressScale(interaction)
+                .clip(RoundedCornerShape(percent = corner))
+                .background(TuneColors.Record)
+                .clickable(interaction, indication = androidx.compose.material3.ripple(), role = Role.Button, onClick = onClick)
+                .semantics { contentDescription = if (recording) "Pause recording" else "Resume recording" },
+            contentAlignment = Alignment.Center,
+        ) {
+            Icon(if (recording) Icons.Rounded.Pause else Icons.Rounded.Mic, null, tint = TuneColors.OnNavy, modifier = Modifier.size(36.dp))
         }
     }
 }
 
 @Composable
-private fun SideKey(icon: androidx.compose.ui.graphics.vector.ImageVector, label: String, onClick: () -> Unit) {
+private fun SideKey(
+    icon: androidx.compose.ui.graphics.vector.ImageVector,
+    label: String,
+    onClick: () -> Unit,
+    tint: Color = TuneColors.Navy,
+    filled: Boolean = false,
+) {
     val interaction = remember { MutableInteractionSource() }
     Box(
         Modifier
             .size(56.dp)
             .pressScale(interaction)
-            .clip(TuneShapes.md)
-            .background(TuneColors.Cream)
+            .clip(CircleShape)
+            .background(if (filled) TuneColors.Navy else TuneColors.Cream)
             .clickable(interaction, indication = androidx.compose.material3.ripple(), role = Role.Button, onClick = onClick)
             .semantics { contentDescription = label },
         contentAlignment = Alignment.Center,
     ) {
-        Icon(icon, null, tint = TuneColors.Navy, modifier = Modifier.size(26.dp))
+        Icon(icon, null, tint = if (filled) TuneColors.OnNavy else tint, modifier = Modifier.size(26.dp))
     }
 }
 
 // ---------------------------------------------------------------------- cards and rows
 
 @Composable
-private fun NoticeCard(text: String, modifier: Modifier = Modifier) {
+internal fun NoticeCard(text: String, modifier: Modifier = Modifier) {
     SurfaceCard(modifier.fillMaxWidth(), color = TuneColors.Sage.copy(alpha = 0.35f)) {
         Text(text, style = MaterialTheme.typography.bodyMedium, color = TuneColors.Navy)
     }
 }
 
 @Composable
-private fun ProblemCard(
+internal fun ProblemCard(
     title: String,
     body: String,
     denied: Boolean,
@@ -536,7 +593,7 @@ private fun ProblemCard(
 }
 
 @Composable
-private fun DraftCard(state: RecordUiState, onReview: () -> Unit, onDelete: () -> Unit) {
+internal fun DraftCard(state: RecordUiState, onReview: () -> Unit, onDelete: () -> Unit) {
     val draft = state.draft ?: return
     SurfaceCard(Modifier.fillMaxWidth(), outlined = true) {
         Column {
@@ -562,7 +619,7 @@ private fun DraftCard(state: RecordUiState, onReview: () -> Unit, onDelete: () -
 }
 
 @Composable
-private fun CountdownRow(on: Boolean, onChange: (Boolean) -> Unit) {
+internal fun CountdownRow(on: Boolean, onChange: (Boolean) -> Unit) {
     Row(
         Modifier.fillMaxWidth().clip(TuneShapes.md).background(TuneColors.Surface)
             .clickable(role = Role.Switch) { onChange(!on) }

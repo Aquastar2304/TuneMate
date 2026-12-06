@@ -69,6 +69,13 @@ data class PlayerUiState(
     val playWhenReady: Boolean = false,
     /** Queue indices after the current one, in play order (shuffle-aware). */
     val upNext: List<Int> = emptyList(),
+    /**
+     * The album-cover carousel's neighbours, exactly as the skip buttons would move: the queue
+     * index Previous goes to (-1 when none) and the next two that Next goes to, honouring shuffle
+     * and repeat-all (repeat-one counts as off, like Media3's skip). Never the current index.
+     */
+    val previousIndex: Int = -1,
+    val nextIndices: List<Int> = emptyList(),
     val sleep: SleepState? = null,
     val volume: Float = 1f,
     val error: String? = null,

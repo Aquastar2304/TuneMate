@@ -127,36 +127,72 @@ internal fun SeekWave(
 }
 
 /**
- * Live scrolling waveform while recording: newest level at the right, a fixed red playhead.
- * Follows the input with no easing (DESIGN_SYSTEM §9).
+ * Live waveform while recording, in the voice-memo style: bars mirrored about the middle line,
+ * the newest level at the centre playhead and older ones scrolling away to the left; the time
+ * still to come is a dotted line on the right. Every bar is a real input level from the
+ * microphone (about 47 a second), drawn as it arrives, with no easing (DESIGN_SYSTEM §9).
  */
 @Composable
-internal fun LiveWave(levels: FloatArray, active: Boolean, modifier: Modifier = Modifier) {
-    Canvas(modifier.fillMaxWidth().height(96.dp)) {
+internal fun LiveWave(levels: FloatArray, active: Boolean, modifier: Modifier = Modifier, color: Color = TuneColors.OnNavy, accent: Color = TuneColors.Record) {
+    Canvas(modifier.fillMaxWidth().height(112.dp)) {
         val bar = 3.dp.toPx()
         val gap = 3.dp.toPx()
-        val count = ((size.width - 12.dp.toPx()) / (bar + gap)).toInt().coerceAtLeast(1)
+        val mid = size.height / 2f
+        val centre = size.width / 2f
+        val count = (centre / (bar + gap)).toInt().coerceAtLeast(1)
         val start = (levels.size - count).coerceAtLeast(0)
         val shown = levels.size - start
-        for (i in 0 until count) {
-            val idx = i - (count - shown)
-            val v = if (idx >= 0) levels[start + idx] else 0f
-            val h = max(2.dp.toPx(), v * (size.height - 4.dp.toPx()))
-            val x = i * (bar + gap)
-            val alpha = 0.25f + 0.75f * (i.toFloat() / count)
+        val maxH = size.height - 8.dp.toPx()
+        for (i in 0 until shown) {
+            val v = levels[start + i]
+            // The newest bar sits at the playhead; older bars step left.
+            val stepsBack = shown - 1 - i
+            val x = centre - bar - stepsBack * (bar + gap)
+            val h = max(3.dp.toPx(), v * maxH)
+            val age = stepsBack.toFloat() / count
+            val alpha = (1f - 0.7f * age) * (if (active) 1f else 0.5f)
             drawRoundRect(
-                color = TuneColors.OnNavy.copy(alpha = if (active) alpha else alpha * 0.5f),
-                topLeft = Offset(x, (size.height - h) / 2),
+                color = color.copy(alpha = alpha),
+                topLeft = Offset(x, mid - h / 2),
                 size = Size(bar, h),
                 cornerRadius = CornerRadius(bar / 2),
             )
         }
-        // Playhead.
-        val px = count * (bar + gap) + 2.dp.toPx()
+        // Before the first level: a quiet dotted line, as on the right.
+        val firstX = centre - bar - (shown - 1).coerceAtLeast(0) * (bar + gap)
+        var dx = firstX - (bar + gap) * 2
+        while (dx > 0f) {
+            drawCircle(color.copy(alpha = 0.25f), radius = 1.4.dp.toPx(), center = Offset(dx, mid))
+            dx -= bar + gap * 2
+        }
+        var fx = centre + 10.dp.toPx()
+        while (fx < size.width) {
+            drawCircle(color.copy(alpha = 0.3f), radius = 1.4.dp.toPx(), center = Offset(fx, mid))
+            fx += bar + gap * 2
+        }
+        // Playhead with a dot on top.
+        val px = centre + 3.dp.toPx()
         drawLine(
-            color = TuneColors.Record, start = Offset(px, 0f), end = Offset(px, size.height),
+            color = accent, start = Offset(px, 6.dp.toPx()), end = Offset(px, size.height),
             strokeWidth = 2.dp.toPx(), cap = StrokeCap.Round,
         )
+        drawCircle(accent, radius = 4.dp.toPx(), center = Offset(px, 6.dp.toPx()))
+    }
+}
+
+/** The waiting state of [LiveWave]: just the dotted line and the playhead, nothing invented. */
+@Composable
+internal fun IdleLine(modifier: Modifier = Modifier) {
+    Canvas(modifier.fillMaxWidth().height(112.dp)) {
+        val mid = size.height / 2f
+        var x = 0f
+        while (x < size.width) {
+            drawCircle(TuneColors.OnNavy.copy(alpha = 0.3f), radius = 1.4.dp.toPx(), center = Offset(x, mid))
+            x += 9.dp.toPx()
+        }
+        val px = size.width / 2f
+        drawLine(TuneColors.OnNavy.copy(alpha = 0.35f), Offset(px, 6.dp.toPx()), Offset(px, size.height), strokeWidth = 2.dp.toPx(), cap = StrokeCap.Round)
+        drawCircle(TuneColors.OnNavy.copy(alpha = 0.35f), radius = 4.dp.toPx(), center = Offset(px, 6.dp.toPx()))
     }
 }
 

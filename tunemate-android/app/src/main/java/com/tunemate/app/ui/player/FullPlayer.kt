@@ -109,8 +109,8 @@ private var lastArtworkMode: ArtworkMode = ArtworkMode.Turntable
  * transition scope, so the artwork morphs from the mini player via `Modifier.sharedArtwork()`.
  *
  * - Background: vertical gradient tinted from the cover (Palette), crossfading on track change.
- * - Artwork: Turntable / Disc / Cover (Settings or the artwork-style button); horizontal swipe
- *   on it goes to the next / previous song with a spring.
+ * - Artwork: a layered carousel (previous, playing, next two; CoverCarousel.kt). The playing
+ *   song shows in Turntable / Disc / Cover style; swipe left / right for next / previous.
  * - Drag down anywhere above the seek bar to collapse (follows the finger, scales to 0.92).
  * - Closes itself when the queue is emptied.
  */
@@ -210,7 +210,7 @@ fun FullPlayer(onCollapse: () -> Unit) {
                     )
                     Box(Modifier.weight(1f).fillMaxWidth(), contentAlignment = Alignment.Center) {
                         if (item != null) {
-                            SwipeableArtwork(item, state, mode, glow, animate)
+                            CoverCarousel(state, mode, glow, animate)
                         }
                     }
                     if (item != null) {
@@ -317,88 +317,6 @@ private fun LiveSeekBar(enabled: Boolean) {
         enabled = enabled,
         onSeek = player::seekTo,
     )
-}
-
-/** The artwork, sized to the space left, with horizontal swipe for next / previous. */
-@Composable
-private fun SwipeableArtwork(item: NowPlaying, state: PlayerUiState, mode: ArtworkMode, glow: Color, animate: Boolean) {
-    val player = LocalPlayer.current
-    val scope = rememberCoroutineScope()
-    val density = LocalDensity.current
-    val swipeX = remember { Animatable(0f) }
-    var widthPx by remember { mutableIntStateOf(1) }
-    val canNext = state.index < state.queue.lastIndex || state.repeat != RepeatMode.Off
-    val latestCanNext by rememberUpdatedState(canNext)
-    val flingPx = with(density) { 900.dp.toPx() }
-    val swipe = rememberDraggableState { delta ->
-        // Rubber-band when there is nothing to go to.
-        val resisted = if (delta < 0 && swipeX.value <= 0f && !latestCanNext) delta * 0.3f else delta
-        scope.launch { swipeX.snapTo(swipeX.value + resisted) }
-    }
-    // A short fade-in when the artwork style changes (not on first show, where the morph runs).
-    val modeAlpha = remember { Animatable(1f) }
-    val shownMode = remember { intArrayOf(mode.ordinal) }
-    LaunchedEffect(mode) {
-        if (shownMode[0] != mode.ordinal) {
-            shownMode[0] = mode.ordinal
-            modeAlpha.snapTo(0f)
-            modeAlpha.animateTo(1f, tween(Motion.MEDIUM))
-        }
-    }
-    BoxWithConstraints(Modifier.fillMaxSize().padding(vertical = 12.dp), contentAlignment = Alignment.Center) {
-        val side = min(maxWidth * (if (mode == ArtworkMode.Square) 0.92f else 0.96f), maxHeight)
-        Box(
-            Modifier
-                .size(side)
-                .onSizeChanged { widthPx = it.width.coerceAtLeast(1) }
-                .draggable(
-                    state = swipe,
-                    orientation = Orientation.Horizontal,
-                    onDragStopped = { velocity ->
-                        val x = swipeX.value
-                        val threshold = widthPx * 0.28f
-                        val goNext = latestCanNext && (x < -threshold || (velocity < -flingPx && x < 0f))
-                        val goPrev = x > threshold || (velocity > flingPx && x > 0f)
-                        when {
-                            goNext -> {
-                                swipeX.animateTo(-widthPx * 1.1f, tween(Motion.SHORT, easing = Motion.EmphasizedAccelerate))
-                                player.next()
-                                swipeX.snapTo(widthPx * 0.6f)
-                                swipeX.animateTo(0f, spring(dampingRatio = 0.8f, stiffness = 400f))
-                            }
-                            goPrev && player.state.value.positionMs > 3_000L -> {
-                                // Previous restarts the song first: no slide, just settle back.
-                                player.previous()
-                                swipeX.animateTo(0f, Motion.dragSettle())
-                            }
-                            goPrev -> {
-                                swipeX.animateTo(widthPx * 1.1f, tween(Motion.SHORT, easing = Motion.EmphasizedAccelerate))
-                                player.previous()
-                                swipeX.snapTo(-widthPx * 0.6f)
-                                swipeX.animateTo(0f, spring(dampingRatio = 0.8f, stiffness = 400f))
-                            }
-                            else -> swipeX.animateTo(0f, Motion.dragSettle())
-                        }
-                    },
-                )
-                .graphicsLayer {
-                    val f = (abs(swipeX.value) / widthPx).coerceAtMost(1f)
-                    translationX = swipeX.value
-                    rotationZ = swipeX.value / widthPx * 5f
-                    alpha = (1f - 0.6f * f) * modeAlpha.value
-                },
-            contentAlignment = Alignment.Center,
-        ) {
-            PlayerArtwork(
-                item = item,
-                mode = mode,
-                playing = state.isPlaying,
-                glow = glow,
-                animate = animate,
-                modifier = Modifier.fillMaxSize(),
-            )
-        }
-    }
 }
 
 @Composable

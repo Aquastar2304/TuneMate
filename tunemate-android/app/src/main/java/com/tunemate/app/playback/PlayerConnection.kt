@@ -199,6 +199,9 @@ class PlayerConnection(
         if (c.currentPosition > 3_000 || !c.hasPreviousMediaItem()) c.seekTo(0) else c.seekToPreviousMediaItem()
     }
 
+    /** Swipe right on the artwork: always the previous song (never a restart), when there is one. */
+    fun skipToPreviousSong() = command { c -> if (c.hasPreviousMediaItem()) c.seekToPreviousMediaItem() }
+
     fun seekTo(positionMs: Long) = command { it.seekTo(positionMs.coerceAtLeast(0)) }
 
     fun setShuffle(on: Boolean) = command { it.shuffleModeEnabled = on }
@@ -328,6 +331,7 @@ class PlayerConnection(
         val item: MediaItem? = c.currentMediaItem
         val now = item?.let(TrackMediaItem::fromMediaItem)
         val duration = c.duration.takeIf { it != androidx.media3.common.C.TIME_UNSET && it > 0 } ?: (now?.durationMs ?: 0L)
+        val around = neighbours(c)
         _state.update {
             it.copy(
                 connected = true,
@@ -347,12 +351,35 @@ class PlayerConnection(
                 index = c.currentMediaItemIndex,
                 playWhenReady = c.playWhenReady,
                 upNext = upNextOrder(c),
+                previousIndex = around.first,
+                nextIndices = around.second,
                 volume = c.volume,
                 // The service skips failed songs (F-067) and says so in a session extra; it clears
                 // the notice as soon as a song plays again.
                 error = serviceNotice ?: if (c.playerError != null) ErrorSkipPolicy.CANT_PLAY else null,
             )
         }
+    }
+
+    /**
+     * The previous index and the next two indices, as seekToPrevious/NextMediaItem would move
+     * (shuffle and repeat-all honoured; repeat-one treated as off, as Media3 does for skips).
+     */
+    private fun neighbours(c: MediaController): Pair<Int, List<Int>> {
+        val timeline = c.currentTimeline
+        val current = c.currentMediaItemIndex
+        if (timeline.isEmpty || current == androidx.media3.common.C.INDEX_UNSET) return -1 to emptyList()
+        val repeat = if (c.repeatMode == Player.REPEAT_MODE_ONE) Player.REPEAT_MODE_OFF else c.repeatMode
+        val shuffle = c.shuffleModeEnabled
+        val prev = timeline.getPreviousWindowIndex(current, repeat, shuffle).takeIf { it != androidx.media3.common.C.INDEX_UNSET && it != current } ?: -1
+        val next = ArrayList<Int>(2)
+        var i = current
+        while (next.size < 2) {
+            i = timeline.getNextWindowIndex(i, repeat, shuffle)
+            if (i == androidx.media3.common.C.INDEX_UNSET || i == current) break
+            next.add(i)
+        }
+        return prev to next
     }
 
     /** Queue indices after the current one, in play order (honours shuffle; repeat ignored). */

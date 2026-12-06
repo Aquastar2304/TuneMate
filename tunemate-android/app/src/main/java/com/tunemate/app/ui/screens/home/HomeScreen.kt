@@ -632,7 +632,10 @@ private fun HomeHeader(
                 }
             }
         }
-        Spacer(Modifier.height(Spacing.x4))
+        Spacer(Modifier.height(Spacing.x2))
+        // A big script phrase with its animated symbol, changing every few seconds.
+        HomePhrase()
+        Spacer(Modifier.height(Spacing.x2))
         val searchInteraction = remember { MutableInteractionSource() }
         Row(
             Modifier

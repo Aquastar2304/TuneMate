@@ -39,6 +39,8 @@ class MainActivity : ComponentActivity() {
         val container = (application as TuneMateApp).container
         val genuineLaunch = savedInstanceState == null
         val link = if (genuineLaunch) linkOf(intent) else null
+        // Opened from a link or a notification: go straight there, no launch intro.
+        if (link != null) com.tunemate.app.ui.LaunchIntroGate.skip()
         viewModel.initialize(genuineLaunch, link)
         if (genuineLaunch) reportReminderOpened(intent)
         // The link has been used: a later recreation must not see it again.

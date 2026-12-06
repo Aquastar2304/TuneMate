@@ -16,6 +16,7 @@ import androidx.media3.exoplayer.ExoPlayer
 import androidx.media3.exoplayer.source.DefaultMediaSourceFactory
 import androidx.media3.session.MediaSession
 import androidx.media3.session.CacheBitmapLoader
+import androidx.media3.session.CommandButton
 import androidx.media3.datasource.DataSourceBitmapLoader
 import androidx.media3.session.MediaSessionService
 import androidx.media3.session.SessionCommand
@@ -67,6 +68,7 @@ class PlaybackService : MediaSessionService() {
     private var preFadeVolume: Float? = null
     private var lastSave = 0L
     private val errorSkip = ErrorSkipPolicy()
+    private var artwork: NotificationArtwork? = null
     /** Shown by the UI (session extra) after a failed song; cleared when a song plays again. */
     private var playbackNotice: String? = null
 
@@ -109,16 +111,76 @@ class PlaybackService : MediaSessionService() {
             .setAllowCrossProtocolRedirects(true)
             .setConnectTimeoutMs(4_000)
             .setReadTimeoutMs(6_000)
-        val bitmaps = CacheBitmapLoader(
-            DataSourceBitmapLoader(DataSourceBitmapLoader.DEFAULT_EXECUTOR_SERVICE.get(), DefaultDataSource.Factory(this, artHttp)),
+        // Every song gets a picture: its saved cover offline, else its cover link, else the
+        // generated art the app shows (NotificationArtwork).
+        val bitmaps = NotificationArtwork(
+            CacheBitmapLoader(
+                DataSourceBitmapLoader(DataSourceBitmapLoader.DEFAULT_EXECUTOR_SERVICE.get(), DefaultDataSource.Factory(this, artHttp)),
+            ),
+            localCover = { id -> container.downloads.localCover(id) },
         )
+        artwork = bitmaps
         session = MediaSession.Builder(this, player)
             .setBitmapLoader(bitmaps)
             .setSessionActivity(openApp)
             .setCallback(SessionCallback())
             .build()
 
+        // The TuneMate symbol (not Media3's default play-circle) in the corner of the media
+        // notification and the lock-screen player.
+        setMediaNotificationProvider(
+            androidx.media3.session.DefaultMediaNotificationProvider(this).apply {
+                setSmallIcon(com.tunemate.app.R.drawable.ic_stat_tunemate)
+            },
+        )
         restoreQueue()
+        updateMediaButtons()
+        // The Like button follows likes made anywhere in the app.
+        scope.launch { container.likes.liked.collect { updateMediaButtons() } }
+    }
+
+    // ------------------------------------------------------------------ notification buttons
+
+    /**
+     * Extra buttons on the media notification, lock screen and system media controls, next to
+     * Previous / Play-pause / Next (which Media3 adds itself): Like (signed-in songs only) and
+     * Shuffle. Both act on the real player and account; the icons follow the real state.
+     */
+    private fun updateMediaButtons() {
+        val s = session ?: return
+        val np = player.currentMediaItem?.let(TrackMediaItem::fromMediaItem)
+        val buttons = buildList {
+            if (np != null && !np.isRecording && np.trackId > 0 && container.session.userId != null) {
+                val liked = container.likes.isLiked(np.trackId)
+                add(
+                    CommandButton.Builder(if (liked) CommandButton.ICON_HEART_FILLED else CommandButton.ICON_HEART_UNFILLED)
+                        .setDisplayName(if (liked) "Unlike" else "Like")
+                        .setSessionCommand(SessionCommand(CMD_LIKE, Bundle.EMPTY))
+                        .setSlots(CommandButton.SLOT_OVERFLOW)
+                        .build(),
+                )
+            }
+            if (player.mediaItemCount > 1) {
+                val on = player.shuffleModeEnabled
+                add(
+                    CommandButton.Builder(if (on) CommandButton.ICON_SHUFFLE_ON else CommandButton.ICON_SHUFFLE_OFF)
+                        .setDisplayName(if (on) "Shuffle off" else "Shuffle on")
+                        .setSessionCommand(SessionCommand(CMD_SHUFFLE, Bundle.EMPTY))
+                        .setSlots(CommandButton.SLOT_OVERFLOW)
+                        .build(),
+                )
+            }
+        }
+        s.setMediaButtonPreferences(buttons)
+    }
+
+    private fun toggleLikeCurrent() {
+        val np = player.currentMediaItem?.let(TrackMediaItem::fromMediaItem) ?: return
+        if (np.isRecording || np.trackId <= 0) return
+        scope.launch {
+            // LikesRepository is optimistic and reverts on failure; the flow updates the button.
+            runCatching { container.likes.toggle(np.trackId, np.hobbyId) }
+        }
     }
 
     override fun onGetSession(controllerInfo: MediaSession.ControllerInfo): MediaSession? = session
@@ -140,6 +202,7 @@ class PlaybackService : MediaSessionService() {
             release()
         }
         session = null
+        artwork?.release()
         super.onDestroy()
     }
 
@@ -298,7 +361,10 @@ class PlaybackService : MediaSessionService() {
                 clearSleep()
             }
             saveQueue(force = true)
+            updateMediaButtons()
         }
+
+        override fun onShuffleModeEnabledChanged(shuffleModeEnabled: Boolean) = updateMediaButtons()
 
         override fun onPositionDiscontinuity(oldPosition: Player.PositionInfo, newPosition: Player.PositionInfo, reason: Int) {
             val auto = reason == Player.DISCONTINUITY_REASON_AUTO_TRANSITION
@@ -358,6 +424,8 @@ class PlaybackService : MediaSessionService() {
                 tracker.finish(ListeningTracker.End.Stopped)
                 deleteSavedQueue()
             }
+            // Shuffle only shows for a queue of 2+ songs.
+            if (reason == Player.TIMELINE_CHANGE_REASON_PLAYLIST_CHANGED) updateMediaButtons()
         }
     }
 
@@ -449,6 +517,10 @@ class PlaybackService : MediaSessionService() {
          */
         override fun onConnect(session: MediaSession, controller: MediaSession.ControllerInfo): MediaSession.ConnectionResult {
             val builder = MediaSession.ConnectionResult.DEFAULT_SESSION_COMMANDS.buildUpon()
+                // The notification / lock-screen buttons reach the session from System UI, so these
+                // two are open to every controller. They only like the playing song or toggle shuffle.
+                .add(SessionCommand(CMD_LIKE, Bundle.EMPTY))
+                .add(SessionCommand(CMD_SHUFFLE, Bundle.EMPTY))
             if (isOwnApp(controller)) {
                 builder.add(SessionCommand(CMD_SLEEP, Bundle.EMPTY))
                     .add(SessionCommand(CMD_CLEAR, Bundle.EMPTY))
@@ -465,6 +537,16 @@ class PlaybackService : MediaSessionService() {
             customCommand: SessionCommand,
             args: Bundle,
         ): ListenableFuture<SessionResult> {
+            when (customCommand.customAction) {
+                CMD_LIKE -> {
+                    toggleLikeCurrent()
+                    return Futures.immediateFuture(SessionResult(SessionResult.RESULT_SUCCESS))
+                }
+                CMD_SHUFFLE -> {
+                    player.shuffleModeEnabled = !player.shuffleModeEnabled
+                    return Futures.immediateFuture(SessionResult(SessionResult.RESULT_SUCCESS))
+                }
+            }
             if (!isOwnApp(controller)) return Futures.immediateFuture(SessionResult(SessionError.ERROR_PERMISSION_DENIED))
             when (customCommand.customAction) {
                 CMD_SLEEP -> setSleep(args.getInt(ARG_MINUTES, 0))
@@ -538,6 +620,8 @@ class PlaybackService : MediaSessionService() {
         const val CMD_SLEEP = "tm.sleep"
         const val CMD_CLEAR = "tm.clear"
         const val CMD_RESTORE = "tm.restore"
+        const val CMD_LIKE = "tm.like"
+        const val CMD_SHUFFLE = "tm.shuffle"
         const val ARG_MINUTES = "minutes"
         const val SLEEP_END_OF_TRACK = -1
         const val EXTRA_SLEEP_ENDS_AT = "tm.sleepEndsAt"
