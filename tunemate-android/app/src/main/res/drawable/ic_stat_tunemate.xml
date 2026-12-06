@@ -1,0 +1,14 @@
+<?xml version="1.0" encoding="utf-8"?>
+<!-- Status-bar icon: the logo (two bars over a smile), one colour. Same
+     geometry as frontend/src/components/Logo.jsx, in a 324 x 324 box. -->
+<vector xmlns:android="http://schemas.android.com/apk/res/android"
+    android:width="24dp" android:height="24dp"
+    android:viewportWidth="324" android:viewportHeight="324">
+    <group android:translateY="12">
+        <path android:fillColor="#FFFFFFFF"
+            android:pathData="M97,78h28a18,18 0,0 1,18 18v58a18,18 0,0 1,-18 18h-28a18,18 0,0 1,-18 -18v-58a18,18 0,0 1,18 -18z"/>
+        <path android:fillColor="#FFFFFFFF"
+            android:pathData="M190,10h28a18,18 0,0 1,18 18v126a18,18 0,0 1,-18 18h-28a18,18 0,0 1,-18 -18v-126a18,18 0,0 1,18 -18z"/>
+        <path android:fillColor="#FFFFFFFF" android:pathData="M23,183A252.7,252.7 0,0 0,299 183A15.7,15.7 0,0 1,313 211A183.1,183.1 0,0 1,9 211A15.7,15.7 0,0 1,23 183Z"/>
+    </group>
+</vector>

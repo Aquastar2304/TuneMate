@@ -1,0 +1,60 @@
+# TuneMate baseline profile (hand-curated; installed by androidx.profileinstaller).
+# AGP merges it with the profiles the AndroidX/Compose/Media3/Coil libraries ship, rewrites it for
+# R8 names, and packs it into the APK. Paths covered: process start and the first frame, the
+# session gate and back stack, Home and the other tab roots, lazy track lists, artwork, and the
+# player (mini player, full player, MediaController, queue). H = hot, S = startup, P = post-startup.
+
+# ---- process start, container, first frame
+HSPLcom/tunemate/app/TuneMateApp;->**(**)**
+HSPLcom/tunemate/app/TuneMateApp$**;->**(**)**
+HSPLcom/tunemate/app/AppContainer;->**(**)**
+HSPLcom/tunemate/app/AppContainer$**;->**(**)**
+HSPLcom/tunemate/app/MainActivity;->**(**)**
+HSPLcom/tunemate/app/MainActivity$**;->**(**)**
+HSPLcom/tunemate/app/MainViewModel;->**(**)**
+HSPLcom/tunemate/app/MainViewModel$**;->**(**)**
+HSPLcom/tunemate/app/core/config/**;->**(**)**
+HSPLcom/tunemate/app/core/auth/**;->**(**)**
+HSPLcom/tunemate/app/core/prefs/**;->**(**)**
+HSPLcom/tunemate/app/core/net/**;->**(**)**
+HSPLcom/tunemate/app/core/data/**;->**(**)**
+HSPLcom/tunemate/app/navigation/**;->**(**)**
+HSPLcom/tunemate/app/ui/theme/**;->**(**)**
+HSPLcom/tunemate/app/ui/AppScaffold**;->**(**)**
+HSPLcom/tunemate/app/ui/AppLocals**;->**(**)**
+HSPLcom/tunemate/app/ui/ScreenRegistry**;->**(**)**
+HSPLcom/tunemate/app/ui/SystemBars**;->**(**)**
+HSPLcom/tunemate/app/ui/BackPreview**;->**(**)**
+
+# ---- shared components (lazy rows, artwork, chrome, overlays)
+HSPLcom/tunemate/app/ui/components/**;->**(**)**
+
+# ---- Home and the tab roots
+HSPLcom/tunemate/app/ui/screens/home/**;->**(**)**
+HSPLcom/tunemate/app/ui/screens/search/**;->**(**)**
+HSPLcom/tunemate/app/ui/screens/foryou/**;->**(**)**
+HSPLcom/tunemate/app/ui/screens/library/**;->**(**)**
+
+# ---- track lists opened from Home
+PLcom/tunemate/app/ui/screens/hobby/**;->**(**)**
+PLcom/tunemate/app/ui/screens/mix/**;->**(**)**
+PLcom/tunemate/app/ui/screens/playlist/**;->**(**)**
+PLcom/tunemate/app/ui/screens/genre/**;->**(**)**
+PLcom/tunemate/app/ui/screens/liked/**;->**(**)**
+
+# ---- player
+HSPLcom/tunemate/app/playback/**;->**(**)**
+PLcom/tunemate/app/ui/player/**;->**(**)**
+PLcom/tunemate/app/offline/**;->**(**)**
+
+# ---- classes to load at startup
+Lcom/tunemate/app/TuneMateApp;
+Lcom/tunemate/app/AppContainer;
+Lcom/tunemate/app/MainActivity;
+Lcom/tunemate/app/MainViewModel;
+Lcom/tunemate/app/core/**;
+Lcom/tunemate/app/navigation/**;
+Lcom/tunemate/app/playback/**;
+Lcom/tunemate/app/ui/theme/**;
+Lcom/tunemate/app/ui/components/**;
+Lcom/tunemate/app/ui/screens/home/**;

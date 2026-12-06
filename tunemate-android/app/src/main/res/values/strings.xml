@@ -1,0 +1,12 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">TuneMate</string>
+    <string name="channel_reminders">Hobby reminders</string>
+    <string name="channel_reminders_desc">A nudge when it is time for one of your hobbies</string>
+    <string name="channel_updates">Updates from TuneMate</string>
+    <string name="channel_updates_desc">New mixes, daily playlists, monthly recaps and account news</string>
+    <string name="reminder_body">Your mix is ready</string>
+    <string name="reminder_play_now">Play now</string>
+    <string name="updates_summary">%1$d new from TuneMate</string>
+    <string name="press_back_again">Press back again to exit</string>
+</resources>
