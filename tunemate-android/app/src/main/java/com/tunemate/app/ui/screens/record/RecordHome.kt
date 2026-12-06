@@ -1,5 +1,12 @@
 package com.tunemate.app.ui.screens.record
 
+import androidx.compose.runtime.LaunchedEffect
+import androidx.compose.animation.togetherWith
+import androidx.compose.animation.fadeOut
+import androidx.compose.animation.fadeIn
+import androidx.compose.animation.AnimatedContent
+import androidx.compose.foundation.text.TextAutoSize
+import androidx.compose.foundation.text.BasicText
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.Canvas
@@ -84,7 +91,7 @@ import kotlin.math.sin
 private val Ink = Color(0xFF15191F)
 
 private val HeroTitle: TextStyle
-    get() = TextStyle(fontFamily = Manrope.family, fontWeight = FontWeight.ExtraBold, fontSize = 54.sp, lineHeight = 52.sp, letterSpacing = (-1.5).sp)
+    get() = TextStyle(fontFamily = Manrope.family, fontWeight = FontWeight.ExtraBold, fontSize = 40.sp, lineHeight = 44.sp, letterSpacing = (-1).sp)
 
 // ============================================================================ home (not recording)
 
@@ -107,7 +114,13 @@ internal fun RecordHome(
 ) {
     Column(Modifier.fillMaxSize().background(TuneColors.Paper).windowInsetsPadding(WindowInsets.statusBars)) {
         Row(Modifier.fillMaxWidth().padding(start = Spacing.gutter, end = Spacing.x2, top = Spacing.x3), verticalAlignment = Alignment.Top) {
-            Text("RECORDED\nSONGS", style = HeroTitle, color = Ink, modifier = Modifier.weight(1f))
+            BasicText(
+                "RECORDED SONGS",
+                style = HeroTitle.copy(color = Ink),
+                maxLines = 1,
+                autoSize = TextAutoSize.StepBased(minFontSize = 20.sp, maxFontSize = 40.sp, stepSize = 1.sp),
+                modifier = Modifier.weight(1f).padding(top = 4.dp),
+            )
             Box(
                 Modifier.size(44.dp).clip(CircleShape).clickable(role = Role.Button, onClick = onInfo)
                     .semantics { contentDescription = "About recording" },
@@ -153,12 +166,37 @@ private fun DiscStack(recordings: List<RecordingOut>, loading: Boolean, onPlay: 
             return@BoxWithConstraints
         }
         val pager = rememberPagerState { recordings.size }
-        val bottomPad = (maxHeight - disc - Spacing.x3).coerceAtLeast(0.dp)
+        // A new recording (newest first in the list) comes to the front by itself.
+        val newestId = recordings.first().id
+        val shownNewest = remember { longArrayOf(newestId) }
+        LaunchedEffect(newestId) {
+            if (shownNewest[0] != newestId) {
+                shownNewest[0] = newestId
+                pager.animateScrollToPage(0)
+            }
+        }
+        // The name of the disc in front, above the stack (not on the disc face).
+        val front = recordings.getOrNull(pager.currentPage)
+        AnimatedContent(
+            targetState = front?.title?.ifBlank { "Recording" }.orEmpty(),
+            transitionSpec = { fadeIn(tween(220)) togetherWith fadeOut(tween(120)) },
+            label = "discTitle",
+            modifier = Modifier.fillMaxWidth().padding(horizontal = Spacing.gutter, vertical = 6.dp),
+        ) { title ->
+            Text(
+                title,
+                style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
+                color = Ink, textAlign = TextAlign.Center, maxLines = 1, overflow = TextOverflow.Ellipsis,
+                modifier = Modifier.fillMaxWidth(),
+            )
+        }
+        val titleSpace = 36.dp
+        val bottomPad = (maxHeight - titleSpace - disc - Spacing.x2).coerceAtLeast(0.dp)
         VerticalPager(
             state = pager,
-            modifier = Modifier.fillMaxSize(),
-            contentPadding = PaddingValues(top = Spacing.x3, bottom = bottomPad),
-            beyondViewportPageCount = 2,
+            modifier = Modifier.fillMaxSize().padding(top = titleSpace),
+            contentPadding = PaddingValues(top = Spacing.x2, bottom = bottomPad),
+            beyondViewportPageCount = 3,
             key = { recordings[it].id },
         ) { page ->
             val rec = recordings[page]
@@ -172,12 +210,14 @@ private fun DiscStack(recordings: List<RecordingOut>, loading: Boolean, onPlay: 
                         val discPx = disc.toPx()
                         if (o < 0f) {
                             val a = -o
-                            // Pull the waiting discs up so they peek out under the front one.
-                            translationY = -a * discPx * 0.66f
-                            val s = 1f - 0.16f * a.coerceAtMost(2.2f)
+                            // Each waiting disc peeks out a little further below the one in front
+                            // (about 11% of a disc each), shrinking and fading with distance.
+                            val s = 1f - 0.16f * a.coerceAtMost(2.6f)
+                            val top = discPx * (0.5f + 0.11f * a - 0.5f * s)
+                            translationY = top - a * discPx
                             scaleX = s
                             scaleY = s
-                            alpha = (1f - 0.38f * a).coerceIn(0f, 1f)
+                            alpha = (1f - 0.3f * a).coerceIn(0f, 1f)
                         } else {
                             alpha = (1f - o * 1.4f).coerceIn(0f, 1f)
                             val s = 1f + 0.06f * o
@@ -208,24 +248,8 @@ private fun RecordingDisc(rec: RecordingOut, size: Dp, front: Boolean, onPlay: (
         contentAlignment = Alignment.Center,
     ) {
         DiscFace(spin = angle, peaks = rec.peaks, ticksAlpha = if (front) 1f else 0.7f) {
-            if (!front) {
-                // Lower on the face, where it shows below the disc in front.
-                Spacer(Modifier.height(size * 0.5f))
-                Text(
-                    rec.title.ifBlank { "Recording" },
-                    style = MaterialTheme.typography.titleMedium.copy(fontWeight = FontWeight.Bold),
-                    color = Ink.copy(alpha = 0.55f), textAlign = TextAlign.Center, maxLines = 2, overflow = TextOverflow.Ellipsis,
-                    modifier = Modifier.padding(horizontal = 40.dp),
-                )
-                return@DiscFace
-            }
-            Text(
-                rec.title.ifBlank { "Recording" },
-                style = MaterialTheme.typography.titleLarge.copy(fontWeight = FontWeight.Bold),
-                color = Ink, textAlign = TextAlign.Center, maxLines = 2, overflow = TextOverflow.Ellipsis,
-                modifier = Modifier.padding(horizontal = 36.dp),
-            )
-            Spacer(Modifier.height(18.dp))
+            // Discs waiting behind are plain discs: no name, no buttons.
+            if (!front) return@DiscFace
             Row(verticalAlignment = Alignment.CenterVertically, horizontalArrangement = Arrangement.spacedBy(22.dp)) {
                 SkipKey(Icons.Rounded.Replay10, "Back 10 seconds", enabled = isThis) { player.seekTo(live.positionMs - 10_000) }
                 val interaction = remember { MutableInteractionSource() }

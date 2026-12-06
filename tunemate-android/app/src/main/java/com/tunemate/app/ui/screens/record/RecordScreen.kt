@@ -181,7 +181,7 @@ fun RecordScreen() {
     )
     val recState by recVm.state.collectAsState()
     // A recording saved meanwhile shows up as a new disc.
-    LaunchedEffect(state.savedCount) { if (!recState.loading) recVm.load(pull = false) }
+    LaunchedEffect(state.savedCount, state.phase == RecordPhase.Saved) { if (!recState.loading) recVm.load(pull = false) }
     val player = com.tunemate.app.ui.LocalPlayer.current
     val scope = androidx.compose.runtime.rememberCoroutineScope()
     val playRecording: (com.tunemate.app.core.net.RecordingOut) -> Unit = { rec ->

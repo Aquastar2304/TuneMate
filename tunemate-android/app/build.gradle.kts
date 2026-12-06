@@ -43,8 +43,8 @@ android {
         applicationId = "com.tunemate.app"
         minSdk = 26
         targetSdk = 36
-        versionCode = 9
-        versionName = "8.1"
+        versionCode = 10
+        versionName = "8.2"
         buildConfigField("String", "API_BASE", "\"$apiBase\"")
         buildConfigField("String", "WEB_BASE", "\"https://tunemate-web.pages.dev\"")
     }
