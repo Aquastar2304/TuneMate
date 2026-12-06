@@ -1,5 +1,6 @@
 package com.tunemate.app.ui.screens.hobby
 
+import com.tunemate.app.ui.theme.Backdrop
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.expandVertically
@@ -172,7 +173,7 @@ fun HobbyInputScreen() {
         }
     }
 
-    Column(Modifier.fillMaxSize().background(TuneColors.Paper)) {
+    Column(Modifier.fillMaxSize().background(Backdrop.page)) {
         ScreenHeader("Your routine")
         Column(
             Modifier

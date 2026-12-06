@@ -6,7 +6,7 @@ import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.remember
 
-private val LightScheme = lightColorScheme(
+private val AppScheme = darkColorScheme(
     primary = TuneColors.Navy,
     onPrimary = TuneColors.OnNavy,
     primaryContainer = TuneColors.Cream,
@@ -49,11 +49,11 @@ private val PlayerScheme = darkColorScheme(
     scrim = TuneColors.Scrim,
 )
 
-/** The light cream/navy app theme. The app does not follow system dark mode in 3.0.0. */
+/** The dark azure app theme (the app always uses it, whatever the system setting). */
 @Composable
 fun TuneMateTheme(content: @Composable () -> Unit) {
     val typography = remember(Manrope.family) { tuneTypography() }
-    MaterialTheme(colorScheme = LightScheme, typography = typography, shapes = TuneShapes.material, content = content)
+    MaterialTheme(colorScheme = AppScheme, typography = typography, shapes = TuneShapes.material, content = content)
 }
 
 /** Dark immersive theme for the full player, queue and player sheets. */

@@ -102,7 +102,7 @@ fun ToastHost(controller: ToastController, modifier: Modifier = Modifier) {
                 .widthIn(max = 520.dp)
                 .shadow(12.dp, TuneShapes.pill, ambientColor = TuneColors.ShadowSpot, spotColor = TuneColors.ShadowSpot)
                 .clip(TuneShapes.pill)
-                .background(TuneColors.Navy)
+                .background(TuneColors.Fill)
                 // A light hairline keeps the pill readable over navy cards (QA nav D5).
                 .border(1.dp, TuneColors.OnNavy.copy(alpha = 0.28f), TuneShapes.pill)
                 .semantics { liveRegion = LiveRegionMode.Polite }

@@ -183,8 +183,8 @@ fun TuneSwitch(checked: Boolean, onCheckedChange: ((Boolean) -> Unit)?, enabled:
         ),
         colors = SwitchDefaults.colors(
             checkedThumbColor = TuneColors.OnNavy,
-            checkedTrackColor = TuneColors.Navy,
-            checkedBorderColor = TuneColors.Navy,
+            checkedTrackColor = TuneColors.Primary,
+            checkedBorderColor = TuneColors.Primary,
             uncheckedThumbColor = TuneColors.TextSecondary,
             uncheckedTrackColor = TuneColors.SurfaceDim,
             uncheckedBorderColor = TuneColors.Taupe,
@@ -307,7 +307,7 @@ fun RowPillButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifi
             .height(36.dp)
             .pressScale(interaction)
             .clip(TuneShapes.pill)
-            .background(if (filled) TuneColors.Navy else TuneColors.SurfaceDim)
+            .background(if (filled) TuneColors.Primary else TuneColors.SurfaceDim)
             .clickable(interaction, androidx.compose.material3.ripple(), enabled = enabled, role = Role.Button, onClick = onClick)
             .alpha(if (enabled) 1f else 0.4f)
             .padding(horizontal = Spacing.x4),

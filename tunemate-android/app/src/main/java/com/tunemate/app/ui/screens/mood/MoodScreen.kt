@@ -1,5 +1,6 @@
 package com.tunemate.app.ui.screens.mood
 
+import com.tunemate.app.ui.theme.Backdrop
 import com.tunemate.app.core.data.DisplayOrder
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
@@ -106,7 +107,7 @@ fun MoodScreen(route: Route.Mood) {
         ready = tracks != null, itemCount = list.size + 2, canLoadMore = false,
     )
 
-    Column(Modifier.fillMaxSize().background(TuneColors.Paper)) {
+    Column(Modifier.fillMaxSize().background(Backdrop.page)) {
         ScreenHeader(label)
         TunePullToRefreshBox(isRefreshing = vm.tracks.refreshing, onRefresh = { vm.tracks.refresh() }, modifier = Modifier.fillMaxSize()) {
             LazyColumn(

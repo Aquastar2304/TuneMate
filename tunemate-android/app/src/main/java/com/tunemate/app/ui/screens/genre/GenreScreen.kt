@@ -1,5 +1,6 @@
 package com.tunemate.app.ui.screens.genre
 
+import com.tunemate.app.ui.theme.Backdrop
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -127,7 +128,7 @@ fun GenreScreen(route: Route.Genre) {
 
     LoadMoreEffect(state, enabled = list.hasMore && !list.loading && list.error == null) { list.loadMore() }
 
-    Column(Modifier.fillMaxSize().background(TuneColors.Paper)) {
+    Column(Modifier.fillMaxSize().background(Backdrop.page)) {
         ScreenHeader(title)
         TunePullToRefreshBox(isRefreshing = list.refreshing, onRefresh = { vm.refresh() }, modifier = Modifier.fillMaxSize()) {
             LazyColumn(

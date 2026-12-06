@@ -1,5 +1,6 @@
 package com.tunemate.app.ui.screens.notifications
 
+import com.tunemate.app.ui.theme.Backdrop
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
 import androidx.compose.animation.core.tween
@@ -304,7 +305,7 @@ fun NotificationsScreen() {
         })
     }
 
-    Column(Modifier.fillMaxSize().background(TuneColors.Paper)) {
+    Column(Modifier.fillMaxSize().background(Backdrop.page)) {
         ScreenHeader("Notifications") {
             AnimatedVisibility(visible = state.unread > 0, enter = fadeIn(), exit = fadeOut()) {
                 TuneTextButton("Mark all read", onClick = {
@@ -407,7 +408,7 @@ private fun NotificationRow(n: NotificationOut, onClick: () -> Unit, onMore: () 
                 )
                 if (n.unread) {
                     Spacer(Modifier.width(8.dp))
-                    Box(Modifier.size(8.dp).clip(TuneShapes.circle).background(TuneColors.Navy))
+                    Box(Modifier.size(8.dp).clip(TuneShapes.circle).background(TuneColors.Fill))
                 }
             }
             if (!n.body.isNullOrBlank()) {
@@ -426,7 +427,7 @@ private fun PermissionCard(blocked: Boolean, onEnable: () -> Unit, onLater: () -
     SurfaceCard(Modifier.fillMaxWidth().padding(horizontal = Spacing.gutter, vertical = Spacing.x2), color = TuneColors.Cream) {
         Column {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Box(Modifier.size(40.dp).clip(TuneShapes.circle).background(TuneColors.Navy), contentAlignment = Alignment.Center) {
+                Box(Modifier.size(40.dp).clip(TuneShapes.circle).background(TuneColors.Fill), contentAlignment = Alignment.Center) {
                     Icon(Icons.Rounded.NotificationsActive, null, tint = TuneColors.OnNavy, modifier = Modifier.size(20.dp))
                 }
                 Spacer(Modifier.width(12.dp))

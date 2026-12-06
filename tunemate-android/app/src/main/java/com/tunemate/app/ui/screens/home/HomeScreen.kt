@@ -1,5 +1,7 @@
 package com.tunemate.app.ui.screens.home
 
+import androidx.compose.ui.graphics.Color
+import com.tunemate.app.ui.theme.Backdrop
 import com.tunemate.app.core.data.DisplayOrder
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.core.tween
@@ -237,7 +239,7 @@ fun HomeScreen() {
     TuneRefreshBox(
         refreshing = state.refreshing,
         onRefresh = { vm.refresh(); scope.launch { container.notifications.refresh() } },
-        modifier = Modifier.fillMaxSize().background(TuneColors.Paper),
+        modifier = Modifier.fillMaxSize().background(Backdrop.page),
     ) {
         LazyColumn(
             state = listState,
@@ -450,7 +452,7 @@ fun HomeScreen() {
                     title = "Explore India",
                     subtitle = Messages.messageFor("regional", nowMs),
                     onClick = { navigator.navigate(Route.Regional()) },
-                    color = TuneColors.Navy,
+                    color = TuneColors.Fill,
                     contentColor = TuneColors.OnNavy,
                     secondaryColor = TuneColors.OnNavyMuted,
                     modifier = Modifier.animateItem().padding(start = Spacing.gutter, end = Spacing.gutter, top = Spacing.section),
@@ -585,7 +587,7 @@ private fun HomeHeader(
         Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(bottomStart = 32.dp, bottomEnd = 32.dp))
-            .background(TuneColors.Cream)
+            .background(Color.Transparent)
             .windowInsetsPadding(WindowInsets.statusBars)
             .padding(top = Spacing.x4, bottom = Spacing.x5),
     ) {
@@ -624,7 +626,7 @@ private fun HomeHeader(
                 contentAlignment = Alignment.Center,
             ) {
                 if (avatar.isNullOrBlank()) {
-                    Box(Modifier.size(32.dp).clip(TuneShapes.circle).background(TuneColors.Navy), contentAlignment = Alignment.Center) {
+                    Box(Modifier.size(32.dp).clip(TuneShapes.circle).background(TuneColors.Fill), contentAlignment = Alignment.Center) {
                         Icon(Icons.Rounded.Person, "Profile", tint = TuneColors.OnNavy, modifier = Modifier.size(20.dp))
                     }
                 } else {
@@ -714,7 +716,7 @@ private fun UpNextPanel(
             .padding(top = Spacing.section)
             .fillMaxWidth()
             .clip(TuneShapes.xl)
-            .background(TuneColors.Navy)
+            .background(TuneColors.Fill)
             .padding(vertical = Spacing.x5),
     ) {
         Row(Modifier.fillMaxWidth().padding(horizontal = Spacing.gutter), verticalAlignment = Alignment.CenterVertically) {
@@ -774,7 +776,7 @@ private fun TrackTile(track: TrackOut, isCurrent: Boolean, isPlaying: Boolean, o
         Box(Modifier.size(size)) {
             Artwork(track.coverUrl, track.id, Modifier.fillMaxSize(), style = track.styles.firstOrNull(), shape = TuneShapes.md)
             if (isCurrent) {
-                Box(Modifier.fillMaxSize().clip(TuneShapes.md).background(TuneColors.Navy.copy(alpha = 0.45f)), contentAlignment = Alignment.Center) {
+                Box(Modifier.fillMaxSize().clip(TuneShapes.md).background(TuneColors.Fill.copy(alpha = 0.45f)), contentAlignment = Alignment.Center) {
                     EqualizerBars(isPlaying, Modifier.size(28.dp))
                 }
             }
@@ -828,7 +830,7 @@ private fun AddTile(label: String, onClick: () -> Unit, size: Dp = 148.dp) {
             Modifier.size(size).clip(TuneShapes.md).border(1.5.dp, TuneColors.Taupe, TuneShapes.md).background(TuneColors.Surface),
             contentAlignment = Alignment.Center,
         ) {
-            Box(Modifier.size(44.dp).clip(TuneShapes.circle).background(TuneColors.Navy), contentAlignment = Alignment.Center) {
+            Box(Modifier.size(44.dp).clip(TuneShapes.circle).background(TuneColors.Fill), contentAlignment = Alignment.Center) {
                 Icon(Icons.Rounded.Add, null, tint = TuneColors.OnNavy, modifier = Modifier.size(24.dp))
             }
         }
@@ -841,7 +843,7 @@ private fun AddTile(label: String, onClick: () -> Unit, size: Dp = 148.dp) {
 private fun LikedTile(count: Int, onClick: () -> Unit, modifier: Modifier = Modifier, size: Dp = 128.dp) {
     val interaction = remember { MutableInteractionSource() }
     Column(modifier.width(size).pressScale(interaction).clickable(interaction, null, onClick = onClick)) {
-        Box(Modifier.size(size).clip(TuneShapes.md).background(TuneColors.Navy), contentAlignment = Alignment.Center) {
+        Box(Modifier.size(size).clip(TuneShapes.md).background(TuneColors.Fill), contentAlignment = Alignment.Center) {
             Icon(Icons.Rounded.Favorite, null, tint = TuneColors.OnNavy, modifier = Modifier.size(44.dp))
         }
         Spacer(Modifier.height(8.dp))

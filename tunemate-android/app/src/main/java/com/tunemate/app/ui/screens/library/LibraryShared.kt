@@ -354,7 +354,7 @@ internal fun IconHeroHeader(
     eyebrow: String,
     title: String,
     subtitle: String,
-    band: Color = TuneColors.Navy,
+    band: Color = TuneColors.Teal,
     actions: @Composable () -> Unit = {},
 ) {
     // While the navy band is on screen (composed in the list), the status-bar icons are light.

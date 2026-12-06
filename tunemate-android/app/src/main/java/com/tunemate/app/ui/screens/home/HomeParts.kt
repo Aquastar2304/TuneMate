@@ -182,7 +182,7 @@ fun NotificationBell(unread: Int, onClick: () -> Unit, modifier: Modifier = Modi
                     .offset(x = (-6).dp, y = 6.dp)
                     .defaultMinSize(minWidth = 18.dp, minHeight = 18.dp)
                     .clip(TuneShapes.pill)
-                    .background(TuneColors.Navy)
+                    .background(TuneColors.Fill)
                     .padding(horizontal = 4.dp),
                 contentAlignment = Alignment.Center,
             ) {
@@ -384,7 +384,7 @@ fun UpNextCard(hobby: HobbyOut, minutes: Int, playlist: PlaylistOut?, onOpen: (P
 }
 
 /** The tint of the n-th mix card. */
-fun mixTint(index: Int): Color = listOf(TuneColors.Navy, TuneColors.Ocean, TuneColors.Teal, TuneColors.Plum)[index % 4]
+fun mixTint(index: Int): Color = listOf(TuneColors.Fill, TuneColors.Ocean, TuneColors.Teal, TuneColors.Plum)[index % 4]
 
 /** A row of mix cards; tap opens Route.Mix("$prefix:<key>"), the play circle plays the mix. */
 @Composable
@@ -457,7 +457,7 @@ fun JumpBackTile(item: RecentItem, onClick: () -> Unit, modifier: Modifier = Mod
                 track != null -> Artwork(track.coverUrl, track.id, Modifier.fillMaxSize(), style = track.styles.firstOrNull(), shape = TuneShapes.md)
                 item.coverUrl != null -> Artwork(item.coverUrl, DisplayOrder.hashString(item.key ?: title), Modifier.fillMaxSize(), shape = TuneShapes.md)
                 else -> Box(
-                    Modifier.fillMaxSize().clip(TuneShapes.md).background(if (item.icon == "liked") TuneColors.Navy else TuneColors.Sage),
+                    Modifier.fillMaxSize().clip(TuneShapes.md).background(if (item.icon == "liked") TuneColors.Primary else TuneColors.Sage),
                     contentAlignment = Alignment.Center,
                 ) {
                     Icon(
@@ -506,7 +506,7 @@ fun ShortcutCard(
     SurfaceCard(modifier.fillMaxWidth(), onClick = onClick, color = color, outlined = color == TuneColors.Surface) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Box(
-                Modifier.size(44.dp).clip(TuneShapes.circle).background(if (color == TuneColors.Navy) TuneColors.OnNavy.copy(alpha = 0.14f) else TuneColors.Cream),
+                Modifier.size(44.dp).clip(TuneShapes.circle).background(if (color == TuneColors.Fill) TuneColors.OnNavy.copy(alpha = 0.14f) else TuneColors.Cream),
                 contentAlignment = Alignment.Center,
             ) { Icon(icon, null, tint = contentColor) }
             Spacer(Modifier.width(14.dp))

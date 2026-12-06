@@ -1,5 +1,6 @@
 package com.tunemate.app.ui.screens.shared
 
+import com.tunemate.app.ui.theme.Backdrop
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
@@ -172,7 +173,7 @@ fun SharedPlaylistScreen(route: Route.Shared) {
     val playerState by com.tunemate.app.ui.components.rememberPlayingNow()
     val p = playlist
 
-    Box(Modifier.fillMaxSize().background(TuneColors.Paper)) {
+    Box(Modifier.fillMaxSize().background(Backdrop.page)) {
         when {
             p == null && error == null -> SharedSkeleton()
             p == null -> Column(Modifier.fillMaxSize()) {

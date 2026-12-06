@@ -72,7 +72,7 @@ fun MiniPlayer(
     // Navy tinted 30% toward the cover colour; a slowly spinning round thumbnail in Turntable mode.
     val container = LocalAppContainer.current
     val artColors = rememberArtworkColors(item)
-    val tint by animateColorAsState(lerp(TuneColors.Navy, artColors.base, 0.3f), tween(Motion.LONG), label = "miniTint")
+    val tint by animateColorAsState(lerp(TuneColors.Fill, artColors.base, 0.3f), tween(Motion.LONG), label = "miniTint")
     val artworkMode by container.settings.artworkMode.collectAsState(initial = ArtworkMode.Square)
     val turntable = artworkMode == ArtworkMode.Turntable
     // State, not a delegated value: read only in graphicsLayer, so the spin redraws one layer

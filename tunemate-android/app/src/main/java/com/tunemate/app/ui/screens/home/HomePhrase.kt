@@ -143,7 +143,7 @@ internal fun HomePhrase(modifier: Modifier = Modifier) {
                 for (i in 0 until 7) {
                     val a = (i / 7f) * 2f * PI.toFloat() + 0.4f
                     drawCircle(
-                        TuneColors.Ocean.copy(alpha = (1f - out) * 0.9f),
+                        TuneColors.Highlight.copy(alpha = (1f - out) * 0.9f),
                         radius = 2.8.dp.toPx() * (1f - out * 0.6f),
                         center = Offset(c.x + cos(a) * dist, c.y + sin(a) * dist),
                     )
@@ -173,7 +173,7 @@ internal fun HomePhrase(modifier: Modifier = Modifier) {
 private fun PhraseSymbolView(symbol: PhraseSymbol, life: () -> Float) {
     when (symbol) {
         PhraseSymbol.Note -> Icon(
-            Icons.Rounded.MusicNote, null, tint = TuneColors.Ocean,
+            Icons.Rounded.MusicNote, null, tint = TuneColors.Highlight,
             modifier = Modifier.size(42.dp).graphicsLayer {
                 val l = life()
                 translationY = -sin(l * 4f * PI.toFloat()) * 4.dp.toPx()
@@ -181,7 +181,7 @@ private fun PhraseSymbolView(symbol: PhraseSymbol, life: () -> Float) {
             },
         )
         PhraseSymbol.Sparkle -> Icon(
-            Icons.Rounded.AutoAwesome, null, tint = TuneColors.Teal,
+            Icons.Rounded.AutoAwesome, null, tint = TuneColors.Highlight,
             modifier = Modifier.size(38.dp).graphicsLayer {
                 val l = life()
                 val tw = 1f + 0.14f * sin(l * 6f * PI.toFloat())
@@ -197,7 +197,7 @@ private fun PhraseSymbolView(symbol: PhraseSymbol, life: () -> Float) {
             for (i in 0 until bars) {
                 val h = size.height * (0.3f + 0.6f * (0.5f + 0.5f * sin(l * 10f * PI.toFloat() + i * 1.1f)))
                 drawRoundRect(
-                    TuneColors.Ocean,
+                    TuneColors.Highlight,
                     topLeft = Offset(i * 2f * w, (size.height - h) / 2f),
                     size = Size(w, h),
                     cornerRadius = CornerRadius(w / 2f),
@@ -211,7 +211,7 @@ private fun PhraseSymbolView(symbol: PhraseSymbol, life: () -> Float) {
                 val bounce = sin((l * 6f - i * 0.18f) * 2f * PI.toFloat()).coerceAtLeast(0f)
                 val x = size.width * (0.2f + 0.3f * i)
                 val y = size.height * 0.62f - bounce * size.height * 0.3f
-                drawCircle(if (i == 1) TuneColors.Teal else TuneColors.Ocean, radius = r, center = Offset(x, y))
+                drawCircle(if (i == 1) TuneColors.Highlight else TuneColors.Highlight, radius = r, center = Offset(x, y))
             }
         }
     }

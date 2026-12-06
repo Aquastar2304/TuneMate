@@ -167,7 +167,7 @@ fun AddToPlaylistSheet(trackIds: List<Long>, dismiss: () -> Unit) {
             verticalAlignment = Alignment.CenterVertically,
         ) {
             Box(
-                Modifier.size(Spacing.thumb).clip(TuneShapes.sm).background(TuneColors.Navy),
+                Modifier.size(Spacing.thumb).clip(TuneShapes.sm).background(TuneColors.Fill),
                 contentAlignment = Alignment.Center,
             ) { Icon(Icons.Rounded.Add, null, tint = TuneColors.OnNavy) }
             Spacer(Modifier.width(12.dp))

@@ -490,7 +490,7 @@ private fun SegmentedPill(left: String, right: String, rightSelected: Boolean, o
     ) {
         val half = maxWidth / 2
         val x by animateDpAsState(if (rightSelected) half else 0.dp, Motion.navPill(), label = "segThumb")
-        Box(Modifier.offset(x = x).width(half).fillMaxHeight().clip(TuneShapes.pill).background(TuneColors.Navy))
+        Box(Modifier.offset(x = x).width(half).fillMaxHeight().clip(TuneShapes.pill).background(TuneColors.Fill))
         Row(Modifier.fillMaxSize()) {
             listOf(left to false, right to true).forEach { (label, isRight) ->
                 val selected = isRight == rightSelected

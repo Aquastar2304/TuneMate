@@ -1,5 +1,6 @@
 package com.tunemate.app.ui.screens.insights
 
+import com.tunemate.app.ui.theme.Backdrop
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.tween
@@ -125,7 +126,7 @@ fun InsightsScreen() {
     val data = remote.data
     val zone = remember { userZone(container) }
 
-    Column(Modifier.fillMaxSize().background(TuneColors.Paper)) {
+    Column(Modifier.fillMaxSize().background(Backdrop.page)) {
         ScreenHeader("Insights")
         TunePullToRefreshBox(
             isRefreshing = remote.refreshing,

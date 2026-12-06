@@ -1,5 +1,6 @@
 package com.tunemate.app.ui.screens.foryou
 
+import com.tunemate.app.ui.theme.Backdrop
 import com.tunemate.app.core.data.DisplayOrder
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.animateFloatAsState
@@ -190,7 +191,7 @@ fun ForYouScreen() {
 
     val currentConfirm by rememberUpdatedState(confirmDelete)
 
-    Box(Modifier.fillMaxSize().background(TuneColors.Paper)) {
+    Box(Modifier.fillMaxSize().background(Backdrop.page)) {
         TuneRefreshBox(refreshing = state.refreshing, onRefresh = vm::refresh, modifier = Modifier.fillMaxSize()) {
             LazyColumn(
                 state = listState,
@@ -446,7 +447,7 @@ private fun DescribeCard(
     SurfaceCard(modifier.fillMaxWidth().padding(horizontal = Spacing.gutter, vertical = Spacing.x2), color = TuneColors.Cream, padding = 20.dp) {
         Column {
             Row(verticalAlignment = Alignment.CenterVertically) {
-                Box(Modifier.size(48.dp).clip(TuneShapes.circle).background(TuneColors.Navy), contentAlignment = Alignment.Center) {
+                Box(Modifier.size(48.dp).clip(TuneShapes.circle).background(TuneColors.Fill), contentAlignment = Alignment.Center) {
                     Icon(Icons.Rounded.EditNote, null, tint = TuneColors.OnNavy)
                 }
                 Spacer(Modifier.width(14.dp))

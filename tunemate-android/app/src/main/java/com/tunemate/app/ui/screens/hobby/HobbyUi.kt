@@ -83,7 +83,7 @@ internal object HobbyVocab {
         "energetic" -> TuneColors.Danger to TuneColors.OnNavy
         "uplifting" -> TuneColors.Warning to TuneColors.OnNavy
         "calm" -> TuneColors.Teal to TuneColors.OnNavy
-        "focus" -> TuneColors.Navy to TuneColors.OnNavy
+        "focus" -> TuneColors.Fill to TuneColors.OnNavy
         "calm-creative" -> TuneColors.Plum to TuneColors.OnNavy
         "melancholic" -> TuneColors.Ocean to TuneColors.OnNavy
         else -> TuneColors.Sage to TuneColors.Navy
@@ -187,7 +187,7 @@ private fun DayDot(label: String, on: Boolean, onClick: () -> Unit) {
         Modifier
             .size(44.dp)
             .clip(TuneShapes.circle)
-            .background(if (on) TuneColors.Navy else TuneColors.Surface)
+            .background(if (on) TuneColors.Primary else TuneColors.Surface)
             .then(if (on) Modifier else Modifier.border(1.dp, TuneColors.Taupe, TuneShapes.circle))
             .clickable(onClick = onClick),
         contentAlignment = Alignment.Center,
@@ -247,7 +247,7 @@ internal fun TimeField(
                         timeSelectorSelectedContentColor = TuneColors.Navy,
                         timeSelectorUnselectedContainerColor = TuneColors.SurfaceDim,
                         timeSelectorUnselectedContentColor = TuneColors.Navy,
-                        periodSelectorSelectedContainerColor = TuneColors.Navy,
+                        periodSelectorSelectedContainerColor = TuneColors.Primary,
                         periodSelectorSelectedContentColor = TuneColors.OnNavy,
                         periodSelectorUnselectedContentColor = TuneColors.Navy,
                     ),
@@ -282,8 +282,8 @@ internal fun SwitchRow(title: String, subtitle: String?, checked: Boolean, onCha
             modifier = Modifier.semantics { contentDescription = title },
             colors = SwitchDefaults.colors(
                 checkedThumbColor = TuneColors.OnNavy,
-                checkedTrackColor = TuneColors.Navy,
-                uncheckedThumbColor = TuneColors.Taupe,
+                checkedTrackColor = TuneColors.Primary,
+                uncheckedThumbColor = TuneColors.TextSecondary,
                 uncheckedTrackColor = TuneColors.SurfaceDim,
                 uncheckedBorderColor = TuneColors.Taupe,
             ),

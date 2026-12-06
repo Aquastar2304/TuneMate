@@ -1,5 +1,6 @@
 package com.tunemate.app.ui.screens.settings
 
+import com.tunemate.app.ui.theme.Backdrop
 import android.os.Build
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
@@ -297,7 +298,7 @@ fun SettingsScreen() {
     }
 
     val chrome = LocalChromePadding.current
-    Column(Modifier.fillMaxSize().background(TuneColors.Paper)) {
+    Column(Modifier.fillMaxSize().background(Backdrop.page)) {
         ScreenHeader("Settings")
         TunePullToRefreshBox(
             isRefreshing = refreshing,
@@ -727,7 +728,7 @@ private fun HobbyReminders(
 @Composable
 private fun ArtworkChoice(mode: ArtworkMode, selected: Boolean, onClick: () -> Unit, modifier: Modifier = Modifier) {
     val interaction = remember { MutableInteractionSource() }
-    val border by animateColorAsState(if (selected) TuneColors.Navy else TuneColors.SurfaceDim, tween(Motion.SHORT), label = "artBorder")
+    val border by animateColorAsState(if (selected) TuneColors.Primary else TuneColors.SurfaceDim, tween(Motion.SHORT), label = "artBorder")
     val label = when (mode) {
         ArtworkMode.Turntable -> "Turntable"
         ArtworkMode.Disc -> "Disc"
@@ -742,7 +743,7 @@ private fun ArtworkChoice(mode: ArtworkMode, selected: Boolean, onClick: () -> U
             .padding(Spacing.x2),
         horizontalAlignment = Alignment.CenterHorizontally,
     ) {
-        Box(Modifier.fillMaxWidth().aspectRatio(1f).clip(TuneShapes.sm).background(TuneColors.Navy), contentAlignment = Alignment.Center) {
+        Box(Modifier.fillMaxWidth().aspectRatio(1f).clip(TuneShapes.sm).background(TuneColors.Fill), contentAlignment = Alignment.Center) {
             ArtworkPreview(mode)
         }
         Spacer(Modifier.height(6.dp))

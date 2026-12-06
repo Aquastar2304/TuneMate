@@ -1,5 +1,6 @@
 package com.tunemate.app.ui.screens.hobby
 
+import com.tunemate.app.ui.theme.Backdrop
 import com.tunemate.app.core.data.DisplayOrder
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateContentSize
@@ -336,7 +337,7 @@ fun HobbyPlaylistScreen(route: Route.HobbyPlaylist) {
     val listState = rememberLazyListState()
     val scrolled by remember { derivedStateOf { listState.firstVisibleItemIndex > 0 || listState.firstVisibleItemScrollOffset > 400 } }
 
-    Box(Modifier.fillMaxSize().background(TuneColors.Paper)) {
+    Box(Modifier.fillMaxSize().background(Backdrop.page)) {
         when {
             loading && d == null -> PlaylistSkeleton()
             d == null -> Column(Modifier.fillMaxSize()) {

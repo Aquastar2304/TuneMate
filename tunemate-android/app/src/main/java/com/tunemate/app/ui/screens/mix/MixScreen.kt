@@ -1,5 +1,6 @@
 package com.tunemate.app.ui.screens.mix
 
+import com.tunemate.app.ui.theme.Backdrop
 import com.tunemate.app.core.data.DisplayOrder
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
@@ -179,7 +180,7 @@ fun MixScreen(route: Route.Mix) {
     // Light status-bar icons over the navy header (QA screens D5).
     com.tunemate.app.ui.LightStatusBarIcons(enabled = onHeader)
 
-    Box(Modifier.fillMaxSize().background(TuneColors.Paper)) {
+    Box(Modifier.fillMaxSize().background(Backdrop.page)) {
         when {
             s == null -> MixSkeleton()
             mix == null -> Column(Modifier.fillMaxSize()) {
@@ -305,7 +306,7 @@ private fun MixHero(mix: Mix, isDaily: Boolean, count: Int) {
         Modifier
             .fillMaxWidth()
             .clip(RoundedCornerShape(bottomStart = 32.dp, bottomEnd = 32.dp))
-            .background(Brush.verticalGradient(listOf(TuneColors.Navy, TuneColors.Ocean)))
+            .background(Brush.verticalGradient(listOf(TuneColors.Fill, TuneColors.Ocean)))
             .windowInsetsPadding(WindowInsets.statusBars)
             .padding(top = 56.dp, start = Spacing.gutter, end = Spacing.gutter, bottom = Spacing.x6),
         horizontalAlignment = Alignment.CenterHorizontally,

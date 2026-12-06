@@ -1,5 +1,6 @@
 package com.tunemate.app.ui.screens.onboarding
 
+import com.tunemate.app.ui.theme.Backdrop
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
@@ -207,7 +208,7 @@ fun OnboardingScreen() {
         }
     }
 
-    Box(Modifier.fillMaxSize().background(TuneColors.Paper)) {
+    Box(Modifier.fillMaxSize().background(Backdrop.page)) {
         AnimatedContent(
             targetState = finished,
             transitionSpec = { fadeIn(tween(Motion.LONG)) togetherWith fadeOut(tween(Motion.SHORT)) },
@@ -462,7 +463,7 @@ private fun AllSetScreen(name: String, summary: String, lockedMinor: Boolean, bu
                 .size(88.dp)
                 .graphicsLayer { scaleX = pop.value; scaleY = pop.value; alpha = pop.value.coerceIn(0f, 1f) }
                 .clip(TuneShapes.circle)
-                .background(TuneColors.Navy),
+                .background(TuneColors.Fill),
             contentAlignment = Alignment.Center,
         ) {
             Icon(Icons.Rounded.Check, null, tint = TuneColors.OnNavy, modifier = Modifier.size(48.dp))

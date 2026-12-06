@@ -18,8 +18,9 @@ import com.tunemate.app.navigation.Route
  *   behind it, so rows never show beside the pill or under 3-button navigation icons.
  */
 object SystemBars {
-    /** Scrim colour: Home's header is cream, so its scrim matches it; paper elsewhere. */
-    fun scrimColor(route: Route): Color = if (route == Route.Home) TuneColors.Cream else TuneColors.Paper
+    /** Scrim colour: the top of the page gradient, so the strip under the clock blends in. */
+    @Suppress("UNUSED_PARAMETER")
+    fun scrimColor(route: Route): Color = com.tunemate.app.ui.theme.Backdrop.Top
 
     /** Entry ids that currently show a dark band under the status bar. */
     internal val lightIconEntries = mutableStateListOf<Long>()

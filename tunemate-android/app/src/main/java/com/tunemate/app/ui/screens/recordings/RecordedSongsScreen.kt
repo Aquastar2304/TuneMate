@@ -1,5 +1,6 @@
 package com.tunemate.app.ui.screens.recordings
 
+import com.tunemate.app.ui.theme.Backdrop
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
@@ -172,7 +173,7 @@ fun RecordedSongsScreen() {
         )
     }
 
-    Column(Modifier.fillMaxSize().background(TuneColors.Paper)) {
+    Column(Modifier.fillMaxSize().background(Backdrop.page)) {
         ScreenHeader("Recorded Songs")
         TunePullToRefreshBox(
             isRefreshing = state.refreshing,
@@ -287,7 +288,7 @@ private fun Hero(state: RecordedSongsState) {
         Row(verticalAlignment = Alignment.CenterVertically) {
             Box(
                 Modifier.size(112.dp).clip(TuneShapes.md)
-                    .background(Brush.linearGradient(listOf(TuneColors.Ocean, TuneColors.Navy))),
+                    .background(Brush.linearGradient(listOf(TuneColors.Ocean, TuneColors.Fill))),
                 contentAlignment = Alignment.Center,
             ) {
                 Icon(Icons.Rounded.GraphicEq, null, tint = TuneColors.OnNavy, modifier = Modifier.size(56.dp))
@@ -351,7 +352,7 @@ private fun RecordingRow(
             RecordingCover(id = rec.id, peaks = rec.peaks, size = Spacing.thumb)
             if (isCurrent) {
                 Box(
-                    Modifier.size(Spacing.thumb).clip(TuneShapes.sm).background(TuneColors.Navy.copy(alpha = 0.45f)),
+                    Modifier.size(Spacing.thumb).clip(TuneShapes.sm).background(TuneColors.Fill.copy(alpha = 0.45f)),
                     contentAlignment = Alignment.Center,
                 ) { EqualizerBars(isPlaying, Modifier.size(20.dp)) }
             }

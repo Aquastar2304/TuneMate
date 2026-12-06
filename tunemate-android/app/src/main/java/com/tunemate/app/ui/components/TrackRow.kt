@@ -93,7 +93,7 @@ fun TrackRow(
             } else {
                 Artwork(track.coverUrl, track.id, Modifier.fillMaxSize(), style = track.styles.firstOrNull(), shape = TuneShapes.sm, localFile = rememberLocalCover(track.id))
                 if (isCurrent) {
-                    Box(Modifier.fillMaxSize().clip(TuneShapes.sm).background(TuneColors.Navy.copy(alpha = 0.45f)), contentAlignment = Alignment.Center) {
+                    Box(Modifier.fillMaxSize().clip(TuneShapes.sm).background(TuneColors.Fill.copy(alpha = 0.45f)), contentAlignment = Alignment.Center) {
                         EqualizerBars(isPlaying, Modifier.size(20.dp))
                     }
                 }

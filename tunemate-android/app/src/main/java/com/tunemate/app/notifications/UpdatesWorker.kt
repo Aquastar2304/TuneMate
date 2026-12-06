@@ -78,7 +78,7 @@ class UpdatesWorker(context: Context, params: WorkerParameters) : CoroutineWorke
 
     private fun base(title: String, body: String?) = NotificationCompat.Builder(applicationContext, Channels.UPDATES)
         .setSmallIcon(R.drawable.ic_stat_tunemate)
-        .setColor(0xFF2F4463.toInt())
+        .setColor(0xFF00638E.toInt())
         .setContentTitle(title)
         .setContentText(body)
         .setStyle(NotificationCompat.BigTextStyle().bigText(body))

@@ -211,7 +211,7 @@ fun TuneChip(text: String, selected: Boolean, onClick: () -> Unit, modifier: Mod
         modifier
             .height(36.dp)
             .clip(TuneShapes.pill)
-            .background(if (selected) TuneColors.Navy else TuneColors.Surface)
+            .background(if (selected) TuneColors.Primary else TuneColors.Surface)
             .then(if (selected) Modifier else Modifier.border(1.dp, TuneColors.Taupe, TuneShapes.pill))
             .clickable(onClick = onClick)
             .padding(horizontal = 14.dp),

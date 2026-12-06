@@ -160,7 +160,7 @@ internal fun ShareBars(rows: List<ShareRow>, modifier: Modifier = Modifier, colo
 internal fun StackedShareBar(rows: List<Pair<String, Double>>, modifier: Modifier = Modifier, onNavy: Boolean = false) {
     if (rows.isEmpty()) return
     val palette = if (onNavy) listOf(TuneColors.Sage, TuneColors.Ocean, TuneColors.Teal, TuneColors.Cream, TuneColors.Plum, TuneColors.Taupe)
-    else listOf(TuneColors.Navy, TuneColors.Ocean, TuneColors.Teal, TuneColors.Sage, TuneColors.Plum, TuneColors.Taupe)
+    else listOf(TuneColors.Fill, TuneColors.Ocean, TuneColors.Teal, TuneColors.Sage, TuneColors.Plum, TuneColors.Taupe)
     val top = rows.take(5)
     val rest = (1.0 - top.sumOf { it.second }).coerceAtLeast(0.0)
     val segments = if (rest > 0.01) top + ("Other" to rest) else top

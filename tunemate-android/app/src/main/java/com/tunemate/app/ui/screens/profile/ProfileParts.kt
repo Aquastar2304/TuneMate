@@ -327,7 +327,7 @@ fun PhoneRow(user: UserOut?) {
 fun CountBadge(count: Int) {
     if (count <= 0) return
     Box(
-        Modifier.clip(TuneShapes.pill).background(TuneColors.Navy).padding(horizontal = 8.dp, vertical = 2.dp),
+        Modifier.clip(TuneShapes.pill).background(TuneColors.Fill).padding(horizontal = 8.dp, vertical = 2.dp),
         contentAlignment = Alignment.Center,
     ) {
         Text(if (count > 9) "9+" else count.toString(), style = MaterialTheme.typography.labelSmall, color = TuneColors.OnNavy)

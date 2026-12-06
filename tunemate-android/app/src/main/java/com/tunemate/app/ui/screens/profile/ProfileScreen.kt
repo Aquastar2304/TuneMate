@@ -1,5 +1,6 @@
 package com.tunemate.app.ui.screens.profile
 
+import com.tunemate.app.ui.theme.Backdrop
 import android.net.Uri
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
@@ -234,7 +235,7 @@ fun ProfileScreen() {
     val chrome = LocalChromePadding.current
     val listState = rememberLazyListState()
 
-    Column(Modifier.fillMaxSize().background(TuneColors.Paper)) {
+    Column(Modifier.fillMaxSize().background(Backdrop.page)) {
         ScreenHeader("Profile", actions = {
             TuneIconButton(Icons.Rounded.Settings, "Settings", onClick = { navigator.navigate(Route.Settings) })
         })
@@ -383,7 +384,7 @@ private fun ProfileHero(user: UserOut?, toast: ToastController, onPhoto: () -> U
                     .offset(x = (-2).dp, y = (-2).dp)
                     .size(36.dp)
                     .clip(TuneShapes.circle)
-                    .background(TuneColors.Navy)
+                    .background(TuneColors.Fill)
                     .border(2.dp, TuneColors.Paper, TuneShapes.circle)
                     .clickable(role = Role.Button, onClickLabel = if (user?.avatar.isNullOrBlank()) "Add photo" else "Change photo", onClick = onPhoto),
                 contentAlignment = Alignment.Center,

@@ -98,7 +98,7 @@ fun AvatarImage(avatar: String?, name: String?, email: String?, modifier: Modifi
     val bitmap by produceState<ImageBitmap?>(initialValue = null, avatar) {
         value = if (avatar.isNullOrBlank()) null else withContext(Dispatchers.Default) { decodeDataUrl(avatar) }
     }
-    BoxWithConstraints(modifier.clip(TuneShapes.circle).background(TuneColors.Navy), contentAlignment = Alignment.Center) {
+    BoxWithConstraints(modifier.clip(TuneShapes.circle).background(TuneColors.Fill), contentAlignment = Alignment.Center) {
         val img = bitmap
         if (img != null) {
             Image(img, contentDescription = "Profile photo", contentScale = ContentScale.Crop, modifier = Modifier.fillMaxSize())

@@ -92,7 +92,7 @@ fun RecapScreen(route: Route.Recap) {
         else navigator.replace(Route.Insights)
     }
 
-    Column(Modifier.fillMaxSize().background(TuneColors.Navy)) {
+    Column(Modifier.fillMaxSize().background(TuneColors.Fill)) {
         Row(
             Modifier.fillMaxWidth().windowInsetsPadding(WindowInsets.statusBars).height(56.dp).padding(horizontal = 4.dp),
             verticalAlignment = Alignment.CenterVertically,

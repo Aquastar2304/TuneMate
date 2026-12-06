@@ -1,5 +1,6 @@
 package com.tunemate.app.ui.screens.system
 
+import com.tunemate.app.ui.theme.Backdrop
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
@@ -46,7 +47,7 @@ fun WakingScreen(onPlayDownloads: (() -> Unit)? = null) {
         0.85f, 1f, infiniteRepeatable(tween(1500), RepeatMode.Reverse), label = "wakePulse",
     )
     Column(
-        Modifier.fillMaxSize().background(TuneColors.Paper)
+        Modifier.fillMaxSize().background(Backdrop.page)
             .clickable(remember { MutableInteractionSource() }, indication = null) {}
             .padding(32.dp),
         horizontalAlignment = Alignment.CenterHorizontally,
@@ -70,7 +71,7 @@ fun WakingScreen(onPlayDownloads: (() -> Unit)? = null) {
 @Composable
 fun ServerDownScreen(onRetry: () -> Unit, onPlayDownloads: (() -> Unit)? = null) {
     Column(
-        Modifier.fillMaxSize().background(TuneColors.Paper)
+        Modifier.fillMaxSize().background(Backdrop.page)
             .clickable(remember { MutableInteractionSource() }, indication = null) {}
             .padding(32.dp),
         horizontalAlignment = Alignment.CenterHorizontally,

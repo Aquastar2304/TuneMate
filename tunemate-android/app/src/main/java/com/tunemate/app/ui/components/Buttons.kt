@@ -92,7 +92,7 @@ private fun BaseButton(
 /** Navy fill: one per screen (Sign in, Save, Play). */
 @Composable
 fun PrimaryButton(text: String, onClick: () -> Unit, modifier: Modifier = Modifier, enabled: Boolean = true, loading: Boolean = false, icon: ImageVector? = null) =
-    BaseButton(text, onClick, TuneColors.Navy, TuneColors.OnNavy, modifier, enabled, loading, icon)
+    BaseButton(text, onClick, TuneColors.Primary, TuneColors.OnNavy, modifier, enabled, loading, icon)
 
 /** Cream fill (Shuffle, Cancel next to a primary). */
 @Composable
@@ -157,7 +157,7 @@ fun TuneIconButton(
         contentAlignment = Alignment.Center,
     ) {
         if (filled) {
-            Box(Modifier.size(44.dp).clip(TuneShapes.circle).background(TuneColors.Navy), contentAlignment = Alignment.Center) {
+            Box(Modifier.size(44.dp).clip(TuneShapes.circle).background(TuneColors.Fill), contentAlignment = Alignment.Center) {
                 Icon(icon, contentDescription, tint = TuneColors.OnNavy, modifier = Modifier.size(iconSize))
             }
         } else {
@@ -175,7 +175,7 @@ fun PlayFab(onClick: () -> Unit, modifier: Modifier = Modifier, icon: ImageVecto
             .size(56.dp)
             .pressScale(interaction)
             .clip(TuneShapes.circle)
-            .background(TuneColors.Navy)
+            .background(TuneColors.Primary)
             .clickable(interaction, indication = androidx.compose.material3.ripple(), role = Role.Button, onClick = onClick),
         contentAlignment = Alignment.Center,
     ) {

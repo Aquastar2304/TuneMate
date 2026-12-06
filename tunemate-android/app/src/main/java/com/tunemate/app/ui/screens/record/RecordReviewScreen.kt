@@ -1,5 +1,6 @@
 package com.tunemate.app.ui.screens.record
 
+import com.tunemate.app.ui.theme.Backdrop
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateColorAsState
@@ -116,7 +117,7 @@ fun RecordReviewScreen() {
     LaunchedEffect(vm) { vm.consumeReviewReady() }
     LaunchedEffect(vm) { vm.messages.collect { toast.show(it, ToastKind.Ok) } }
 
-    Column(Modifier.fillMaxSize().background(TuneColors.Paper)) {
+    Column(Modifier.fillMaxSize().background(Backdrop.page)) {
         ScreenHeader(if (state.phase == RecordPhase.Saved) "Saved" else "Your recording")
         val mode = when {
             state.phase == RecordPhase.Saved -> 3
@@ -375,7 +376,7 @@ private fun ComparePlayer(vm: RecordViewModel, draft: DraftMeta, version: String
                 listOf(RecordDrafts.VERSION_CLEANED, RecordDrafts.VERSION_ORIGINAL).forEach { v ->
                     val selected = v == version
                     val enabled = draft.has(v)
-                    val bg by animateColorAsState(if (selected) TuneColors.Navy else TuneColors.SurfaceDim, tween(Motion.SHORT), label = "seg$v")
+                    val bg by animateColorAsState(if (selected) TuneColors.Primary else TuneColors.SurfaceDim, tween(Motion.SHORT), label = "seg$v")
                     val fg by animateColorAsState(if (selected) TuneColors.OnNavy else TuneColors.Navy, tween(Motion.SHORT), label = "segFg$v")
                     Box(
                         Modifier
@@ -403,7 +404,7 @@ private fun ComparePlayer(vm: RecordViewModel, draft: DraftMeta, version: String
                         .size(56.dp)
                         .pressScale(interaction)
                         .clip(CircleShape)
-                        .background(TuneColors.Navy)
+                        .background(TuneColors.Fill)
                         .clickable(interaction, indication = androidx.compose.material3.ripple(), role = Role.Button) {
                             if (preview.isPlaying) preview.pause()
                             else {

@@ -1,5 +1,6 @@
 package com.tunemate.app.ui.screens.library
 
+import com.tunemate.app.ui.theme.Backdrop
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
@@ -240,7 +241,7 @@ fun LibraryScreen() {
     TunePullToRefreshBox(
         isRefreshing = playlists.refreshing,
         onRefresh = { refreshAll() },
-        modifier = Modifier.fillMaxSize().background(TuneColors.Paper),
+        modifier = Modifier.fillMaxSize().background(Backdrop.page),
     ) {
         LazyColumn(
             state = listState,
@@ -266,7 +267,7 @@ fun LibraryScreen() {
             item(key = "quick") {
                 Column(Modifier.padding(horizontal = Spacing.gutter, vertical = 8.dp), verticalArrangement = Arrangement.spacedBy(Spacing.gridGap)) {
                     Row(horizontalArrangement = Arrangement.spacedBy(Spacing.gridGap)) {
-                        QuickTile(Icons.Rounded.Favorite, "Liked Songs", songs(liked.size), Modifier.weight(1f), TuneColors.Navy) { navigator.navigate(Route.Liked) }
+                        QuickTile(Icons.Rounded.Favorite, "Liked Songs", songs(liked.size), Modifier.weight(1f), TuneColors.Primary) { navigator.navigate(Route.Liked) }
                         QuickTile(Icons.Rounded.Download, "Downloads", "${songs(downloads.size)} on this phone", Modifier.weight(1f), TuneColors.Ocean) { navigator.navigate(Route.Downloads) }
                     }
                     Row(horizontalArrangement = Arrangement.spacedBy(Spacing.gridGap)) {

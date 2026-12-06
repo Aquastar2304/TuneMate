@@ -1,5 +1,7 @@
 package com.tunemate.app.ui.screens.record
 
+import androidx.compose.foundation.border
+import com.tunemate.app.ui.theme.Backdrop
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.animation.togetherWith
 import androidx.compose.animation.fadeOut
@@ -87,8 +89,8 @@ import kotlin.math.abs
 import kotlin.math.cos
 import kotlin.math.sin
 
-/** Near-black for the voice-memo look (title, play button, dock). */
-private val Ink = Color(0xFF15191F)
+/** Text, icons and the disc's tick marks: the theme's main text colour. */
+private val Ink: Color get() = TuneColors.Navy
 
 private val HeroTitle: TextStyle
     get() = TextStyle(fontFamily = Manrope.family, fontWeight = FontWeight.ExtraBold, fontSize = 40.sp, lineHeight = 44.sp, letterSpacing = (-1).sp)
@@ -112,14 +114,17 @@ internal fun RecordHome(
     onInfo: () -> Unit,
     bottomPadding: Dp,
 ) {
-    Column(Modifier.fillMaxSize().background(TuneColors.Paper).windowInsetsPadding(WindowInsets.statusBars)) {
-        Row(Modifier.fillMaxWidth().padding(start = Spacing.gutter, end = Spacing.x2, top = Spacing.x3), verticalAlignment = Alignment.Top) {
+    Column(Modifier.fillMaxSize().background(Backdrop.page).windowInsetsPadding(WindowInsets.statusBars)) {
+        Row(
+            Modifier.fillMaxWidth().padding(start = Spacing.gutter, end = Spacing.x2, top = Spacing.x5, bottom = Spacing.x2),
+            verticalAlignment = Alignment.CenterVertically,
+        ) {
             BasicText(
                 "RECORDED SONGS",
                 style = HeroTitle.copy(color = Ink),
                 maxLines = 1,
                 autoSize = TextAutoSize.StepBased(minFontSize = 20.sp, maxFontSize = 40.sp, stepSize = 1.sp),
-                modifier = Modifier.weight(1f).padding(top = 4.dp),
+                modifier = Modifier.weight(1f),
             )
             Box(
                 Modifier.size(44.dp).clip(CircleShape).clickable(role = Role.Button, onClick = onInfo)
@@ -148,7 +153,7 @@ private fun DiscStack(recordings: List<RecordingOut>, loading: Boolean, onPlay: 
     BoxWithConstraints(Modifier.fillMaxSize(), contentAlignment = Alignment.TopCenter) {
         val disc = min(maxWidth * 0.84f, maxHeight * 0.74f)
         if (recordings.isEmpty()) {
-            Box(Modifier.padding(top = Spacing.x3).size(disc), contentAlignment = Alignment.Center) {
+            Box(Modifier.padding(top = ((maxHeight - disc) / 2).coerceAtLeast(0.dp)).size(disc), contentAlignment = Alignment.Center) {
                 DiscFace(spin = 0f, peaks = emptyList(), ticksAlpha = 0.5f) {
                     Text(
                         if (loading) "Loading your recordings…" else "No recordings yet",
@@ -175,13 +180,21 @@ private fun DiscStack(recordings: List<RecordingOut>, loading: Boolean, onPlay: 
                 pager.animateScrollToPage(0)
             }
         }
+        val titleSpace = 36.dp
+        // Centre the whole group (name + front disc + the discs peeking below) vertically.
+        val peeks = (recordings.size - 1).coerceIn(0, 2)
+        val group = titleSpace + Spacing.x2 + disc * (1f + 0.11f * peeks)
+        val topGap = ((maxHeight - group) / 2).coerceAtLeast(0.dp)
+        val bottomPad = (maxHeight - topGap - titleSpace - Spacing.x2 - disc).coerceAtLeast(0.dp)
         // The name of the disc in front, above the stack (not on the disc face).
         val front = recordings.getOrNull(pager.currentPage)
         AnimatedContent(
             targetState = front?.title?.ifBlank { "Recording" }.orEmpty(),
             transitionSpec = { fadeIn(tween(220)) togetherWith fadeOut(tween(120)) },
             label = "discTitle",
-            modifier = Modifier.fillMaxWidth().padding(horizontal = Spacing.gutter, vertical = 6.dp),
+            modifier = Modifier.fillMaxWidth().padding(top = topGap).height(titleSpace)
+                .padding(horizontal = Spacing.gutter),
+            contentAlignment = Alignment.Center,
         ) { title ->
             Text(
                 title,
@@ -190,11 +203,9 @@ private fun DiscStack(recordings: List<RecordingOut>, loading: Boolean, onPlay: 
                 modifier = Modifier.fillMaxWidth(),
             )
         }
-        val titleSpace = 36.dp
-        val bottomPad = (maxHeight - titleSpace - disc - Spacing.x2).coerceAtLeast(0.dp)
         VerticalPager(
             state = pager,
-            modifier = Modifier.fillMaxSize().padding(top = titleSpace),
+            modifier = Modifier.fillMaxSize().padding(top = topGap + titleSpace),
             contentPadding = PaddingValues(top = Spacing.x2, bottom = bottomPad),
             beyondViewportPageCount = 3,
             key = { recordings[it].id },
@@ -254,7 +265,7 @@ private fun RecordingDisc(rec: RecordingOut, size: Dp, front: Boolean, onPlay: (
                 SkipKey(Icons.Rounded.Replay10, "Back 10 seconds", enabled = isThis) { player.seekTo(live.positionMs - 10_000) }
                 val interaction = remember { MutableInteractionSource() }
                 Box(
-                    Modifier.size(72.dp).pressScale(interaction).clip(CircleShape).background(Ink)
+                    Modifier.size(72.dp).pressScale(interaction).clip(CircleShape).background(TuneColors.Primary)
                         .clickable(interaction, androidx.compose.material3.ripple(), role = Role.Button) {
                             if (isThis) player.toggle() else onPlay()
                         }
@@ -300,8 +311,9 @@ private fun SkipKey(icon: ImageVector, label: String, enabled: Boolean, onClick:
 private fun DiscFace(spin: Float, peaks: List<Double>, ticksAlpha: Float, content: @Composable () -> Unit) {
     Box(
         Modifier.fillMaxSize()
-            .shadow(18.dp, CircleShape, ambientColor = Ink.copy(alpha = 0.25f), spotColor = Ink.copy(alpha = 0.25f))
-            .clip(CircleShape).background(Color.White),
+            .shadow(18.dp, CircleShape, ambientColor = TuneColors.ShadowSpot, spotColor = TuneColors.ShadowSpot)
+            .clip(CircleShape).background(TuneColors.Surface)
+            .border(1.dp, TuneColors.Taupe, CircleShape),
         contentAlignment = Alignment.Center,
     ) {
         Canvas(Modifier.fillMaxSize().graphicsLayer { rotationZ = spin }) {
@@ -329,7 +341,7 @@ private fun DiscFace(spin: Float, peaks: List<Double>, ticksAlpha: Float, conten
                     val a = (i.toFloat() / bars) * 2f * Math.PI.toFloat()
                     val len = 2.dp.toPx() + v * maxLen
                     drawLine(
-                        TuneColors.Record.copy(alpha = 0.55f * ticksAlpha),
+                        TuneColors.TextSecondary.copy(alpha = 0.7f * ticksAlpha),
                         Offset(c.x + cos(a) * base, c.y + sin(a) * base),
                         Offset(c.x + cos(a) * (base - len), c.y + sin(a) * (base - len)),
                         strokeWidth = 2.dp.toPx(), cap = StrokeCap.Round,
@@ -347,7 +359,7 @@ private fun DiscFace(spin: Float, peaks: List<Double>, ticksAlpha: Float, conten
 @Composable
 private fun RecordDock(enabled: Boolean, onRecord: () -> Unit, bottomPadding: Dp) {
     val notch = 54.dp
-    Box(Modifier.fillMaxWidth().height(118.dp + bottomPadding)) {
+    Box(Modifier.fillMaxWidth().height(150.dp + bottomPadding)) {
         Canvas(Modifier.fillMaxSize()) {
             val top = notch.toPx() * 0.62f
             val cx = size.width / 2f
@@ -364,14 +376,14 @@ private fun RecordDock(enabled: Boolean, onRecord: () -> Unit, bottomPadding: Dp
                 lineTo(0f, size.height)
                 close()
             }
-            drawPath(path, Ink)
+            drawPath(path, TuneColors.Cream)
         }
-        Column(Modifier.fillMaxWidth().offset(y = (-14).dp), horizontalAlignment = Alignment.CenterHorizontally) {
+        Column(Modifier.fillMaxWidth().offset(y = (-18).dp), horizontalAlignment = Alignment.CenterHorizontally) {
             RecordButton(enabled = enabled, onClick = onRecord, label = "Record a new song")
+            Spacer(Modifier.height(Spacing.x2))
             Text(
                 "Tap to record a new song",
-                style = MaterialTheme.typography.labelMedium, color = Color.White.copy(alpha = 0.7f),
-                modifier = Modifier.offset(y = (-14).dp),
+                style = MaterialTheme.typography.labelLarge, color = TuneColors.TextSecondary,
             )
         }
     }
@@ -397,7 +409,7 @@ internal fun LiveRecorder(
 ) {
     val recording = state.phase == RecordPhase.Recording
     val bg by animateColorAsState(
-        if (state.phase == RecordPhase.Paused) TuneColors.Cream else Color(0xFFEDEBD9), tween(400), label = "liveBg",
+        if (state.phase == RecordPhase.Paused) TuneColors.Surface else TuneColors.Paper, tween(400), label = "liveBg",
     )
     Column(
         Modifier.fillMaxSize().background(bg).windowInsetsPadding(WindowInsets.statusBars)
@@ -463,7 +475,7 @@ internal fun LiveRecorder(
                 Spacer(Modifier.weight(1f))
                 val interaction = remember { MutableInteractionSource() }
                 Box(
-                    Modifier.size(64.dp).pressScale(interaction).clip(CircleShape).background(Ink)
+                    Modifier.size(64.dp).pressScale(interaction).clip(CircleShape).background(TuneColors.Primary)
                         .clickable(interaction, androidx.compose.material3.ripple(), role = Role.Button, onClick = onDone)
                         .semantics { contentDescription = "Done: stop and keep the recording" },
                     contentAlignment = Alignment.Center,

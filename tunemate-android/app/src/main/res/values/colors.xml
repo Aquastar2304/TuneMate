@@ -1,7 +1,8 @@
 <?xml version="1.0" encoding="utf-8"?>
 <resources>
-    <color name="paper">#FFF4F1EA</color>
-    <color name="cream">#FFDFD9CB</color>
-    <color name="navy">#FF2F4463</color>
-    <color name="abyss">#FF0B1220</color>
+    <!-- The approved dark azure palette (see ui/theme/Color.kt). -->
+    <color name="paper">#FF000000</color>
+    <color name="cream">#FF004A6B</color>
+    <color name="navy">#FF00638E</color>
+    <color name="abyss">#FF000000</color>
 </resources>

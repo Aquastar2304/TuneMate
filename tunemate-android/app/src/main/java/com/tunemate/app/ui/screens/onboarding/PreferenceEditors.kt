@@ -280,7 +280,7 @@ fun OptionCards(
 @Composable
 private fun OptionCard(option: RefOption, on: Boolean, icon: ImageVector?, hint: String?, onClick: () -> Unit, modifier: Modifier) {
     val interaction = remember { MutableInteractionSource() }
-    val bg by animateColorAsState(if (on) TuneColors.Navy else TuneColors.Surface, tween(Motion.SHORT), label = "cardBg")
+    val bg by animateColorAsState(if (on) TuneColors.Primary else TuneColors.Surface, tween(Motion.SHORT), label = "cardBg")
     val fg by animateColorAsState(if (on) TuneColors.OnNavy else TuneColors.Navy, tween(Motion.SHORT), label = "cardFg")
     Box(
         modifier
@@ -404,7 +404,7 @@ private fun PickRow(option: RefOption, index: Int, ordered: Boolean, group: Stri
                 .size(24.dp)
                 .graphicsLayer { scaleX = scale; scaleY = scale }
                 .clip(TuneShapes.circle)
-                .background(if (on) TuneColors.Navy else TuneColors.Surface)
+                .background(if (on) TuneColors.Primary else TuneColors.Surface)
                 .then(if (on) Modifier else Modifier.border(1.5.dp, TuneColors.Taupe, TuneShapes.circle)),
             contentAlignment = Alignment.Center,
         ) {
@@ -454,7 +454,7 @@ fun ArtistInput(value: List<String>, onChange: (List<String>) -> Unit, modifier:
             ) {
                 value.forEach { name ->
                     Row(
-                        Modifier.height(36.dp).clip(TuneShapes.pill).background(TuneColors.Navy).padding(start = 14.dp, end = 4.dp),
+                        Modifier.height(36.dp).clip(TuneShapes.pill).background(TuneColors.Fill).padding(start = 14.dp, end = 4.dp),
                         verticalAlignment = Alignment.CenterVertically,
                     ) {
                         Text(name, style = MaterialTheme.typography.labelLarge, color = TuneColors.OnNavy, maxLines = 1)

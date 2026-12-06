@@ -1,5 +1,6 @@
 package com.tunemate.app.ui.screens.hobby
 
+import com.tunemate.app.ui.theme.Backdrop
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateContentSize
 import androidx.compose.animation.expandVertically
@@ -212,7 +213,7 @@ fun HobbyReviewScreen() {
         if (wantsReminders && !permission.granted) permission.request { confirm() } else confirm()
     }
 
-    Column(Modifier.fillMaxSize().background(TuneColors.Paper)) {
+    Column(Modifier.fillMaxSize().background(Backdrop.page)) {
         // Own header: the back arrow must go through the discard guard (ScreenHeader pops directly).
         Row(
             Modifier.fillMaxWidth().windowInsetsPadding(WindowInsets.statusBars).height(56.dp).padding(horizontal = 4.dp),

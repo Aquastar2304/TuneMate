@@ -1,5 +1,6 @@
 package com.tunemate.app.ui
 
+import com.tunemate.app.ui.theme.Backdrop
 import android.app.Activity
 import android.os.SystemClock
 import androidx.activity.BackEventCompat
@@ -191,8 +192,9 @@ fun AppScaffold(container: AppContainer, navigator: Navigator, onExit: () -> Uni
     SideEffect {
         val window = (view.context as? Activity)?.window ?: return@SideEffect
         WindowCompat.getInsetsController(window, view).apply {
-            isAppearanceLightStatusBars = !darkTop
-            isAppearanceLightNavigationBars = !fullOpen
+            // Dark theme everywhere: light status and navigation bar icons.
+            isAppearanceLightStatusBars = false
+            isAppearanceLightNavigationBars = false
         }
     }
 
@@ -203,7 +205,7 @@ fun AppScaffold(container: AppContainer, navigator: Navigator, onExit: () -> Uni
         LocalToast provides toast,
         LocalBackPreview provides backPreview,
     ) {
-        SharedTransitionLayout(Modifier.fillMaxSize().background(TuneColors.Paper)) {
+        SharedTransitionLayout(Modifier.fillMaxSize().background(Backdrop.page)) {
             CompositionLocalProvider(LocalSharedTransitionScope provides this) {
                 Box(Modifier.fillMaxSize()) {
                     val direction = nav.direction

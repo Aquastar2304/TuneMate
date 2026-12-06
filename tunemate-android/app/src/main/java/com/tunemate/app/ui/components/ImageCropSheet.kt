@@ -119,7 +119,7 @@ fun ImageCropSheet(
                         Modifier
                             .size(side)
                             .clip(TuneShapes.lg)
-                            .background(TuneColors.Navy)
+                            .background(TuneColors.Fill)
                             .pointerInput(bitmap) {
                                 detectTransformGestures { _, pan, gestureZoom, _ ->
                                     zoom = (zoom * gestureZoom).coerceIn(1f, maxZoom)

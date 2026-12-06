@@ -1,5 +1,6 @@
 package com.tunemate.app.ui.screens.playlist
 
+import com.tunemate.app.ui.theme.Backdrop
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.PickVisualMediaRequest
 import androidx.activity.result.contract.ActivityResultContracts
@@ -419,7 +420,7 @@ fun UserPlaylistScreen(route: Route.UserPlaylist) {
 
     val error = remote.error
     if (detail == null && error?.isNotFound == true) {
-        Column(Modifier.fillMaxSize().background(TuneColors.Paper)) {
+        Column(Modifier.fillMaxSize().background(Backdrop.page)) {
             ScreenHeader("Playlist")
             EmptyState(
                 Icons.Rounded.LibraryMusic, "This playlist is gone",
@@ -432,7 +433,7 @@ fun UserPlaylistScreen(route: Route.UserPlaylist) {
     TunePullToRefreshBox(
         isRefreshing = remote.refreshing,
         onRefresh = { remote.reload(pull = true) },
-        modifier = Modifier.fillMaxSize().background(TuneColors.Paper),
+        modifier = Modifier.fillMaxSize().background(Backdrop.page),
     ) {
         LazyColumn(
             state = listState,
@@ -599,7 +600,7 @@ private fun Hero(d: UserPlaylistDetail, coverBusy: Boolean, onCover: () -> Unit,
         ) {
             Artwork(d.coverUrl ?: d.tracks.firstOrNull()?.coverUrl, d.id, Modifier.fillMaxSize(), shape = TuneShapes.md, contentDescription = "Playlist cover")
             Box(
-                Modifier.align(Alignment.BottomEnd).padding(10.dp).size(36.dp).clip(TuneShapes.circle).background(TuneColors.Navy.copy(alpha = 0.8f)),
+                Modifier.align(Alignment.BottomEnd).padding(10.dp).size(36.dp).clip(TuneShapes.circle).background(TuneColors.Fill.copy(alpha = 0.8f)),
                 contentAlignment = Alignment.Center,
             ) {
                 if (coverBusy) CircularProgressIndicator(Modifier.size(18.dp), color = TuneColors.OnNavy, strokeWidth = 2.dp)

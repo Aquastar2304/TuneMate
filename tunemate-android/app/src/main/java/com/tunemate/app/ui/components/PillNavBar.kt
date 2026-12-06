@@ -72,7 +72,7 @@ fun PillNavBar(current: Tab?, onSelect: (Tab) -> Unit, modifier: Modifier = Modi
             .height(Spacing.navBarHeight)
             .shadow(12.dp, TuneShapes.pill, ambientColor = TuneColors.ShadowSpot, spotColor = TuneColors.ShadowSpot)
             .clip(TuneShapes.pill)
-            .background(TuneColors.Navy)
+            .background(TuneColors.Fill)
             .padding(horizontal = 10.dp),
         verticalAlignment = Alignment.CenterVertically,
         horizontalArrangement = Arrangement.SpaceBetween,
@@ -85,7 +85,7 @@ fun PillNavBar(current: Tab?, onSelect: (Tab) -> Unit, modifier: Modifier = Modi
 
 @Composable
 private fun NavItem(tab: Tab, selected: Boolean, recording: Boolean, onClick: () -> Unit) {
-    val bg by animateColorAsState(if (selected) TuneColors.Cream else Color.Transparent, tween(Motion.SHORT), label = "navBg")
+    val bg by animateColorAsState(if (selected) TuneColors.NavSelected else Color.Transparent, tween(Motion.SHORT), label = "navBg")
     val fg by animateColorAsState(
         when {
             // Lighter red: Record red on navy was 1.9:1 (non-text content needs 3:1).

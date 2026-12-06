@@ -1,5 +1,6 @@
 package com.tunemate.app.ui.screens.artist
 
+import com.tunemate.app.ui.theme.Backdrop
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
@@ -112,7 +113,7 @@ fun ArtistScreen(route: Route.Artist) {
     val context = playContext("artist")
     val cover = list.firstOrNull { !it.coverUrl.isNullOrBlank() && !it.coverUrl.startsWith("data:") }?.coverUrl
 
-    Column(Modifier.fillMaxSize().background(TuneColors.Paper)) {
+    Column(Modifier.fillMaxSize().background(Backdrop.page)) {
         ScreenHeader(route.name)
         TunePullToRefreshBox(isRefreshing = vm.tracks.refreshing, onRefresh = { vm.tracks.refresh() }, modifier = Modifier.fillMaxSize()) {
             LazyColumn(

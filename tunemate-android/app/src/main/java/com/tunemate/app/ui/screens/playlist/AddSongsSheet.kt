@@ -253,7 +253,7 @@ private fun PickRow(track: TrackOut, already: Boolean, on: Boolean, modifier: Mo
         if (already) {
             Text("ADDED", style = MaterialTheme.typography.labelSmall, color = TuneColors.Success)
         } else {
-            val fill by animateColorAsState(if (on) TuneColors.Navy else TuneColors.Surface, tween(Motion.SHORT), label = "pickFill")
+            val fill by animateColorAsState(if (on) TuneColors.Primary else TuneColors.Surface, tween(Motion.SHORT), label = "pickFill")
             Box(
                 Modifier.size(24.dp).clip(TuneShapes.circle).background(fill)
                     .then(if (on) Modifier else Modifier.border(1.5.dp, TuneColors.Taupe, TuneShapes.circle)),

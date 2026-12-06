@@ -1,5 +1,6 @@
 package com.tunemate.app.ui.screens.regional
 
+import com.tunemate.app.ui.theme.Backdrop
 import com.tunemate.app.core.data.DisplayOrder
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.animateContentSize
@@ -327,7 +328,7 @@ fun RegionalScreen(route: Route.Regional) {
 
     LoadMoreEffect(state, enabled = list.hasMore && !list.loading && list.error == null) { list.loadMore() }
 
-    Column(Modifier.fillMaxSize().background(TuneColors.Paper)) {
+    Column(Modifier.fillMaxSize().background(Backdrop.page)) {
         ScreenHeader(title)
 
         val overviewError = vm.overview.error
@@ -365,7 +366,7 @@ fun RegionalScreen(route: Route.Regional) {
                             eyebrow = "Regional",
                             title = "Music of India",
                             subtitle = BrowseLines.line("regionalPage"),
-                            colors = TuneColors.Navy to TuneColors.OnNavy,
+                            colors = TuneColors.Fill to TuneColors.OnNavy,
                             icon = Icons.Rounded.Language,
                             seed = "IN".hashCode().toLong(),
                         )

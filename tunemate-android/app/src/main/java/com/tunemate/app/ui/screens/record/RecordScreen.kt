@@ -543,7 +543,7 @@ private fun SideKey(
             .size(56.dp)
             .pressScale(interaction)
             .clip(CircleShape)
-            .background(if (filled) TuneColors.Navy else TuneColors.Cream)
+            .background(if (filled) TuneColors.Primary else TuneColors.Cream)
             .clickable(interaction, indication = androidx.compose.material3.ripple(), role = Role.Button, onClick = onClick)
             .semantics { contentDescription = label },
         contentAlignment = Alignment.Center,
@@ -634,8 +634,8 @@ internal fun CountdownRow(on: Boolean, onChange: (Boolean) -> Unit) {
             onCheckedChange = onChange,
             colors = SwitchDefaults.colors(
                 checkedThumbColor = TuneColors.OnNavy,
-                checkedTrackColor = TuneColors.Navy,
-                uncheckedThumbColor = TuneColors.Taupe,
+                checkedTrackColor = TuneColors.Primary,
+                uncheckedThumbColor = TuneColors.TextSecondary,
                 uncheckedTrackColor = TuneColors.SurfaceDim,
                 uncheckedBorderColor = TuneColors.Taupe,
             ),
@@ -647,7 +647,7 @@ internal fun CountdownRow(on: Boolean, onChange: (Boolean) -> Unit) {
 private fun RecordedSongsLink(count: Int?, onClick: () -> Unit) {
     SurfaceCard(Modifier.fillMaxWidth(), onClick = onClick, padding = Spacing.x4) {
         Row(verticalAlignment = Alignment.CenterVertically) {
-            Box(Modifier.size(40.dp).clip(TuneShapes.sm).background(TuneColors.Navy), contentAlignment = Alignment.Center) {
+            Box(Modifier.size(40.dp).clip(TuneShapes.sm).background(TuneColors.Fill), contentAlignment = Alignment.Center) {
                 Icon(Icons.Rounded.GraphicEq, null, tint = TuneColors.OnNavy, modifier = Modifier.size(22.dp))
             }
             Spacer(Modifier.width(Spacing.x3))

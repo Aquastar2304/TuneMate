@@ -1,5 +1,6 @@
 package com.tunemate.app.ui.screens.search
 
+import com.tunemate.app.ui.theme.Backdrop
 import com.tunemate.app.core.data.DisplayOrder
 import androidx.compose.animation.AnimatedContent
 import androidx.compose.animation.AnimatedVisibility
@@ -274,7 +275,7 @@ fun SearchScreen(route: Route.Search) {
         if (activeState.isScrollInProgress) focusManager.clearFocus()
     }
 
-    Column(Modifier.fillMaxSize().background(TuneColors.Paper)) {
+    Column(Modifier.fillMaxSize().background(Backdrop.page)) {
         Column(Modifier.fillMaxWidth().windowInsetsPadding(WindowInsets.statusBars).padding(horizontal = Spacing.gutter)) {
             Spacer(Modifier.height(Spacing.x3))
             Text("Search", style = MaterialTheme.typography.displaySmall, color = TuneColors.Navy)
@@ -446,7 +447,7 @@ private fun IndiaBanner(onClick: () -> Unit, modifier: Modifier = Modifier) {
             .padding(horizontal = Spacing.gutter)
             .pressScale(interaction)
             .clip(TuneShapes.lg)
-            .background(TuneColors.Navy)
+            .background(TuneColors.Fill)
             .clickable(interaction, androidx.compose.material3.ripple(), onClick = onClick)
             .padding(Spacing.x5),
         verticalAlignment = Alignment.CenterVertically,

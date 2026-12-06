@@ -1,5 +1,6 @@
 package com.tunemate.app.ui.screens.liked
 
+import com.tunemate.app.ui.theme.Backdrop
 import androidx.compose.foundation.background
 import androidx.compose.foundation.horizontalScroll
 import androidx.compose.foundation.rememberScrollState
@@ -111,7 +112,7 @@ fun LikedScreen() {
     TunePullToRefreshBox(
         isRefreshing = remote.refreshing,
         onRefresh = { remote.reload(pull = true) },
-        modifier = Modifier.fillMaxSize().background(TuneColors.Paper),
+        modifier = Modifier.fillMaxSize().background(Backdrop.page),
     ) {
         LazyColumn(
             state = listState,

@@ -1,5 +1,6 @@
 package com.tunemate.app.ui.screens.recent
 
+import com.tunemate.app.ui.theme.Backdrop
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Column
@@ -122,7 +123,7 @@ fun RecentScreen() {
 
     LaunchedEffect(Unit) { vm.onEnter() }
 
-    Column(Modifier.fillMaxSize().background(TuneColors.Paper)) {
+    Column(Modifier.fillMaxSize().background(Backdrop.page)) {
         ScreenHeader("Recently played")
         TuneRefreshBox(refreshing = state.refreshing, onRefresh = vm::refresh, modifier = Modifier.fillMaxSize(), insetIndicator = false) {
             val tracks = state.tracks

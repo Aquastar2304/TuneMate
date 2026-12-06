@@ -1,5 +1,6 @@
 package com.tunemate.app.ui.screens.downloads
 
+import com.tunemate.app.ui.theme.Backdrop
 import androidx.compose.animation.AnimatedVisibility
 import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.tween
@@ -138,7 +139,7 @@ fun DownloadsScreen() {
         )
     }
 
-    Column(Modifier.fillMaxSize().background(TuneColors.Paper)) {
+    Column(Modifier.fillMaxSize().background(Backdrop.page)) {
         LazyColumn(
             state = listState,
             modifier = Modifier.fillMaxSize(),
